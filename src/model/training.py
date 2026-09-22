@@ -94,8 +94,16 @@ def _collect_rollout(
     pool=None,
     punish=None,
     referee=None,
+    prior_penalty=None,
 ):
     """Play `num_steps` plies on every board and record what the update needs.
+
+    `prior_penalty`: None or dict(model, beta) (change prior-anchored-selfplay): every
+    learner ply receives the reward term `-beta * (log pi(a) - log prior(a))` for the move
+    it took (Ziegler et al. 2019: "R(x, y) = r(x, y) - beta log(pi(y|x)/rho(y|x))"). It
+    enters the returns and advantages like any reward, so the clipped PPO step bounds how
+    hard it pulls per update — unlike a KL term in the loss, whose gradient grows with the
+    drift (arm KLPRIOR, 2026-09-22). Stored per step in `penalty`; opponent plies get 0.
 
     Runs under `no_grad`: the rollout stores plain tensors (observation as the
     model saw it, legal mask, action, old log-prob, old value) and the update
@@ -302,6 +310,20 @@ def _collect_rollout(
                 for env_idx in env_step.info["game_results"]:
                     demo_acted[env_idx] = False
 
+            penalty = None
+            if prior_penalty is not None:
+                penalty = torch.zeros(num_envs)
+                for model_id in (WHITE, BLACK):
+                    mask = (players == model_id) & learner
+                    if not mask.any():
+                        continue
+                    p_net, _ = models[model_id](obs_in[mask], legal[mask])
+                    p_pri, _ = prior_penalty["model"](obs_in[mask], legal[mask])
+                    a = actions[mask][:, None]
+                    log_ratio = (torch.log(p_net.gather(1, a).clamp_min(1e-12)) - torch.log(p_pri.gather(1, a).clamp_min(1e-12))).squeeze(1)
+                    penalty[mask] = -prior_penalty["beta"] * log_ratio
+                    metrics.add_prior_penalty(float(log_ratio.sum()), int(mask.sum()))
+
             steps_data.append(
                 StepRecord(
                     player=players.clone(),
@@ -319,6 +341,7 @@ def _collect_rollout(
                     noisy=(noisy.clone() if noisy is not None else
                            (guided_rows.clone() if guided_rows is not None else torch.zeros(num_envs, dtype=torch.bool))),
                     learner=learner.clone(),
+                    penalty=penalty,
                 )
             )
 
@@ -637,9 +660,11 @@ def run_chess_training(
 ):
     """Run A2C or PPO self-play.
 
-    `prior_kl`: None or dict(prior_model, prior_kl_coef) (change prior-anchored-selfplay):
-    the frozen prior the update measures `KL(pi_theta || pi_prior)` against and the loss
-    weight of that term (0 = measure only); summary `mean_prior_kl`. Shared network only.
+    `prior_kl`: None or dict(prior_model, prior_kl_coef, prior_kl_beta) (change
+    prior-anchored-selfplay): the frozen prior the update measures `KL(pi_theta || pi_prior)`
+    against, the loss weight of that term (0 = measure only; summary `mean_prior_kl`) and
+    the per-ply reward penalty weight (Ziegler form; summary `mean_prior_logratio`).
+    Shared network only.
 
     `target_kl`: PPO early stop per update (see `update_model`). `stop_below_prior` /
     `stop_patience` (change ppo-guards): when the evaluation's `prior_score` is below the
@@ -772,6 +797,8 @@ def run_chess_training(
             pool=pool,
             punish=punish_now,
             referee=referee,
+            prior_penalty=({"model": prior_kl["prior_model"], "beta": prior_kl["prior_kl_beta"]}
+                           if prior_kl is not None and prior_kl.get("prior_kl_beta", 0) > 0 else None),
         )
 
         bootstrap_white = _compute_bootstrap(

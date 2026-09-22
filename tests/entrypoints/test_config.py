@@ -366,3 +366,7 @@ def test_prior_kl_resolver(tmp_path):
     assert measured["prior_kl_coef"] == 0.0 and not measured["prior_model"].training
     assert all(not p.requires_grad for p in measured["prior_model"].parameters())
     assert resolve_prior_kl({"opponent_prior": str(tmp_path), "prior_kl_coef": 0.1})["prior_kl_coef"] == 0.1
+    assert resolve_prior_kl({"opponent_prior": str(tmp_path), "prior_kl_beta": 0.05})["prior_kl_beta"] == 0.05
+    assert measured["prior_kl_beta"] == 0.0
+    with pytest.raises(ValueError):
+        resolve_prior_kl({"prior_kl_beta": 0.05})

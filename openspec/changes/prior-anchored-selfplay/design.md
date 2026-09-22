@@ -35,6 +35,20 @@ any search or engine-labelled target (owner constraint 2026-09-22).
   prior to 1/13 of games; under PFSP it costs nothing because beaten snapshots get the floor.
 - **One mechanism per arm.** KLPRIOR keeps the uniform 4-snapshot pool; PFSP keeps coef 0.
 
+- **Ziegler form (added after arm KLPRIOR, 2026-09-22).** The loss-form term did not hold the
+  drift at coef 0.1 (0.57 nats at update 200, same as the unanchored LONG256X) and blew PPO's
+  trust band from update 200 (per-update KL 0.012 -> 0.059, clip 0.08 -> 0.23, policy loss
+  positive, prior match 0.19 at the alarm). Its gradient on a move scales with log(pi/prior),
+  which grows as the policy drifts: the pull strengthens the further the policy is, the steps
+  grow, the drift grows. Ziegler et al. put the same quantity into the reward:
+  `R = r - beta log(pi(a)/rho(a))` per ply. It then reaches the weights only through the
+  advantage inside the clipped surrogate, so one update can never move further than the clip
+  allows whatever the drift. `prior_kl_beta` extremes: 0 = off; 0.5 = a 0.3-nat drift costs
+  more per game than a win is worth (imitation wins). 0.05 for the first arm: ~0.6 per game at
+  0.3 nats over 40 own plies against a terminal reward of 2. Dial: `mean_prior_logratio`, the
+  sample estimate of the same KL along the learner's own play. SIL's stored returns ignore
+  the penalty (its buffer keeps terminal outcomes only) — accepted.
+
 ## Risks / Trade-offs
 - A constant prior-KL term caps how far the policy can improve past the prior (Kickstarting's
   plateau). Accepted: the problem today is falling below it.

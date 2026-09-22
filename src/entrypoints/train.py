@@ -399,23 +399,26 @@ def resolve_referee(config: Dict[str, Any]):
 
 
 def resolve_prior_kl(config: Dict[str, Any]):
-    """Prior-KL term (change prior-anchored-selfplay): `prior_kl_coef` >= 0 (default 0)
-    weights `KL(pi_theta || pi_prior)` in every minibatch, the prior being the frozen
+    """Prior-KL anchoring (change prior-anchored-selfplay): `prior_kl_coef` >= 0 (default 0)
+    weights `KL(pi_theta || pi_prior)` in every minibatch (loss form; arm KLPRIOR destabilised
+    PPO), `prior_kl_beta` >= 0 (default 0) weights the per-ply reward penalty
+    `-beta * log(pi(a)/prior(a))` (Ziegler form; arm ZIEGLER). The prior is the frozen
     checkpoint in `opponent_prior`. With a prior and coefficient 0 the KL is only measured
     (`mean_prior_kl`), so baseline runs show their drift; without a prior nothing is
     measured. A positive coefficient without a prior is an error."""
     coef = float(config.get("prior_kl_coef", 0.0) or 0.0)
-    if coef < 0:
-        raise ValueError(f"prior_kl_coef must be >= 0, got {coef}")
+    beta = float(config.get("prior_kl_beta", 0.0) or 0.0)
+    if coef < 0 or beta < 0:
+        raise ValueError(f"prior_kl_coef and prior_kl_beta must be >= 0, got {coef} / {beta}")
     path = config.get("opponent_prior")
     if not path:
-        if coef > 0:
-            raise ValueError("prior_kl_coef > 0 requires opponent_prior (the network the KL is measured against)")
+        if coef > 0 or beta > 0:
+            raise ValueError("prior_kl_coef / prior_kl_beta > 0 require opponent_prior (the network the KL is measured against)")
         return None
     prior, _, oriented, _ = load_models(path)
     if not oriented:
         raise ValueError("opponent_prior must be a shared-network checkpoint")
-    return {"prior_model": freeze(prior), "prior_kl_coef": coef}
+    return {"prior_model": freeze(prior), "prior_kl_coef": coef, "prior_kl_beta": beta}
 
 
 def resolve_guards(config: Dict[str, Any]):

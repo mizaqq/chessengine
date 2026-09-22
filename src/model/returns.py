@@ -51,6 +51,8 @@ def compute_returns_for_model(
 
         phi = sign * step.potential_white
         shaped = shaping_scale * (gamma * phi_next - phi)
+        if step.penalty is not None:
+            shaped = shaped + step.penalty       # prior-KL reward penalty (Ziegler et al. 2019)
         new_R = shaped + gamma * R
         R = torch.where(is_mine, new_R, R)
         phi_next = torch.where(is_mine, phi, phi_next)
@@ -102,6 +104,8 @@ def compute_gae_for_model(
 
         phi = sign * step.potential_white
         shaped = shaping_scale * (gamma * phi_next - phi)
+        if step.penalty is not None:
+            shaped = shaped + step.penalty       # prior-KL reward penalty (Ziegler et al. 2019)
         delta = shaped + gamma * next_value - step.old_value
         new_gae = delta + gamma * lam * gae
 

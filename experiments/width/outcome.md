@@ -403,3 +403,45 @@ learning-rate decay), and which of those to change first.
 Calibration on the new line (LONG256G, 100 games): depth 2 sampled 0.52 / greedy 0.57 /
 human-line 0.82; depth 10: 0.25 / 0.30 / 0.39; depth 20: 0.22 / 0.18 / 0.27. The human first
 move still adds ~0.14 at depth 10; the defender leaves the record after ~1.7 plies.
+
+## DECAY and NOPOOL (2026-09-22 morning): recipe arms from slhi2_256 — both alarms fired, later
+
+Question (owner: "Then we start 1 and 2"): is the rise-then-fall caused by the flat learning rate
+or by the pool of the learner's own sharp snapshots? Two guarded 600-update runs, everything as
+LONG256X (alarm at 300) except one dial each.
+
+| arm | dial | alarm | kept weights | game entropy 100/300/500 | mean_kl_stop |
+|---|---|---|---|---|---|
+| DECAY | lr halves every 100 to 2.5e-5 | 600 (0.47, 0.44 at 550/600) | update 500 | 0.34 / 0.27 / 0.21 (0.14 at 600) | 0.06 |
+| NOPOOL | pool = prior only | 500 (0.43, 0.46 at 450/500) | update 400 | 0.39 / 0.28 / 0.17 | 0.48 |
+| LONG256X | (baseline) | 300 | update 200 | — | — |
+
+Evals (40 games / finishes / audit): DECAY mate-in-1 0.47, finish d2/d10/d20 0.50/0.33/0.27,
+gifts/100 mate 0.70 material 5.5; NOPOOL 0.44, 0.66/0.33/0.31, gifts 1.14 / 6.9.
+
+200-game matrix (row score vs column; seed 11):
+
+|            | SLHI2_256 | LONG256X | DECAY | NOPOOL | mean |
+|---|---|---|---|---|---|
+| SLHI2_256  | -    | 0.43 | 0.42 | 0.45 | 0.433 |
+| LONG256X   | 0.57 | -    | 0.52 | 0.47 | 0.520 |
+| DECAY      | 0.58 | 0.48 | -    | 0.42 | 0.495 |
+| NOPOOL     | 0.55 | 0.53 | 0.57 | -    | 0.552 |
+
+Stockfish ladder (20 games per colour per level): DECAY +7 =0 -33 at 1320, +7 =1 -32 at 1400
+(LONG256X +1 =1 -38, prior +4 =1 -35); NOPOOL pending (`experiments/width/run_recipe_elo.log`).
+
+Reading:
+1. Neither dial prevents the fall; both delay it. Decaying the rate moved the alarm from 300 to
+   600 (the run ended as it tripped), removing self-snapshots moved it to 500. Entropy still
+   sank to ~0.2 in both; the decline follows the entropy, not the dial. So the flat rate and the
+   sharp-self pool each contribute, and neither is the cause.
+2. Every RL arm beats the prior head to head (0.55-0.58) and the arms are within noise of one
+   another (0.42-0.57 over 200 games is inside the +-0.07 band). NOPOOL has the best row mean;
+   DECAY the best ladder score so far. Neither is a clear new main line without the ladder.
+3. Lesson in method: an edit to a running zsh driver shifted its read offset and the matrix
+   command lost its `--out` (results were only in the log; re-run 11:10). Never edit a driver
+   while it runs; add follow-ups as separate scripts.
+4. Next: KLPRIOR and PFSP (experiments/anchor) test anchoring to the prior directly; DECAY's
+   later alarm argues for adding lr decay to whichever anchor arm wins.
+Owner's prediction: (not given). Claude's: "later alarm, not no alarm" for DECAY — correct.

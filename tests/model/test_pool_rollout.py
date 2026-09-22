@@ -89,3 +89,53 @@ def test_pool_referee_replaces_opponent_ply_with_the_punishing_move():
     assert not bool(steps[0].learner[1])                  # and it was the opponent's ply, not trained
     s = m.episode_summary()
     assert s["referee_moves"] == 1 and s["referee_picks"] == 1 and s["punish_moves"] == 0
+
+
+# --- prior-KL reward penalty in the rollout (change prior-anchored-selfplay) ---
+
+class Skewed(torch.nn.Module):
+    """Puts 70% on the first legal move, the rest uniform: a prior that disagrees with Const."""
+    def __init__(self):
+        super().__init__()
+        self.dummy = torch.nn.Parameter(torch.zeros(1))
+
+    def forward(self, obs, mask):
+        first = torch.zeros_like(mask)
+        first[torch.arange(mask.shape[0]), mask.argmax(dim=1)] = 1.0
+        rest = (mask - first)
+        rest = rest / rest.sum(dim=1, keepdim=True).clamp_min(1.0)
+        return 0.7 * first + 0.3 * rest, torch.zeros(obs.shape[0], 1)
+
+
+def test_prior_penalty_is_minus_beta_log_ratio_of_the_taken_move():
+    env, step = make_env(2)
+    learner, prior = Const(0.0), Skewed().eval()
+    m = MetricsAggregator()
+    steps, _ = _collect_rollout(env, learner, learner, step, 3, 2, TR, m, oriented=True,
+                                prior_penalty={"model": prior, "beta": 0.05})
+    for s in steps:
+        with torch.no_grad():
+            p_net, _ = learner(s.obs, s.legal_mask)
+            p_pri, _ = prior(s.obs, s.legal_mask)
+        want = -0.05 * (torch.log(p_net.gather(1, s.action[:, None])) - torch.log(p_pri.gather(1, s.action[:, None]))).squeeze(1)
+        torch.testing.assert_close(s.penalty, want, atol=1e-5, rtol=1e-4)
+    summ = m.episode_summary()
+    assert summ["mean_prior_logratio"] is not None
+
+
+def test_prior_penalty_zero_when_prior_is_the_learner_and_on_opponent_plies():
+    env, step = make_env(2)
+    learner = Const(0.25)
+    pool = OpponentPool(Const(-0.75), size=0, snapshot_every=50, seed=0)
+    boards = PoolBoards([1], pool, seed=0)
+    boards._state[1] = ("prior", pool.members[0][1], BLACK)
+    m = MetricsAggregator()
+    steps, _ = _collect_rollout(env, learner, learner, step, 4, 2, TR, m, oriented=True, pool=boards,
+                                prior_penalty={"model": learner, "beta": 0.05})
+    for s in steps:
+        assert torch.all(s.penalty == 0)         # same policy as the prior: log ratio 0 everywhere
+    steps2, _ = _collect_rollout(env, learner, learner, step, 4, 2, TR, MetricsAggregator(), oriented=True, pool=boards,
+                                 prior_penalty={"model": Skewed().eval(), "beta": 0.05})
+    for s in steps2:
+        if not bool(s.learner[1]):
+            assert s.penalty[1] == 0             # opponent plies are never penalised

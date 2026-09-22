@@ -42,6 +42,7 @@ class MetricsAggregator:
         self.referee_picks = 0
         self._finish_by_depth = {}   # depth -> [attempts, successes]
         self._pool_by_name = {}      # opponent name -> [games, points]
+        self._prior_logratio = [0.0, 0]  # sum of log(pi/prior) of taken learner moves, count (reward penalty)
         self._technique_by_label = {}  # material label -> [attempts, successes]
         self._sil_sums = {}; self._sil_count = 0; self.sil_buffer_size = None
         self._update_sums = {"policy_loss": 0.0, "value_loss": 0.0, "clip_fraction": 0.0, "approx_kl": 0.0, "kl_stop": 0.0, "optimizer_steps": 0.0, "prior_kl": 0.0}
@@ -96,6 +97,12 @@ class MetricsAggregator:
         entry = self._pool_by_name.setdefault(str(name), [0, 0.0])
         entry[0] += 1
         entry[1] += float(score)
+
+    def add_prior_penalty(self, logratio_sum: float, count: int):
+        """Learner plies that received the prior-KL reward penalty: sum of log(pi/prior) of
+        the taken moves (a sample estimate of KL(pi || prior) along the learner's own play)."""
+        self._prior_logratio[0] += float(logratio_sum)
+        self._prior_logratio[1] += int(count)
 
     def add_explore(self, count: int, offprior: int):
         """Moves drawn on noisy boards and how many of them the network itself gave
@@ -201,6 +208,7 @@ class MetricsAggregator:
             **{f"puzzle_solved_rate_m{d}": (v[1] / v[0]) for d, v in sorted(self._puzzle_by_depth.items())},
             **{f"puzzle_attempts_m{d}": v[0] for d, v in sorted(self._puzzle_by_depth.items())},
             "explore_moves": self.explore_count,
+            "mean_prior_logratio": (self._prior_logratio[0] / self._prior_logratio[1] if self._prior_logratio[1] else None),
             "explore_offprior_share": (self.explore_offprior / self.explore_count if self.explore_count else None),
             "guide_moves": self.guide_count,
             "guide_demo_share": (self.guide_demo_picks / self.guide_count if self.guide_count else None),

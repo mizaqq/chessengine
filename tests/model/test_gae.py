@@ -134,3 +134,18 @@ def test_lambda_one_matches_returns_on_random_alternating_rollout():
             mine = s.player == side
             assert_close(target[i][mine], rets[i][mine], atol=1e-5, rtol=0)
             assert_close(adv[i][mine], (rets[i] - s.old_value)[mine], atol=1e-5, rtol=0)
+
+
+# --- prior-KL reward penalty (change prior-anchored-selfplay, Ziegler et al. 2019) ---
+
+def test_per_step_penalty_enters_the_advantage_and_the_return():
+    s = _step(WHITE, value=0.0)
+    s.penalty = torch.tensor([-0.3])            # -beta * log(pi/rho) of the taken move
+    adv, tgt = _gae([s], WHITE, bootstrap=0.0, gamma=1.0, lam=1.0, scale=0.0)
+    assert_close(adv[0], torch.tensor([-0.3]))
+    assert_close(tgt[0], torch.tensor([-0.3]))
+    ret = compute_returns_for_model([s], WHITE, torch.tensor([0.0]), 1.0, torch.tensor([0.0]), 0.0)
+    assert_close(ret[0], torch.tensor([-0.3]))
+    s.penalty = None                            # absent: unchanged
+    adv, _ = _gae([s], WHITE, bootstrap=0.0, gamma=1.0, lam=1.0, scale=0.0)
+    assert_close(adv[0], torch.tensor([0.0]))
