@@ -676,6 +676,7 @@ def run_chess_training(
     stop_patience=2,
     prior_kl=None,
     rehearsal=None,
+    bn_refresh=True,
 ):
     """Run A2C or PPO self-play.
 
@@ -848,7 +849,7 @@ def run_chess_training(
             # One batch of both colours' own steps, one optimizer.
             batch = _concat_batches([g_w, g_b])
             updates = [update_model(white_model, optimizer_white, batch, **update_kwargs)]
-            if batch is not None:
+            if batch is not None and bn_refresh:
                 refresh_norm_stats(white_model, batch["obs"], batch["legal_mask"])
             if sil_state is not None:
                 from src.training.sil import sil_update
@@ -862,7 +863,7 @@ def run_chess_training(
             updates = []
             for model, opt, g in ((white_model, optimizer_white, g_w), (black_model, optimizer_black, g_b)):
                 updates.append(update_model(model, opt, g, **update_kwargs))
-                if g is not None:
+                if g is not None and bn_refresh:
                     refresh_norm_stats(model, g["obs"], g["legal_mask"])
         result_w, result_b = _side_stats(g_w), _side_stats(g_b)
 

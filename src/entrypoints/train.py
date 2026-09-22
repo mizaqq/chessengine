@@ -666,6 +666,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
         referee=referee,
         prior_kl=prior_kl,
         rehearsal=rehearsal,
+        bn_refresh=bool(config.get("bn_refresh", True)),
         progress_path=config.get("progress_file"),
         **guards,
     )

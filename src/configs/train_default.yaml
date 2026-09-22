@@ -308,6 +308,11 @@ rehearsal_batch: 256
 # of human_eval_file at every evaluation (0 = off). The prior scores 0.48.
 human_eval_file: data/games/human_hi2_eval.npz
 human_eval_positions: 0
+# BatchNorm statistics refresh from each rollout (true, the default since 2026-09-16: keeps the
+# ratio exactly 1 before the first step). false keeps the checkpoint's statistics for the whole
+# run — arm REHEARSE_NOBN tests whether refreshing from narrow low-entropy rollouts is what
+# breaks every run at 150-250 updates (grad norm 1 -> 4, rehearsal CE rising while trained on).
+bn_refresh: true
 
 # Self-imitation (Oh, Guo, Singh & Lee, ICML 2018; owner 2026-09-18: "lets continue with
 # self imitation"). The learner's own plies are stored when their episode ends with the

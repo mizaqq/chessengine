@@ -294,3 +294,15 @@ def test_grad_norm_reported_as_pre_clip_mean():
     out = update_model(model, torch.optim.Adam(model.parameters(), lr=1e-4), batch, epochs=1, minibatches=2, clip_epsilon=0.2, grad_clip=1e-6)
     assert out["grad_norm"] is not None and out["grad_norm"] > 1e-6      # pre-clip norm, not the clipped one
     assert update_model(model, torch.optim.Adam(model.parameters(), lr=1e-4), None)["grad_norm"] is None
+
+
+def test_bn_refresh_false_keeps_running_stats():
+    torch.manual_seed(0)
+    model = ChessPolicyProbs(num_filters=8)
+    envs = OpenSpielVectorEnv(2)
+    bn = next(m for m in model.modules() if isinstance(m, torch.nn.BatchNorm2d))
+    before = bn.running_mean.clone()
+    opt = torch.optim.Adam(model.parameters(), lr=1e-4)
+    run_chess_training(envs, model, None, opt, None, episodes=2, steps=3, terminal_rewards={"win": 2.0, "loss": -2.0, "draw": -0.5},
+                       log_interval=1, bn_refresh=False)
+    assert torch.equal(bn.running_mean, before)
