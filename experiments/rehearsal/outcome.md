@@ -123,3 +123,38 @@ ladder >= DECAY; REHEARSE_C1 keeps human_top1 >= 0.46 but prior_score sits neare
 gain). If both still destabilise after 150, the step size is not the cause and the next suspect is
 the combined objective itself (value loss on the shared trunk past 100 updates; PPG-style split).
 Owner's prediction: (not given).
+
+## Night 3: REHEARSE_NOBN (rehearsal 0.5 + lr decay + BatchNorm statistics frozen) — 600 updates, no alarm
+
+| update | human_top1 | human_kl | prior_score | entropy | rehearsal CE | per-update KL | clip | grad norm |
+|---|---|---|---|---|---|---|---|---|
+| 50 | 0.466 | 0.08 | 0.62 | 0.48 | 1.57 | 0.009 | 0.05 | 0.90 |
+| 100 | 0.467 | 0.09 | 0.61 | 0.49 | 1.55 | 0.007 | 0.06 | 0.92 |
+| 150 | 0.470 | 0.09 | 0.73 | 0.48 | 1.54 | 0.005 | 0.02 | 1.00 |
+| 200 | 0.470 | 0.11 | 0.70 | 0.47 | 1.55 | 0.003 | 0.02 | 0.99 |
+| 300 | 0.470 | 0.10 | 0.71 | 0.46 | 1.52 | 0.003 | 0.01 | 0.96 |
+| 400 | 0.475 | 0.09 | 0.72 | 0.47 | 1.54 | 0.002 | 0.01 | 1.22 |
+| 500 | 0.475 | 0.11 | 0.72 | 0.45 | 1.52 | 0.002 | 0.00 | 1.00 |
+| 600 | 0.474 | 0.10 | 0.73 | 0.45 | 1.52 | 0.002 | 0.01 | 1.07 |
+
+Final weights (600). Evals: own-game mate-in-1 **0.67** (best of any arm), decisive 0.80, finishes
+0.51/0.32/0.27. Ladder (40/level): +7 =2 -31 at 1320, fit **1137 (1056-1208)**. Matrix (200 games,
+seed 19): REHEARSE_NOBN vs prior **0.71**, vs REHEARSE_D **0.63**; REHEARSE_D vs prior 0.67.
+
+Reading:
+1. The first run of the project that neither collapses nor forgets: human_top1 0.474 vs the
+   prior's 0.481 after 600 updates (unanchored arms: 0.37), KL to the prior 0.10 throughout,
+   prior_score 0.71-0.73 from update 150, entropy flat at 0.45-0.48, grad norm flat ~1.0, and the
+   rehearsal CE *falling* (1.57 -> 1.52) instead of rising.
+2. So the BatchNorm refresh from each rollout was the amplifier of every 150-250 break, through
+   feedback with the gradient steps (the offline probe, which refreshed without training, saw
+   only 0.03 nats): once the games narrow, the refreshed statistics drift, every layer is
+   mis-normalised for every input, the loss rises everywhere, the gradient grows, the policy
+   flattens, the games change again. Freezing the prior's SL statistics removes the loop. It also
+   explains why nothing in the loss could fix it and why BROAD (odd positions) broke by 100.
+3. Caveat: per-update KL fell to 0.002 and clip to ~0 by 250 (lr 2.5e-5), so the policy barely
+   moved after 150 — stable partly because it was nearly frozen. Night 4 separates the two: NOBN
+   without rehearsal (does forgetting return? does the break?) and NOBN with rehearsal at a flat
+   lr 1e-4 (does learning continue without breaking?). 400-game ladder for REHEARSE_NOBN running.
+Prediction check: Claude's prediction (holds past 250 with flat grad norm if BN is the mechanism)
+— correct.
