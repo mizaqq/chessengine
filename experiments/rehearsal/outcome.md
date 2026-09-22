@@ -158,3 +158,8 @@ Reading:
    lr 1e-4 (does learning continue without breaking?). 400-game ladder for REHEARSE_NOBN running.
 Prediction check: Claude's prediction (holds past 250 with flat grad norm if BN is the mechanism)
 — correct.
+
+**400-game ladder, REHEARSE_NOBN (600):** +34 =12 -154 at 1320, +34 =12 -154 at 1400, fit **1116
+(1072-1155)** — vs prior 965 (906-1015), DECAY 998 (942-1045), REHEARSE_D 1047 (996-1094). The
+intervals no longer overlap the prior's: RL has added ~150 points on the outside measure, with the
+human knowledge intact. Night 4 (NOBN_PLAIN, REHEARSE_NOBN_F) running.
