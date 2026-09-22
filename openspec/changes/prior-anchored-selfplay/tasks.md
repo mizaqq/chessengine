@@ -13,5 +13,7 @@
 
 - [ ] 3.2 Driver `experiments/anchor/run_ziegler.sh` (after the anchor arms): arm ZIEGLER, `prior_kl_beta 0.05`, otherwise as KLPRIOR; evals, ladder, 200-game matrix vs SLHI2_256 / LONG256X / DECAY / PFSP. Record in `experiments/anchor/outcome.md`.
 
+- [ ] 3.3 Arm BROAD (owner: more middlegame starts): `experiments/anchor/run_broad.sh`, all 9 game boards from high-Elo human middlegames (`midgame_boards 9`, `game_start_file midgame_starts_hi.csv`), after ZIEGLER; record in `experiments/anchor/outcome.md`.
+
 ## 4. Comprehension
 - [x] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given a 3-move position with the policy and prior probabilities from the spec scenario, compute the prior-KL term and say which move's probability the step raises; then given three pool win rates, compute the PFSP draw probabilities. Check both against the tests.

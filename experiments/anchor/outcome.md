@@ -78,3 +78,12 @@ Reading:
 Prediction check: Claude said "trips later than 300 but still trips" — correct (450).
 
 ## ZIEGLER — (pending; driver `run_ziegler.sh`, after the anchor arms)
+
+## BROAD — (pending; driver `run_broad.sh`, after ZIEGLER)
+
+Owner's idea (2026-09-22): "play more games in the learning ... have more midgames or have first
+10 moves random". Arm: all 9 game boards start from high-Elo human middlegames (the arms so far
+had 5 middlegame boards from the 2013 low-Elo file and 4 opening boards). No code change.
+Claude's prediction: alarm later than 300, ladder at or above the prior's (the learner spends
+its games where the prior is strong); collapse not removed, because the teacher is unchanged.
+Owner's prediction: (not given).
