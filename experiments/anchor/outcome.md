@@ -191,3 +191,19 @@ stays near 0.5-0.55 (the Kickstarting plateau); ladder at the prior's level or s
 Owner's prediction: (not given).
 
 ## Long ladder — (pending; `experiments/elo/run_ladder_long.sh`, 400 games at 1320/1400)
+
+## Drift probes (2026-09-22 evening): what moves the policy off the prior?
+
+Every 600-update arm drifted at the same rate whatever the anchor (~0.3 nats at update 50, ~0.7
+at 100-150). Offline: one BatchNorm-statistics refresh on own play moves the prior copy by 0.001
+nats (5 refreshes 0.004) — not the BN refresh. 100-update arms, recipe as LONG256X, `mean_prior_kl`
+(on the learner's own positions) and `prior_score` at 50 / 100:
+
+| arm | change | drift 50 | drift 100 | prior_score 50 / 100 |
+|---|---|---|---|---|
+| BASE100 | none | 0.36 | 0.49 | 0.63 / 0.69 |
+| NOSIL100 | sil_updates 0 | 0.39 | 0.55 | 0.57 / 0.53 |
+| NOGUIDE100 | guide_epsilon 0 | 0.33 | 0.54 | 0.66 / 0.57 |
+
+Self-imitation and the guided demos are not the driver (drift unchanged within noise). Probe 2
+(VC01 value_coef 0.1, ENT0 entropy_coef 0, LR5 lr 5e-5): pending, `run_drift_probe2.log`.
