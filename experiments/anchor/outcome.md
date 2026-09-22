@@ -109,7 +109,45 @@ Reading:
 Prediction check: Claude predicted trust band holds, drift plateaus < 0.5, alarm later than 300
 — wrong on all three; only "within noise of DECAY" held.
 
-## BROAD — (pending; driver `run_broad.sh`, after ZIEGLER)
+## BROAD — alarm at 100; no opening games at all made the opening collapse at once
+
+| update | mean_prior_kl | per-update KL | clip | game entropy | pool_score | prior_score |
+|---|---|---|---|---|---|---|
+| 50 | 0.87 | 0.012 | 0.10 | 0.26 | 0.59 | 0.45 |
+| 100 | 1.23 | 0.012 | 0.09 | 0.17 | 0.44 | 0.42 (alarm) |
+
+No evaluation passed, so the restored weights are the prior's (ladder 932 = the prior's; own-game
+mate-in-1 0.28 and finishes 0.26/0.18/0.19 are the prior's numbers on those evals).
+
+Reading:
+1. Drift at update 50 was 0.87 nats, 2-3x every other arm (0.25-0.37), and entropy was already
+   0.26. All 9 game boards started at fullmove ~14-22 of 2000+ games: sharper positions, shorter
+   games, more terminal rewards per update, and bigger advantages than from the opening.
+2. The prior match plays from the opening. With zero opening boards the network's opening play
+   was never visited and it degraded to 0.45 within 50 updates from middlegame training alone.
+   This is the forgetting mechanism in its purest form: what is not played is not held, and
+   generalisation from the middlegame carried the damage into the opening. The earlier arms'
+   4 opening boards were what kept the prior match up for 300 updates.
+3. Owner's idea was right about the mechanism and wrong about the direction of the cure at this
+   dose: start diversity has to *include* the positions the evaluation and the opponents will
+   pose. A future version keeps opening boards and adds human starts at varied depths (plies
+   4-60), not middlegames only.
+Prediction check: Claude predicted a later alarm and a held ladder — wrong; the alarm came 3x
+earlier than any arm.
+
+## Long ladder (400 games per checkpoint, 100 per colour at 1320 and 1400)
+
+| checkpoint | 1320 | 1400 | fit (95%) |
+|---|---|---|---|
+| SLHI2_256 (prior) | +20 =13 -167 | +9 =5 -186 | 965 (906-1015) |
+| DECAY | +24 =4 -172 | +17 =4 -179 | 998 (942-1045) |
+| ZIEGLER | +16 =6 -178 | +16 =3 -181 | 957 (906-1013) |
+
+With 10x the games, DECAY's earlier 1047 (40 games) shrank to 998 and the prior's 932 rose to 965.
+DECAY is ~30 points above the prior with heavily overlapping intervals; ZIEGLER is at the prior.
+Conclusion for the day: RL from the high-Elo prior, with every guard and anchor tried, adds at
+most a few tens of Elo against an outside opponent, while winning 55-62% head to head against
+the prior. The head-to-head margin is mostly opponent-specific (Balduzzi 2019).
 
 Owner's idea (2026-09-22): "play more games in the learning ... have more midgames or have first
 10 moves random". Arm: all 9 game boards start from high-Elo human middlegames (the arms so far
