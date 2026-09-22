@@ -47,8 +47,41 @@ Claude's prediction: alarm later than 450 or never; human_top1 >= 0.46 at 600; m
 near 1.9 throughout; ladder at or above DECAY (998 on 400 games). Failure mode to watch: prior_score
 pinned at ~0.5 with human_top1 ~0.48 = the rehearsal term dominates and RL adds nothing.
 
-## Night 2026-09-22 -> 23: REHEARSE_D (coef 0.5 + lr decay), REHEARSE_C1 (coef 1.0 + lr decay) — pending
-Driver `run_night.sh`. grad_norm logged per update from now on.
+## Night 1 (2026-09-22 evening): REHEARSE_D (coef 0.5 + lr decay), REHEARSE_C1 (coef 1.0 + lr decay) — both alarm at 200
+
+| arm | update | human_top1 | human_kl | prior_score | entropy | rehearsal CE | per-update KL | grad norm (pre-clip) |
+|---|---|---|---|---|---|---|---|---|
+| REHEARSE_D | 50 | 0.463 | 0.12 | 0.69 | 0.43 | 1.62 | 0.013 | 0.99 |
+| | 100 | 0.457 | 0.18 | 0.68 | 0.43 | 1.67 | 0.013 | 1.03 |
+| | 150 (lr 5e-5) | 0.407 | 0.43 | 0.47 | 0.35 | 2.00 | 0.019 | 1.53 |
+| | 200 (lr 2.5e-5) | 0.292 | 1.07 | 0.18 | 0.50 | 2.64 | 0.053 | 2.53 |
+| REHEARSE_C1 | 50 | 0.456 | 0.16 | 0.66 | 0.43 | 1.60 | 0.012 | 1.31 |
+| | 100 | 0.445 | 0.23 | 0.65 | 0.41 | 1.64 | 0.013 | 1.39 |
+| | 150 | 0.368 | 0.65 | 0.30 | 0.45 | 2.15 | 0.043 | 2.48 |
+| | 200 | 0.289 | 1.03 | 0.17 | 0.64 | 2.55 | 0.040 | 3.97 |
+
+Kept weights: update 100 in both. Ladder (40/level): REHEARSE_D +6 =2 -32, fit 1077 (972-1154);
+REHEARSE_C1 +4 =5 -31, fit 1060 (979-1130). Matrix (200 games, seed 17, row score): REHEARSE_C1
+0.554, REHEARSE_D 0.549 (vs prior **0.70**, DECAY 0.49, ZD 0.54), DECAY 0.514, ZD 0.504, prior 0.378.
+
+Reading:
+1. REHEARSE_D at update 100 is the best checkpoint so far by every measure at once: least
+   forgetting of any RL arm (human_top1 0.457, KL 0.18), 0.70 against the prior over 200 games,
+   even with DECAY and ZD, ladder fit 1077 (40 games; 400-game ladder running).
+2. The learning rate is not the cause of the break. REHEARSE_D repeats REHEARSE exactly to 100
+   (same seed) and breaks at 150-200 with the lr already at 5e-5 -> 2.5e-5. The pre-clip gradient
+   norm grows 1.0 -> 1.5 -> 2.5 -> 4.0 while it breaks, the rehearsal CE rises while trained on,
+   and game entropy rises: a gradient term is growing. Candidates the 100-update probes could not
+   see: the value loss on the shared trunk (MSE ~0.9 at coef 1.0) and the entropy bonus. Night 2:
+   REHEARSE_V01 (value_coef 0.1), REHEARSE_ENT0 (entropy_coef 0).
+3. Coefficient 1.0 vs 0.5: same story, slightly less forgetting early, breaks the same way.
+Prediction check: Claude predicted REHEARSE_D holds to 600 — wrong again on stability; right that
+rehearsal keeps the human knowledge while PPO is healthy.
+
+## Night 2: REHEARSE_V01, REHEARSE_ENT0 — pending (`run_night2.sh`)
+Claude's prediction: if the value loss is the growing term, REHEARSE_V01 keeps grad norm ~1.0 past
+200 and human_top1 >= 0.44 at 300+; REHEARSE_ENT0 breaks like the others. If both break, the next
+suspect is the interaction of the rehearsal CE with PPO's clipped surrogate itself.
 Claude's prediction: REHEARSE_D keeps human_top1 >= 0.44 and prior_score >= 0.5 to 600 (no alarm),
 ladder >= DECAY; REHEARSE_C1 keeps human_top1 >= 0.46 but prior_score sits nearer 0.5-0.6 (less RL
 gain). If both still destabilise after 150, the step size is not the cause and the next suspect is
