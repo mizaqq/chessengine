@@ -205,5 +205,55 @@ nats (5 refreshes 0.004) — not the BN refresh. 100-update arms, recipe as LONG
 | NOSIL100 | sil_updates 0 | 0.39 | 0.55 | 0.57 / 0.53 |
 | NOGUIDE100 | guide_epsilon 0 | 0.33 | 0.54 | 0.66 / 0.57 |
 
-Self-imitation and the guided demos are not the driver (drift unchanged within noise). Probe 2
-(VC01 value_coef 0.1, ENT0 entropy_coef 0, LR5 lr 5e-5): pending, `run_drift_probe2.log`.
+Self-imitation and the guided demos are not the driver (drift unchanged within noise). Probe 2:
+
+| arm | change | drift 50 | drift 100 | per-update KL | prior_score 50 / 100 |
+|---|---|---|---|---|---|
+| VC01 | value_coef 0.1 | 0.37 | 0.52 | 0.011 | 0.53 / 0.61 |
+| ENT0 | entropy_coef 0 | 0.39 | 0.62 | 0.008-0.012 | 0.58 / 0.61 |
+| LR5 | lr 5e-5 | 0.32 | 0.58 | 0.006-0.007 | 0.68 / 0.61 |
+
+Also negative. Halving the learning rate halved the per-update KL (0.006 vs 0.012) and left the
+100-update drift unchanged, so `mean_prior_kl` on the learner's own positions is not a measure of
+weight movement: the learner's trajectory is exactly the set of positions where it deviated from
+the prior, and after a deviation the game is off the prior's distribution, where the prior is
+flat and any sharpened policy shows a large KL. On-policy drift is a selection effect as much as
+a weight effect. Next: drift on a FIXED set of human positions (SL eval set) plus human-move
+top-1 per checkpoint — `experiments/anchor/fixed_drift.json`.
+
+## Fixed-set drift (2026-09-22 evening): forgetting measured in the prior's own domain
+
+6,000 held-out human positions (human_hi2_eval, both players >= 2000). Exact KL(ckpt || prior)
+and top-1 agreement with the human move (`experiments/anchor/fixed_drift.json`):
+
+| checkpoint | updates kept | KL to prior | human top-1 |
+|---|---|---|---|
+| slhi2_256 (prior) | 0 | 0.000 | 0.481 |
+| ZD | 50 | 0.298 | 0.431 |
+| BASE100 | 100 | 0.362 | 0.425 |
+| VC01 | 100 | 0.416 | 0.422 |
+| LR5 | 100 | 0.528 | 0.421 |
+| NOSIL100 | 100 | 0.602 | 0.404 |
+| ENT0 | 100 | 0.654 | 0.400 |
+| LONG256X | 200 | 0.733 | 0.380 |
+| KLPRIOR (loss anchor) | 200 | 0.865 | 0.375 |
+| ZIEGLER (reward anchor) | 200 | 0.986 | 0.355 |
+| PFSP | 350 | 0.918 | 0.368 |
+| NOPOOL | 400 | 0.844 | 0.374 |
+| DECAY | 500 | 0.901 | 0.376 |
+
+Reading:
+1. Forgetting is real, fast and monotone in updates: human-move accuracy 0.481 -> 0.431 after 50
+   updates, ~0.42 at 100, ~0.38 at 200, ~0.37 by 350-500. Fifty PPO updates erase twice what the
+   second month of data added (0.447 -> 0.471). The saturation near 0.37 matches the plateau of
+   every alarm: once the human knowledge is gone the learner only has what self-play taught it.
+2. Neither anchor protected the human domain: at 200 kept updates KLPRIOR (0.865) and ZIEGLER
+   (0.986) drifted further than the unanchored LONG256X (0.733) and lost as much or more top-1.
+   Both anchors measured the KL on the learner's *own* positions; nothing pulled on the positions
+   the prior was trained on. Anchoring on-policy does not protect off-policy knowledge.
+3. The 100-update arms span 0.36-0.65 KL for the same update count: single-arm drift comparisons
+   at this budget are noise. Top-1 is tighter (0.40-0.425) and is the better forgetting dial.
+4. The remedy this points to is rehearsal in the prior's domain: mix the supervised human-move
+   loss on human positions into every RL update (InstructGPT's PPO-ptx: pretraining gradients
+   mixed into PPO to remove the "alignment tax"; continual-learning experience replay). This is
+   the one anchor that acts where the forgetting happens. Not yet run.
