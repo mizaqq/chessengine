@@ -48,6 +48,33 @@ into the reward (Ziegler et al. 2019), where the clipped PPO step bounds it. Own
 ziegler". Claude's prediction for ZIEGLER: trust band holds (per-update KL ~0.012), drift
 plateaus below 0.5 nats, alarm later than 300 or never; strength within noise of DECAY.
 
-## PFSP — (pending)
+## PFSP — alarm at 450, trust band held, drift and entropy did the damage
+
+| update | mean_prior_kl | per-update KL | clip | game entropy | pool_score | prior weight in pool | prior_score |
+|---|---|---|---|---|---|---|---|
+| 50 | 0.36 | 0.011 | 0.07 | 0.43 | 0.63 | 0.45 | 0.60 |
+| 100 | 0.66 | 0.011 | 0.08 | 0.31 | 0.52 | 0.24 | 0.62 |
+| 200 | 0.67 | 0.011 | 0.08 | 0.31 | 0.57 | 0.12 | 0.64 |
+| 300 | 0.84 | 0.012 | 0.09 | 0.25 | 0.43 | 0.11 | 0.61 |
+| 350 | 0.90 | 0.013 | 0.08 | 0.22 | 0.50 | 0.08 | 0.64 |
+| 400 | 1.19 | 0.013 | 0.08 | 0.15 | 0.38 | 0.07 | 0.49 |
+| 450 | 1.37 | 0.030 | 0.09 | 0.11 | 0.35 | 0.06 | 0.36 (alarm) |
+
+Kept weights: update 350. Evals: mate-in-1 0.48, finishes d2/d10/d20 0.59/0.26/0.26, gifts/100
+mate 1.00 material 6.9. Ladder: +4 =1 -35 at 1320, fit 953 (817-1036) — the prior's score.
+
+Reading:
+1. PPO itself stayed healthy to 400 (KL 0.011-0.013, clip 0.08), unlike KLPRIOR; the fall came
+   with entropy (0.43 -> 0.11) and drift (0.36 -> 1.37 nats), the same shape as every unanchored
+   arm, just later than LONG256X (300) and earlier than NOPOOL (500) / DECAY (600).
+2. PFSP behaved as specified and not as hoped. The learner kept beating the prior in pool games,
+   so f_hard pushed the prior's share from 45% to 6% and gave the games to recent snapshots it
+   was losing to (pool_score 0.35-0.43 from 300). Anchoring through opponents needs the
+   anchor to be an opponent the learner *loses* to; while it wins, PFSP removes the prior.
+3. The win-rate estimate is stale at 6%: ~1 prior game per several updates while the 40-game
+   evaluation already showed the prior_score falling (0.64 -> 0.49 -> 0.36). AlphaStar's
+   league had orders of magnitude more games per estimate. A fix would be to feed the
+   evaluation's prior_score into the EMA or to reserve a fixed prior share; not tried.
+Prediction check: Claude said "trips later than 300 but still trips" — correct (450).
 
 ## ZIEGLER — (pending; driver `run_ziegler.sh`, after the anchor arms)
