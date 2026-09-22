@@ -78,10 +78,42 @@ Reading:
 Prediction check: Claude predicted REHEARSE_D holds to 600 — wrong again on stability; right that
 rehearsal keeps the human knowledge while PPO is healthy.
 
-## Night 2: REHEARSE_V01, REHEARSE_ENT0 — pending (`run_night2.sh`)
-Claude's prediction: if the value loss is the growing term, REHEARSE_V01 keeps grad norm ~1.0 past
-200 and human_top1 >= 0.44 at 300+; REHEARSE_ENT0 breaks like the others. If both break, the next
-suspect is the interaction of the rehearsal CE with PPO's clipped surrogate itself.
+## Night 2: REHEARSE_V01 (value_coef 0.1), REHEARSE_ENT0 (entropy_coef 0) — both alarm at 250
+
+| arm | update | human_top1 | human_kl | prior_score | entropy | rehearsal CE | value loss | per-update KL | grad norm |
+|---|---|---|---|---|---|---|---|---|---|
+| V01 | 100 | 0.455 | 0.17 | 0.69 | 0.42 | 1.63 | 0.93 | 0.015 | 0.74 |
+| | 150 | 0.434 | 0.30 | 0.57 | 0.38 | 1.74 | 0.88 | 0.018 | 0.90 |
+| | 200 | 0.327 | 0.86 | 0.21 | 0.46 | 2.47 | 0.85 | 0.056 | 1.80 |
+| | 250 | 0.222 | 1.65 | 0.06 | 0.50 | 3.75 | 0.73 | 0.031 | 4.71 |
+| ENT0 | 100 | 0.452 | 0.17 | 0.73 | 0.44 | 1.64 | 0.78 | 0.014 | 0.91 |
+| | 150 | 0.439 | 0.27 | 0.66 | 0.38 | 1.73 | 0.88 | 0.015 | 1.20 |
+| | 200 | 0.357 | 0.70 | 0.38 | 0.41 | 2.32 | 0.79 | 0.048 | 1.89 |
+| | 250 | 0.240 | 1.54 | 0.06 | 0.50 | 3.42 | 0.80 | 0.033 | 3.84 |
+
+Kept weights: update 150 in both. Ladder (40/level): V01 989 (853-1074), ENT0 997 (871-1091).
+Matrix (200 games, seed 18): REHEARSE_D 0.583 (vs prior 0.68, V01 0.55, ENT0 0.52), ENT0 0.515,
+V01 0.492, prior 0.410.
+
+**400-game ladder, REHEARSE_D (weights of update 100): +27 =8 -165 at 1320, +23 =7 -170 at 1400,
+fit 1047 (996-1094)** vs prior 965 (906-1015) and DECAY 998 (942-1045). The first RL checkpoint
+whose interval nearly clears the prior's: ~80 points, with rehearsal and only 100 updates.
+
+Reading:
+1. Neither the value loss nor the entropy bonus is the growing term: both arms break at 200-250
+   exactly like REHEARSE_D, grad norm 0.7 -> 4.7, rehearsal CE 1.6 -> 3.7 on data being fitted,
+   entropy up. Value loss itself stayed flat (0.73-0.93) while everything else diverged.
+2. Every loss term has now been removed or scaled (KL anchor, rehearsal coef, value, entropy,
+   lr) and the break survives, always after entropy falls to ~0.35-0.38 at update 150. The
+   remaining suspect is not a loss term at all: the BatchNorm statistics refresh from the
+   rollout's own observations each update. When the games narrow (entropy ~0.35, repeated lines,
+   long draws), 1,024 highly correlated positions set every layer's normalisation; a bad estimate
+   mis-normalises every input, human positions included, the loss rises everywhere, the gradient
+   grows, and the policy flattens — a positive feedback that no loss coefficient can touch and
+   that would also explain BROAD (odd position distribution, alarm at 100). Offline probe with
+   narrow (sharpened) rollouts: `bn_probe2` (pending).
+3. Practical recipe now: rehearsal 0.5 + lr decay, stop at 100 (REHEARSE_D). The break is the
+   research question; the checkpoint is usable.
 Claude's prediction: REHEARSE_D keeps human_top1 >= 0.44 and prior_score >= 0.5 to 600 (no alarm),
 ladder >= DECAY; REHEARSE_C1 keeps human_top1 >= 0.46 but prior_score sits nearer 0.5-0.6 (less RL
 gain). If both still destabilise after 150, the step size is not the cause and the next suspect is
