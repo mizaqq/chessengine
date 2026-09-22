@@ -296,6 +296,17 @@ reach for it. Prune anything that turns out shallow or wrong.
   (70% of the gap); MSE plateaus with width, HL-Gauss keeps scaling. Use for: replacing the
   scalar MSE value head; research §2.1.
 
+- [Paper: "Training language models to follow instructions with human feedback" — Ouyang et al. (OpenAI, 2022), InstructGPT](https://arxiv.org/abs/2203.02155)
+  Fetched 2026-09-22 (PDF, section 3.5 and appendix). PPO-ptx: "mixing the pretraining gradients
+  into the PPO gradients, in order to fix the performance regressions on public NLP datasets";
+  objective (2) = RL reward - beta log(pi_RL/pi_SFT) + gamma E_{x ~ D_pretrain} log pi_RL(x), with
+  "gamma = 27.8" for the pretraining gradients and "gamma is set to 0" for plain PPO. Key finding for
+  us: "Mixing in pretraining updates performs better than the simpler solution of increasing the KL
+  coefficient ... increasing the KL coefficient leads to significant decreases in validation reward
+  and never fully recovers on DROP and SQuAD"; "By setting pretraining loss coefficient to greater or
+  equal 20, the regression on these tasks can be recovered". Use for: rehearsal of the supervised
+  human-move loss inside PPO (arm REHEARSE) after the on-policy KL anchors (KLPRIOR, ZIEGLER, ZD)
+  failed to protect human-move accuracy on held-out positions; experiments/anchor/outcome.md.
 - [Paper: "Fine-Tuning Language Models from Human Preferences" — Ziegler et al. (OpenAI, 2019)](https://arxiv.org/abs/1909.08593)
   Read 2026-09-22 (PDF). R(x,y) = r(x,y) - beta log(pi(y|x)/rho(y|x)); "prevents the policy
   from moving too far from the range where r is valid"; beta constant or a log-space proportional
