@@ -110,8 +110,12 @@ Reading:
    long draws), 1,024 highly correlated positions set every layer's normalisation; a bad estimate
    mis-normalises every input, human positions included, the loss rises everywhere, the gradient
    grows, and the policy flattens — a positive feedback that no loss coefficient can touch and
-   that would also explain BROAD (odd position distribution, alarm at 100). Offline probe with
-   narrow (sharpened) rollouts: `bn_probe2` (pending).
+   that would also explain BROAD (odd position distribution, alarm at 100). Offline probe: three
+   BN refreshes of the prior from its own rollouts, on 3,000 fixed human positions — sampled play
+   KL 0.006 / top-1 0.479; sharpened T=0.3 0.005 / 0.477; near-greedy T=0.05 0.034 / 0.477. The
+   refresh alone, even from near-greedy games, barely moves the network. If BN is involved it is
+   only through the feedback with gradient steps, which the offline probe cannot reproduce; arm
+   REHEARSE_NOBN (bn_refresh false) is the direct test.
 3. Practical recipe now: rehearsal 0.5 + lr decay, stop at 100 (REHEARSE_D). The break is the
    research question; the checkpoint is usable.
 Claude's prediction: REHEARSE_D keeps human_top1 >= 0.44 and prior_score >= 0.5 to 600 (no alarm),
