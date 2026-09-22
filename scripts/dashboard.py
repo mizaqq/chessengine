@@ -53,6 +53,30 @@ def _age(ts):
 
 # ---------------------------------------------------------------- data collection
 
+_ARCH_CACHE = {}
+
+
+def _filters_of(arm, cfg):
+    """Network width: from the config when the run set it, else read off the newest checkpoint's
+    weights (runs started with init_from inherit the width from the checkpoint and leave
+    num_filters unset; the config default of 128 would mislabel them). Cached per file."""
+    if cfg.get("num_filters"):
+        return int(cfg["num_filters"])
+    paths = sorted(arm.glob("model_*.pth"))
+    if not paths:
+        return None
+    key = (str(paths[-1]), paths[-1].stat().st_mtime)
+    if key not in _ARCH_CACHE:
+        try:
+            import torch
+            from src.model.checkpoints import architecture_of
+            sd = torch.load(paths[-1], map_location="cpu", mmap=True, weights_only=True)
+            _ARCH_CACHE[key] = architecture_of(sd)["num_filters"]
+        except Exception:
+            _ARCH_CACHE[key] = None
+    return _ARCH_CACHE[key]
+
+
 def collect_results():
     rows = []
     for rj in sorted(EXP.glob("*/*/run.json")):
@@ -73,7 +97,7 @@ def collect_results():
             "own_m1": g.get("mate_in_one_rate"), "decisive": g.get("decisive_rate"),
             "elo": el.get("elo"), "elo_ci": el.get("ci95"), "elo_bound": el.get("bound"),
             "finish": [f.get(f"finish_rate_d{k}") for k in (2, 10, 20)],
-            "device": cfg.get("device", "cpu"), "filters": cfg.get("num_filters", 128),
+            "device": cfg.get("device", "cpu"), "filters": _filters_of(arm, cfg),
             "has_model": bool(list(arm.glob("model_*.pth"))),
         })
     rows.sort(key=lambda r: -r["mtime"])
