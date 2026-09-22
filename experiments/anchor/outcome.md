@@ -156,7 +156,34 @@ Claude's prediction: alarm later than 300, ladder at or above the prior's (the l
 its games where the prior is strong); collapse not removed, because the teacher is unchanged.
 Owner's prediction: (not given).
 
-## ZD — (pending; driver `run_zd.sh`, after BROAD)
+## ZD — alarm at 150; beta 0.3 blew up the value scale, drift unchanged until then
+
+| update | logratio/ply | mean_prior_kl | loss | per-update KL | clip | game entropy | prior_score |
+|---|---|---|---|---|---|---|---|
+| 50 | 0.30 | 0.32 | 1.16 | 0.013 | 0.10 | 0.39 | 0.59 |
+| 100 | 0.66 | 0.70 | 3.06 | 0.016 | 0.13 | 0.30 | 0.49 |
+| 150 | 0.91 | 1.01 | 5.65 | 0.051 | 0.23 | 0.42 | 0.21 (alarm) |
+
+Kept weights: update 50. Evals: mate-in-1 0.43, finishes 0.51/0.31/0.29, gifts/100 mate 1.19
+material 6.8. Ladder: +4 =1 -35, fit 953 (the prior's). Matrix (200 games, seed 15, row score):
+ZD 0.575 (vs prior 0.64, DECAY 0.53, ZIEGLER 0.54, BROAD 0.59), DECAY 0.566, prior 0.463,
+ZIEGLER 0.453, BROAD 0.443. The 50-update checkpoint is the best head-to-head result of the day.
+
+Reading:
+1. Six times the penalty did not change the drift curve at all: 0.32 / 0.70 at 50 / 100, the
+   same numbers as ZIEGLER (0.37 / 0.62), KLPRIOR (0.25 / 0.42), PFSP (0.36 / 0.66), LONG256X.
+   Whatever moves the policy away from the prior at ~0.35 nats per 50 updates is not the game
+   reward's gradient, or the anchors would have bent it. Candidates: the BatchNorm statistics
+   refresh from own-play observations every update, self-imitation replay, guided demos.
+2. What beta 0.3 did do: at ~0.9 nats/ply x 40 own plies the penalty is ~10 per game against a
+   win of 2, the value targets grew with it (loss 1.2 -> 5.7, value head chasing them), the
+   advantages grew, the clipped step no longer bounded the move (KL 0.051, clip 0.23) and PPO
+   destabilised by 150. A reward-form anchor at binding strength needs advantage/reward
+   normalisation (Ziegler normalise their rewards; Andrychowicz's "no effect" was at fixed scale).
+3. Both anchor forms, at both doses, made the fall earlier, never later. Only step-size
+   reduction (DECAY) and fewer sharp opponents (NOPOOL) delayed it.
+Prediction check: Claude predicted drift plateau, no alarm, ~0.5-0.55 vs prior — wrong on all
+three; the 50-update weights beating the prior 0.64 was not predicted either.
 
 Binding anchor: `prior_kl_beta 0.3` (6x ZIEGLER) + DECAY's lr schedule. Claude's prediction:
 drift plateaus at 0.3-0.5 nats/ply and the alarm does not fire by 600; head-to-head vs the prior
