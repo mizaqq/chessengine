@@ -26,9 +26,9 @@ ROOT = Path(__file__).resolve().parents[1]
 EXP = ROOT / "experiments"
 
 DIALS = [("lichess_top1", "m1"), ("lichess_m2_top1", "m2"), ("lichess_m3_top1", "m3"), ("lichess_m4_top1", "m4"),
-         ("lichess_end_top1", "end"), ("prior_score", "prior"), ("mean_entropy_normalized_game", "entropy")]
+         ("lichess_end_top1", "end"), ("prior_score", "prior"), ("human_top1", "human"), ("mean_entropy_normalized_game", "entropy")]
 CURVES = ["lichess_top1", "puzzle_solved_rate", "finish_success_rate", "mean_entropy_normalized_game",
-          "mean_value_loss", "mean_approx_kl"]
+          "mean_value_loss", "mean_approx_kl", "human_top1", "mean_prior_kl"]
 
 
 def _load(p):

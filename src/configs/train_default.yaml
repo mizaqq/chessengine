@@ -295,6 +295,19 @@ prior_kl_coef: 0
 # the drift. 0 = off. Arm ZIEGLER: 0.05 (at 0.3 nats/ply x 40 own plies ~ 0.6 per game vs a
 # win of 2). Summary: mean_prior_logratio (sample KL along the learner's own play).
 prior_kl_beta: 0
+# Rehearsal (change rehearsal-ppo, 2026-09-22; InstructGPT PPO-ptx, Ouyang et al. 2022 eq. 2).
+# Every RL arm lost human-move accuracy on held-out human positions (0.48 -> 0.43 in 50
+# updates, 0.37 by the alarm) and the KL anchors on the learner's own positions did not stop
+# it. Every minibatch step also draws rehearsal_batch positions from rehearsal_file (a subset
+# of the SL training split, scripts/subset_npz.py) and adds rehearsal_coef x CE(human move).
+# 0 = off. Arm REHEARSE: 0.5. Summary: mean_rehearsal_ce (the prior's held-out CE is ~1.9).
+rehearsal_coef: 0
+rehearsal_file: data/games/human_hi2_rehearse.npz
+rehearsal_batch: 256
+# Forgetting dial: human_top1 / human_kl_prior on a fixed subset of human_eval_positions rows
+# of human_eval_file at every evaluation (0 = off). The prior scores 0.48.
+human_eval_file: data/games/human_hi2_eval.npz
+human_eval_positions: 0
 
 # Self-imitation (Oh, Guo, Singh & Lee, ICML 2018; owner 2026-09-18: "lets continue with
 # self imitation"). The learner's own plies are stored when their episode ends with the

@@ -370,3 +370,21 @@ def test_prior_kl_resolver(tmp_path):
     assert measured["prior_kl_beta"] == 0.0
     with pytest.raises(ValueError):
         resolve_prior_kl({"prior_kl_beta": 0.05})
+
+
+def test_rehearsal_and_human_eval_resolvers(tmp_path):
+    from src.entrypoints.train import resolve_rehearsal, resolve_human_eval
+    from tests.training.test_rehearsal import _packed_npz
+    from src.model.chess_model import ChessPolicyProbs
+    from src.model.checkpoints import save_model
+    p, _ = _packed_npz(tmp_path)
+    assert resolve_rehearsal({}) is None
+    with pytest.raises(ValueError):
+        resolve_rehearsal({"rehearsal_coef": 0.5})
+    r = resolve_rehearsal({"rehearsal_coef": 0.5, "rehearsal_file": str(p), "rehearsal_batch": 8})
+    assert r["coef"] == 0.5 and r["batch"] == 8 and len(r["positions"]) == 40
+    assert resolve_human_eval({"human_eval_file": str(p), "human_eval_positions": 0}) is None
+    save_model(ChessPolicyProbs(num_filters=8).eval(), tmp_path, updates=1)
+    ev = resolve_human_eval({"human_eval_file": str(p), "human_eval_positions": 10, "opponent_prior": str(tmp_path)})
+    out = ev(ChessPolicyProbs(num_filters=8).eval())
+    assert out["human_count"] == 10 and "human_kl_prior" in out

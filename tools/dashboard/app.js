@@ -12,7 +12,7 @@ const DASHES = [[], [6, 3], [2, 2], [8, 3, 2, 3], [1, 3], [10, 4], [4, 2, 1, 2],
 
 const COLS = [
   ["name", "arm", "l"], ["mtime", "when"], ["updates", "upd"], ["elapsed_min", "min"], ["filters", "net"],
-  ["m1", "m1"], ["m2", "m2"], ["m3", "m3"], ["m4", "m4"], ["end", "end"], ["prior", "prior"], ["entropy", "entropy"],
+  ["m1", "m1"], ["m2", "m2"], ["m3", "m3"], ["m4", "m4"], ["end", "end"], ["prior", "prior"], ["human", "human"], ["entropy", "entropy"],
   ["own_m1", "own m1"], ["decisive", "decisive"], ["elo", "elo"], ["fin0", "fin d2"], ["fin1", "d10"], ["fin2", "d20"], ["init_from", "from", "l"]];
 const val = (r, k) => k in r ? r[k] : (k in r.dials ? r.dials[k] : k.startsWith("fin") ? r.finish[+k[3]] : null);
 
@@ -24,6 +24,10 @@ const INFO = {
   m1: "held-out Lichess mate-in-1 puzzles: share where the network's top move mates (2,000 positions)",
   m2: "held-out mate-in-2: top move is the verified forcing first move", m3: "held-out mate-in-3, same rule", m4: "held-out mate-in-4, same rule",
   end: "held-out Lichess endgame puzzles that end in mate: top move matches the solution", prior: "score vs the supervised prior in 20 sampled games at the end (0.5 = par)",
+  human: "forgetting dial: top-1 agreement with the human move on 6,000 fixed held-out human positions (prior 0.48; unanchored RL 0.43 after 50 updates, 0.37 by the alarm)",
+  human_top1: "= human (fixed-set human-move top-1)", human_kl_prior: "exact KL(policy || prior) on the same fixed human positions (0 = the prior itself)",
+  mean_prior_kl: "KL(policy || prior) on the learner's OWN positions this update — a selection effect as much as drift; prefer human_kl_prior", mean_rehearsal_ce: "cross-entropy to the human move on the rehearsed positions (the prior's held-out CE ~1.9)",
+  mean_prior_logratio: "sample log(pi/prior) of the moves the learner took (reward-form anchor term)",
   entropy: "policy entropy on game boards, normalised by log(legal moves); 1 = uniform, 0 = deterministic", own_m1: "own games (40): share of mate-in-1 chances the network actually took",
   decisive: "own games: share that ended in a win rather than a draw / move cap",
   elo: "Stockfish UCI_Elo ladder fit (CCRL blitz scale, floor 1320): logistic MLE with half the 95% bootstrap width; * = bound / extrapolation, see elo.json", fin0: "held-out finishing: rewound 2 plies before a human mate, network converts (100 games)",
@@ -150,7 +154,7 @@ function renderResults(st) {
 /* ---------------- curves */
 const METRICS = ["lichess_top1", "lichess_m2_top1", "lichess_m3_top1", "lichess_m4_top1", "lichess_end_top1", "prior_score", "puzzle_solved_rate", "puzzle_solved_rate_m1",
   "finish_success_rate", "finish_depth", "technique_success_rate_Q", "technique_clean_success_rate_Q", "technique_rate_Q", "mean_entropy_normalized_game", "mean_entropy_normalized_puzzle",
-  "mean_value_loss", "mean_policy_loss", "mean_approx_kl", "mean_clip_fraction", "draw_rate", "mean_terminal_return", "sil_positive_share", "pool_score", "punish_moves", "guide_demo_share"];
+  "mean_value_loss", "mean_policy_loss", "mean_approx_kl", "mean_clip_fraction", "draw_rate", "mean_terminal_return", "sil_positive_share", "pool_score", "punish_moves", "guide_demo_share", "human_top1", "human_kl_prior", "mean_prior_kl", "mean_rehearsal_ce", "mean_prior_logratio"];
 async function getRun(arm) { if (!S.runCache[arm]) S.runCache[arm] = await (await fetch(`/api/run?arm=${encodeURIComponent(arm)}`)).json(); return S.runCache[arm]; }
 async function renderCurves() {
   const arms = [...S.selected], mets = [...S.metrics]; const chart = lineChart("curves", { legend: true, xTitle: "update" });

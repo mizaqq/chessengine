@@ -116,9 +116,10 @@ def resolve_eval_fn(config: Dict[str, Any]):
     named = config.get("puzzle_eval_files")
     finish_path = config.get("finish_eval_file")
     prior_match = resolve_prior_match(config)
+    human_eval = resolve_human_eval(config)
     tech_games = int(config.get("technique_eval_games", 0) or 0)
     tech = resolve_technique_sets(config) if tech_games > 0 else None
-    if named or finish_path or prior_match is not None or tech is not None:
+    if named or finish_path or prior_match is not None or tech is not None or human_eval is not None:
         sets = {name: load_puzzles(path) for name, path in (named or {}).items()}
         finish_records = load_finishes(finish_path) if finish_path else None
         finish_kwargs = dict(
@@ -137,6 +138,8 @@ def resolve_eval_fn(config: Dict[str, Any]):
                 out.update(evaluate_finishes(white, black, finish_records, oriented=oriented, **finish_kwargs))
             if prior_match is not None:
                 out.update(prior_match(white, oriented))
+            if human_eval is not None:
+                out.update(human_eval(white))
             if tech is not None:
                 out.update(evaluate_technique(white, black, tech[0], tech[1], games=tech_games,
                                               oriented=oriented, seed=int(config.get("seed", 42)) + 5000))
@@ -421,6 +424,49 @@ def resolve_prior_kl(config: Dict[str, Any]):
     return {"prior_model": freeze(prior), "prior_kl_coef": coef, "prior_kl_beta": beta}
 
 
+def resolve_rehearsal(config: Dict[str, Any]):
+    """Rehearsal (change rehearsal-ppo): `rehearsal_coef` > 0 (default 0 = off) with
+    `rehearsal_file` (packed human positions) and `rehearsal_batch` (256): every minibatch step
+    adds coef x CE(human move) on a fresh human minibatch (PPO-ptx)."""
+    coef = float(config.get("rehearsal_coef", 0.0) or 0.0)
+    if coef < 0:
+        raise ValueError(f"rehearsal_coef must be >= 0, got {coef}")
+    if coef == 0:
+        return None
+    path = config.get("rehearsal_file")
+    if not path:
+        raise ValueError("rehearsal_coef > 0 requires rehearsal_file")
+    from src.training.rehearsal import HumanPositions
+    positions = HumanPositions(path, seed=int(config.get("seed", 42)) + 7000,
+                               limit=(int(config["rehearsal_limit"]) if config.get("rehearsal_limit") else None))
+    return {"positions": positions, "coef": coef, "batch": int(config.get("rehearsal_batch", 256))}
+
+
+def resolve_human_eval(config: Dict[str, Any]):
+    """Fixed-set human-move evaluation (change rehearsal-ppo): `human_eval_file` and
+    `human_eval_positions` (6000; 0 = off) -> callable(model) reporting human_top1 /
+    human_kl_prior (vs the frozen `opponent_prior`, when set) / human_count."""
+    path = config.get("human_eval_file")
+    n = int(config.get("human_eval_positions", 6000) or 0)
+    if not path or n <= 0:
+        return None
+    from src.training.rehearsal import HumanPositions
+    from src.eval.human import evaluate_human
+    fixed = HumanPositions(path, seed=0).fixed(n, seed=int(config.get("seed", 42)))
+    prior = None
+    if config.get("opponent_prior"):
+        prior, _, oriented, _ = load_models(config["opponent_prior"])
+        if not oriented:
+            raise ValueError("opponent_prior must be a shared-network checkpoint")
+        prior = freeze(prior)
+
+    def run(model):
+        if prior is not None and next(prior.parameters()).device != next(model.parameters()).device:
+            prior.to(next(model.parameters()).device)
+        return evaluate_human(model, fixed, prior)
+    return run
+
+
 def resolve_guards(config: Dict[str, Any]):
     """PPO guards (change ppo-guards): `target_kl` positive or null (default 0.02);
     `stop_below_prior` in (0, 1) or null (default 0.5, only with prior_eval_games > 0);
@@ -537,6 +583,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     referee = resolve_referee(config)
     guards = resolve_guards(config)
     prior_kl = resolve_prior_kl(config)
+    rehearsal = resolve_rehearsal(config)
     pool = resolve_opponent_pool(config, num_puzzle_envs + num_finish_envs)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
@@ -618,6 +665,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
         punish=punish,
         referee=referee,
         prior_kl=prior_kl,
+        rehearsal=rehearsal,
         progress_path=config.get("progress_file"),
         **guards,
     )

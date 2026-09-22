@@ -404,7 +404,7 @@ _EMPTY_STATS = {
 
 _EMPTY_UPDATE = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0,
                  "clip_fraction": None, "approx_kl": None, "optimizer_steps": 0, "sample_count": 0, "kl_stop": 0.0,
-                 "prior_kl": None}
+                 "prior_kl": None, "rehearsal_ce": None}
 
 
 def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None):
@@ -501,8 +501,15 @@ def update_model(
     model, optimizer, batch, *, epochs=1, minibatches=1, clip_epsilon=None,
     normalize_advantage=False, value_coef=1.0, entropy_coef=0.01, grad_clip=1.0,
     generator=None, target_kl=None, prior_model=None, prior_kl_coef=0.0,
+    rehearsal=None, rehearsal_coef=0.0, rehearsal_batch=256,
 ):
     """Turn one gathered batch into `epochs * minibatches` optimizer steps.
+
+    `rehearsal` / `rehearsal_coef` (change rehearsal-ppo): a `HumanPositions` set; every
+    minibatch step also draws `rehearsal_batch` human positions and adds
+    `rehearsal_coef * CE(human move)` — the supervised loss the prior was trained with — to
+    the loss (InstructGPT PPO-ptx, Ouyang et al. 2022 eq. 2). Reported as `rehearsal_ce`
+    (unweighted) whenever a set is supplied.
 
     `prior_model` / `prior_kl_coef` (change prior-anchored-selfplay): with a frozen prior,
     every minibatch adds `prior_kl_coef * mean KL(pi_theta || pi_prior)` over legal moves
@@ -530,7 +537,7 @@ def update_model(
         return dict(_EMPTY_UPDATE)
     n = batch["obs"].shape[0]
     sums = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0, "clip_fraction": 0.0, "approx_kl": 0.0,
-            "prior_kl": 0.0}
+            "prior_kl": 0.0, "rehearsal_ce": 0.0}
     steps = 0
     kl_stop = 0.0
     clean_all = ~batch["noisy"] if "noisy" in batch else torch.ones(n, dtype=torch.bool)
@@ -568,6 +575,12 @@ def update_model(
                 prior_kl = prior_kl_to(probs, prior_model, batch["obs"][idx], batch["legal_mask"][idx])
                 if prior_kl_coef > 0:
                     total = total + prior_kl_coef * prior_kl
+            reh_ce = None
+            if rehearsal is not None:
+                from src.training.rehearsal import human_ce
+                reh_ce, _ = human_ce(model, *rehearsal.sample(rehearsal_batch))
+                if rehearsal_coef > 0:
+                    total = total + rehearsal_coef * reh_ce
             optimizer.zero_grad()
             total.backward()
             torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
@@ -578,6 +591,8 @@ def update_model(
                 sums["policy_loss"] += policy_loss.item()
                 if prior_kl is not None:
                     sums["prior_kl"] += prior_kl.item()
+                if reh_ce is not None:
+                    sums["rehearsal_ce"] += reh_ce.item()
                 sums["value_loss"] += value_loss.item()
                 # Diagnostics over clean samples only: on noisy boards the stored
                 # log-prob is the behaviour mixture's, so ratio and KL there measure
@@ -595,6 +610,8 @@ def update_model(
         out["approx_kl"] = None
     if prior_model is None or steps == 0:
         out["prior_kl"] = None
+    if rehearsal is None or steps == 0:
+        out["rehearsal_ce"] = None
     out["optimizer_steps"] = steps
     out["sample_count"] = n
     out["kl_stop"] = kl_stop
@@ -657,6 +674,7 @@ def run_chess_training(
     stop_below_prior=None,
     stop_patience=2,
     prior_kl=None,
+    rehearsal=None,
 ):
     """Run A2C or PPO self-play.
 
@@ -821,6 +839,9 @@ def run_chess_training(
         update_kwargs = dict(algo, entropy_coef=entropy_coef, grad_clip=grad_clip, target_kl=target_kl)
         if prior_kl is not None:
             update_kwargs.update(prior_model=prior_kl["prior_model"], prior_kl_coef=prior_kl["prior_kl_coef"])
+        if rehearsal is not None:
+            update_kwargs.update(rehearsal=rehearsal["positions"], rehearsal_coef=rehearsal["coef"],
+                                 rehearsal_batch=rehearsal["batch"])
 
         if shared:
             # One batch of both colours' own steps, one optimizer.
@@ -869,6 +890,7 @@ def run_chess_training(
             approx_kl=_sample_weighted(updates, "approx_kl"),
             kl_stop=(max(u.get("kl_stop", 0.0) for u in updates) if updates else None),
             prior_kl=_sample_weighted(updates, "prior_kl"),
+            rehearsal_ce=_sample_weighted(updates, "rehearsal_ce"),
             optimizer_steps=(sum(u.get("optimizer_steps", 0) for u in updates) if updates else None),
         )
 
