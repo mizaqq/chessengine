@@ -77,7 +77,37 @@ Reading:
    evaluation's prior_score into the EMA or to reserve a fixed prior share; not tried.
 Prediction check: Claude said "trips later than 300 but still trips" — correct (450).
 
-## ZIEGLER — (pending; driver `run_ziegler.sh`, after the anchor arms)
+## ZIEGLER — alarm at 300; beta 0.05 did not bind either
+
+| update | logratio/ply | mean_prior_kl | per-update KL | clip | game entropy | policy loss | prior_score |
+|---|---|---|---|---|---|---|---|
+| 50 | 0.34 | 0.37 | 0.011 | 0.09 | 0.40 | -0.000 | 0.53 |
+| 100 | 0.56 | 0.62 | 0.013 | 0.10 | 0.30 | -0.001 | 0.70 |
+| 150 | 0.66 | 0.70 | 0.014 | 0.11 | 0.27 | -0.007 | 0.59 |
+| 200 | 0.79 | 0.85 | 0.015 | 0.11 | 0.24 | 0.002 | 0.53 |
+| 250 | 1.01 | 1.13 | 0.023 | 0.10 | 0.17 | 0.029 | 0.41 |
+| 300 | 1.14 | 1.24 | 0.049 | 0.15 | 0.17 | 0.041 | 0.39 (alarm) |
+
+Kept weights: update 200. Evals: mate-in-1 0.52, finishes d2/d10/d20 0.57/0.34/0.37, gifts/100
+mate 0.90 material 6.6. Ladder: +6 =0 -34 at 1320, fit 1005 (875-1103), second to DECAY.
+
+Reading:
+1. The reward form kept PPO healthier for longer than the loss form (KL 0.011-0.015 to 200 vs
+   KLPRIOR's 0.021 at 200) but the band still broke at 250-300 and the alarm fired at 300, the
+   baseline's update. Drift ran 0.37 -> 1.24 nats, the same curve as every other arm; at beta
+   0.05 the penalty was ~0.05 per ply against terminal rewards of 2 and did not bend it.
+2. Across KLPRIOR, PFSP, ZIEGLER, NOPOOL, DECAY and LONG256X the drift-from-prior curve is
+   nearly identical in shape (0.25-0.37 at update 50, ~0.7 at 150-200, >1 by the alarm); only
+   DECAY, which shrinks the step, slowed it. The gentle anchors did not bind. A binding anchor
+   needs a coefficient roughly 5-10x larger, where Kickstarting's plateau is expected: that is the
+   dose-response experiment still open.
+3. Six-way matrix (200 games per pair, row score): NOPOOL 0.58, PFSP 0.53, LONG256X 0.53,
+   DECAY 0.49, KLPRIOR 0.46, prior 0.41. Ladder fits: DECAY 1047, ZIEGLER 1005, NOPOOL 972,
+   KLPRIOR 953, PFSP 953, prior 932, LONG256X 868. Every RL arm beats the prior head to head by
+   0.54-0.62; on the ladder the arms sit 20-115 points above it with overlapping intervals.
+   RL from this prior is worth a small, hard-to-resolve gain, whichever guard is used.
+Prediction check: Claude predicted trust band holds, drift plateaus < 0.5, alarm later than 300
+— wrong on all three; only "within noise of DECAY" held.
 
 ## BROAD — (pending; driver `run_broad.sh`, after ZIEGLER)
 
