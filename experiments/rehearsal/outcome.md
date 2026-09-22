@@ -4,7 +4,42 @@ Question: does mixing the supervised human-move loss into every PPO step (Instru
 stop the forgetting that every anchor missed (human top-1 0.481 -> 0.43 after 50 updates, 0.37 by
 the alarm; experiments/anchor/fixed_drift.json)?
 
-## REHEARSE — (pending; driver `run_rehearse.sh`)
+## REHEARSE — alarm at 250; rehearsal held the human knowledge for 100 updates, then PPO destabilised
+
+| update | human_top1 | human_kl_prior | prior_score | game entropy | rehearsal CE | per-update KL |
+|---|---|---|---|---|---|---|
+| 50 | 0.463 | 0.12 | 0.69 | 0.43 | 1.62 | 0.013 |
+| 100 | 0.457 | 0.18 | 0.68 | 0.43 | 1.67 | 0.013 |
+| 150 | 0.411 | 0.43 | 0.57 | 0.38 | 1.96 | 0.033 |
+| 200 | 0.349 | 0.64 | 0.18 | 0.52 | 2.27 | 0.050 |
+| 250 | 0.314 | 0.81 | 0.17 | 0.61 | 2.32 | 0.035 (alarm) |
+
+Reference (unanchored arms, fixed_drift.json): human_top1 0.43 at 50, ~0.42 at 100, 0.38 at 200;
+KL 0.30 / 0.36-0.65 / 0.73.
+
+Kept weights: update 150. Evals: mate-in-1 0.31, finishes 0.49/0.27/0.16, gifts/100 mate 1.59
+material 6.4. Ladder (40 games/level): +4 =2 -34 at 1320, fit 1060 (961-1141). Matrix (200 games,
+seed 16, row score): ZD 0.573, DECAY 0.568, prior 0.437, REHEARSE 0.423 (vs prior 0.46, DECAY
+0.36, ZD 0.44).
+
+Reading:
+1. Rehearsal did what the anchors could not, for 100 updates: human_top1 0.463 / 0.457 and KL
+   0.12 / 0.18 at 50 / 100 are the best forgetting numbers of any RL arm (unanchored: 0.43 / 0.42,
+   KL 0.30 / 0.4-0.6), with prior_score 0.68-0.69 — learning without forgetting, as PPO-ptx
+   promises.
+2. From 150 the run destabilised: per-update KL 0.013 -> 0.033 -> 0.050 with the guard cutting
+   every update to one pass, the rehearsal CE *rising* from 1.62 to 2.32 while being trained on
+   (the optimizer is no longer descending that loss), game entropy rising 0.38 -> 0.61 (the policy
+   flattening everywhere), human_top1 falling below the unanchored arms, prior_score 0.18. The same
+   signature as KLPRIOR (from 200) and ZD (from 100-150): every arm that adds a second gradient
+   term to the PPO step blows the trust band after 100-200 updates; the pure arms drift slowly
+   instead. A rising CE on data you are fitting is an optimizer-instability tell, not forgetting.
+3. Hypotheses for the instability (untested): the combined gradient's scale drifts and Adam's
+   step (lr 1e-4 flat) becomes too large for the sharpened policy; DECAY (lr halving) was the one
+   dial that postponed every collapse. Next arm: REHEARSE + DECAY's schedule (REHEARSE_D), and log
+   the gradient norm.
+Prediction check: Claude predicted alarm > 450 / never, human_top1 >= 0.46 at 600 — wrong; right
+that rehearsal protects the human domain while PPO is stable.
 Recipe: LONG256X's, plus `rehearsal_coef 0.5`, 256 human positions per minibatch step from a 400k
 subset of the training split; `human_top1` / `human_kl_prior` on 6,000 fixed eval positions.
 Owner's prediction: (not given).
