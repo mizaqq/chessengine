@@ -286,3 +286,11 @@ def test_prior_kl_coef_zero_reports_but_does_not_change_loss():
     assert abs(out_a["total_loss"] - out_b["total_loss"]) < 1e-7
     assert out_b["prior_kl"] is None
     assert torch.equal(a.logits, b.logits)
+
+
+def test_grad_norm_reported_as_pre_clip_mean():
+    model = ChessPolicyProbs(num_filters=8).eval()
+    _, batch = _batch(model)
+    out = update_model(model, torch.optim.Adam(model.parameters(), lr=1e-4), batch, epochs=1, minibatches=2, clip_epsilon=0.2, grad_clip=1e-6)
+    assert out["grad_norm"] is not None and out["grad_norm"] > 1e-6      # pre-clip norm, not the clipped one
+    assert update_model(model, torch.optim.Adam(model.parameters(), lr=1e-4), None)["grad_norm"] is None

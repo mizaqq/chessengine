@@ -404,7 +404,7 @@ _EMPTY_STATS = {
 
 _EMPTY_UPDATE = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0,
                  "clip_fraction": None, "approx_kl": None, "optimizer_steps": 0, "sample_count": 0, "kl_stop": 0.0,
-                 "prior_kl": None, "rehearsal_ce": None}
+                 "prior_kl": None, "rehearsal_ce": None, "grad_norm": None}
 
 
 def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None):
@@ -537,7 +537,7 @@ def update_model(
         return dict(_EMPTY_UPDATE)
     n = batch["obs"].shape[0]
     sums = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0, "clip_fraction": 0.0, "approx_kl": 0.0,
-            "prior_kl": 0.0, "rehearsal_ce": 0.0}
+            "prior_kl": 0.0, "rehearsal_ce": 0.0, "grad_norm": 0.0}
     steps = 0
     kl_stop = 0.0
     clean_all = ~batch["noisy"] if "noisy" in batch else torch.ones(n, dtype=torch.bool)
@@ -583,9 +583,10 @@ def update_model(
                     total = total + rehearsal_coef * reh_ce
             optimizer.zero_grad()
             total.backward()
-            torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
+            gnorm = torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
             optimizer.step()
             steps += 1
+            sums["grad_norm"] += float(gnorm)          # pre-clip total gradient norm (instability dial)
             with torch.no_grad():
                 sums["total_loss"] += total.item()
                 sums["policy_loss"] += policy_loss.item()
@@ -891,6 +892,7 @@ def run_chess_training(
             kl_stop=(max(u.get("kl_stop", 0.0) for u in updates) if updates else None),
             prior_kl=_sample_weighted(updates, "prior_kl"),
             rehearsal_ce=_sample_weighted(updates, "rehearsal_ce"),
+            grad_norm=_sample_weighted(updates, "grad_norm"),
             optimizer_steps=(sum(u.get("optimizer_steps", 0) for u in updates) if updates else None),
         )
 

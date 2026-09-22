@@ -46,3 +46,11 @@ Owner's prediction: (not given).
 Claude's prediction: alarm later than 450 or never; human_top1 >= 0.46 at 600; mean_rehearsal_ce
 near 1.9 throughout; ladder at or above DECAY (998 on 400 games). Failure mode to watch: prior_score
 pinned at ~0.5 with human_top1 ~0.48 = the rehearsal term dominates and RL adds nothing.
+
+## Night 2026-09-22 -> 23: REHEARSE_D (coef 0.5 + lr decay), REHEARSE_C1 (coef 1.0 + lr decay) — pending
+Driver `run_night.sh`. grad_norm logged per update from now on.
+Claude's prediction: REHEARSE_D keeps human_top1 >= 0.44 and prior_score >= 0.5 to 600 (no alarm),
+ladder >= DECAY; REHEARSE_C1 keeps human_top1 >= 0.46 but prior_score sits nearer 0.5-0.6 (less RL
+gain). If both still destabilise after 150, the step size is not the cause and the next suspect is
+the combined objective itself (value loss on the shared trunk past 100 updates; PPG-style split).
+Owner's prediction: (not given).
