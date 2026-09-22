@@ -117,3 +117,12 @@ had 5 middlegame boards from the 2013 low-Elo file and 4 opening boards). No cod
 Claude's prediction: alarm later than 300, ladder at or above the prior's (the learner spends
 its games where the prior is strong); collapse not removed, because the teacher is unchanged.
 Owner's prediction: (not given).
+
+## ZD — (pending; driver `run_zd.sh`, after BROAD)
+
+Binding anchor: `prior_kl_beta 0.3` (6x ZIEGLER) + DECAY's lr schedule. Claude's prediction:
+drift plateaus at 0.3-0.5 nats/ply and the alarm does not fire by 600; head-to-head vs the prior
+stays near 0.5-0.55 (the Kickstarting plateau); ladder at the prior's level or slightly above.
+Owner's prediction: (not given).
+
+## Long ladder — (pending; `experiments/elo/run_ladder_long.sh`, 400 games at 1320/1400)

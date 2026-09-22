@@ -15,5 +15,7 @@
 
 - [ ] 3.3 Arm BROAD (owner: more middlegame starts): `experiments/anchor/run_broad.sh`, all 9 game boards from high-Elo human middlegames (`midgame_boards 9`, `game_start_file midgame_starts_hi.csv`), after ZIEGLER; record in `experiments/anchor/outcome.md`.
 
+- [ ] 3.4 Arm ZD (owner: "go"): `prior_kl_beta 0.3` + lr decay (DECAY schedule), after BROAD (`experiments/anchor/run_zd.sh`); 400-game ladder at 1320/1400 for the prior, DECAY and ZIEGLER (`experiments/elo/run_ladder_long.sh`). Record in `experiments/anchor/outcome.md`.
+
 ## 4. Comprehension
 - [x] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given a 3-move position with the policy and prior probabilities from the spec scenario, compute the prior-KL term and say which move's probability the step raises; then given three pool win rates, compute the PFSP draw probabilities. Check both against the tests.
