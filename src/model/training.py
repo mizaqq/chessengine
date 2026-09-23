@@ -676,7 +676,7 @@ def run_chess_training(
     stop_patience=2,
     prior_kl=None,
     rehearsal=None,
-    bn_refresh=True,
+    bn_refresh=False,
 ):
     """Run A2C or PPO self-play.
 

@@ -308,11 +308,14 @@ rehearsal_batch: 256
 # of human_eval_file at every evaluation (0 = off). The prior scores 0.48.
 human_eval_file: data/games/human_hi2_eval.npz
 human_eval_positions: 0
-# BatchNorm statistics refresh from each rollout (true, the default since 2026-09-16: keeps the
-# ratio exactly 1 before the first step). false keeps the checkpoint's statistics for the whole
-# run — arm REHEARSE_NOBN tests whether refreshing from narrow low-entropy rollouts is what
-# breaks every run at 150-250 updates (grad norm 1 -> 4, rehearsal CE rising while trained on).
-bn_refresh: true
+# BatchNorm statistics: false (default since 2026-09-23, owner) keeps the checkpoint's running
+# statistics for the whole run. true recomputes them from each rollout (the 2026-09-16 rule that
+# kept the PPO ratio exactly 1 before the first step) — and was the amplifier of every collapse
+# from 2026-09-16 to 2026-09-22: once the games narrow (entropy ~0.35, update ~150) the 1,024
+# correlated positions of a rollout set every layer's normalisation badly, the loss rises on all
+# inputs, the gradient grows (1 -> 4), the policy flattens, the games narrow further. Frozen:
+# NOBN_PLAIN / REHEARSE_NOBN / REHEARSE_NOBN_F ran 600 updates with no alarm and flat grad norm.
+bn_refresh: false
 
 # Self-imitation (Oh, Guo, Singh & Lee, ICML 2018; owner 2026-09-18: "lets continue with
 # self imitation"). The learner's own plies are stored when their episode ends with the

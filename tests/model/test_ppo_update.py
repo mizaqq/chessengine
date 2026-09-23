@@ -163,7 +163,7 @@ def test_training_keeps_model_in_eval_mode_and_refreshes_bn_stats():
     bn = model.res_tower[0].bn1
     before = bn.running_mean.clone()
     run_chess_training(OpenSpielVectorEnv(2), model, None, torch.optim.Adam(model.parameters()), None,
-                       episodes=1, steps=3, log_interval=1)
+                       episodes=1, steps=3, log_interval=1, bn_refresh=True)
     assert not model.training
     assert not torch.allclose(bn.running_mean, before)   # statistics were refreshed from the rollout
 

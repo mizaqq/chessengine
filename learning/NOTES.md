@@ -331,3 +331,25 @@ plateaus (Kickstarting), so the term is a bet that drift costs more than the cap
 formulation: "we dont need those to agree, but the learner should be better than prior."
 PFSP (weight (1 - w)^2 + floor per pool member) anchors through opponents instead, no ceiling.
 Record 0016.
+
+## Forgetting is off-policy; anchor on the prior's data, not your own — 2026-09-22
+
+Human-move top-1 on 6,000 fixed held-out positions fell 0.481 -> 0.43 in 50 PPO updates and to
+0.37 by every alarm; the internal matrix (55-62% vs the prior) hid it and the Stockfish ladder
+exposed it. KL anchors to the prior measured on the learner's own positions (loss form, reward
+form, any dose) did not slow it: the lost knowledge is in positions the learner no longer visits.
+Rehearsing the SL loss on human positions in every PPO step (PPO-ptx, Ouyang 2022) held top-1 at
+0.47-0.48 for 600 updates. Dials: `human_top1` (fixed set) for forgetting, the 400-game ladder for
+strength; `mean_prior_kl` on own positions is a selection effect. Records 0017.
+
+## BatchNorm refresh: the collapse that was not in the loss — 2026-09-23
+
+Every 150-600 update collapse since 2026-09-16 shared one amplifier: `refresh_norm_stats`
+recomputing BatchNorm statistics from each rollout. Narrow low-entropy rollouts give bad
+statistics, every layer mis-normalises every input, the loss rises on all data (a supervised loss
+rising while being fitted is the tell), the gradient grows 1 -> 4, the policy flattens, the games
+narrow further. Offline refreshes moved the prior by <= 0.034 nats — the loop needs gradient steps.
+`bn_refresh: false` (default since 2026-09-23): NOBN_PLAIN, REHEARSE_NOBN, REHEARSE_NOBN_F ran 600
+updates with no alarm; the last kept learning at lr 1e-4 (prior match 0.83) with top-1 0.476;
+400-game ladder 1116 (1072-1155) vs prior 965. Method: eliminate loss terms one at a time, then
+list the non-loss parts of the update; offline probes miss feedback loops. Record 0018.
