@@ -198,3 +198,9 @@ Reading:
    the guards on. Runs longer than 600 are now meaningful; LONG_NOBN (+900 from REHEARSE_NOBN_F)
    launched 03:10, 400-game ladders for REHEARSE_NOBN_F and NOBN_PLAIN running.
 Prediction check: Claude predicted "if BN is the mechanism, NOBN holds" — held in all three arms.
+
+**400-game ladders (night 4 arms):** REHEARSE_NOBN_F 1128 (1089-1166); NOBN_PLAIN 1130
+(1088-1164); REHEARSE_NOBN 1116 (1072-1155); prior 965 (906-1015). The three frozen-BN arms are
+indistinguishable on the outside measure (~+160 over the prior); rehearsal's contribution is the
+retained human knowledge and entropy, not extra strength at 600 updates. LONG_NOBN (+900) running:
+at its update 300 (900 total) prior_score 0.71-0.79, human_top1 0.467.
