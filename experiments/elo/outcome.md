@@ -27,10 +27,12 @@ Raw files: `experiments/width/LONG256X/elo.json`, `experiments/human-pretraining
 | REHEARSE_NOBN | frozen BN, rehearsal 0.5, lr decay, 600 | 1116 (1072-1155) |
 | REHEARSE_NOBN_F | frozen BN, rehearsal 0.5, flat lr 1e-4, 600 | 1128 (1089-1166) |
 | NOBN_PLAIN | frozen BN, no rehearsal, lr decay, 600 | 1130 (1088-1164) |
-| **LONG_NOBN** | REHEARSE_NOBN_F + 900 (1,500 total) | **1170 (1130-1202)** |
+| LONG_NOBN | REHEARSE_NOBN_F + 900 (1,500 total) | 1170 (1130-1202) |
+| REFEREE | LONG_NOBN + 600, pool opponents always punish | 1197 (1157-1227) |
+| **PFSP_NOBN** | LONG_NOBN + 600, PFSP over 12 snapshots | **1217 (1182-1250)** |
 
-Every frozen-BN arm clears the prior's interval; the +900 continuation adds ~40 more with intervals
-touching. Details in `experiments/anchor/outcome.md` and `experiments/rehearsal/outcome.md`.
+Every frozen-BN arm clears the prior's interval; each further 600-900 updates adds ~30-50 with
+intervals overlapping (run-to-run band about ±35; opponent-side arms lacked a plain-continuation control). Details in `experiments/anchor/outcome.md` and `experiments/rehearsal/outcome.md`.
 
 ## Reading
 

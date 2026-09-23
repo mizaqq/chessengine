@@ -1,0 +1,19 @@
+{
+ "games": 40,
+ "results": {
+  "black_win": 20,
+  "draw": 6,
+  "white_win": 14
+ },
+ "draw_rate": 0.15,
+ "decisive_rate": 0.85,
+ "mate_in_one_opportunities": 64,
+ "mate_in_one_found": 34,
+ "mate_in_one_rate": 0.53125,
+ "mean_plies": 89.45,
+ "checkpoints": {
+  "model": "experiments/opponent/PFSP_NOBN/model_20260923172821_episodes_600.pth"
+ },
+ "oriented": true,
+ "seed": 0
+}

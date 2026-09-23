@@ -1,0 +1,113 @@
+{
+ "names": [
+  "SLHI2_256",
+  "LONG_NOBN",
+  "REFEREE",
+  "PFSP_NOBN"
+ ],
+ "dirs": {
+  "SLHI2_256": "experiments/human-pretraining/slhi2_256",
+  "LONG_NOBN": "experiments/rehearsal/LONG_NOBN",
+  "REFEREE": "experiments/opponent/REFEREE",
+  "PFSP_NOBN": "experiments/opponent/PFSP_NOBN"
+ },
+ "games_per_colour": 100,
+ "seed": 22,
+ "table": {
+  "SLHI2_256": {
+   "LONG_NOBN": 0.2175,
+   "REFEREE": 0.1775,
+   "PFSP_NOBN": 0.2025
+  },
+  "LONG_NOBN": {
+   "SLHI2_256": 0.7825,
+   "REFEREE": 0.4675,
+   "PFSP_NOBN": 0.405
+  },
+  "REFEREE": {
+   "SLHI2_256": 0.8225,
+   "LONG_NOBN": 0.5325,
+   "PFSP_NOBN": 0.5475
+  },
+  "PFSP_NOBN": {
+   "SLHI2_256": 0.7975,
+   "LONG_NOBN": 0.595,
+   "REFEREE": 0.4525
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "SLHI2_256",
+   "b": "LONG_NOBN",
+   "counts": {
+    "a_white_black_win": 69,
+    "a_black_white_win": 70,
+    "a_black_black_win": 10,
+    "a_white_white_win": 16,
+    "a_white_draw": 15,
+    "a_black_draw": 20
+   }
+  },
+  {
+   "a": "SLHI2_256",
+   "b": "REFEREE",
+   "counts": {
+    "a_white_black_win": 77,
+    "a_black_black_win": 13,
+    "a_black_white_win": 78,
+    "a_white_draw": 10,
+    "a_white_white_win": 13,
+    "a_black_draw": 9
+   }
+  },
+  {
+   "a": "SLHI2_256",
+   "b": "PFSP_NOBN",
+   "counts": {
+    "a_white_black_win": 75,
+    "a_black_white_win": 72,
+    "a_white_white_win": 13,
+    "a_black_black_win": 15,
+    "a_black_draw": 13,
+    "a_white_draw": 12
+   }
+  },
+  {
+   "a": "LONG_NOBN",
+   "b": "REFEREE",
+   "counts": {
+    "a_white_draw": 21,
+    "a_black_white_win": 51,
+    "a_white_black_win": 41,
+    "a_white_white_win": 38,
+    "a_black_black_win": 41,
+    "a_black_draw": 8
+   }
+  },
+  {
+   "a": "LONG_NOBN",
+   "b": "PFSP_NOBN",
+   "counts": {
+    "a_white_black_win": 53,
+    "a_black_draw": 13,
+    "a_black_white_win": 54,
+    "a_white_white_win": 36,
+    "a_black_black_win": 33,
+    "a_white_draw": 11
+   }
+  },
+  {
+   "a": "REFEREE",
+   "b": "PFSP_NOBN",
+   "counts": {
+    "a_white_black_win": 41,
+    "a_black_black_win": 48,
+    "a_white_white_win": 52,
+    "a_black_white_win": 40,
+    "a_black_draw": 12,
+    "a_white_draw": 7
+   }
+  }
+ ]
+}

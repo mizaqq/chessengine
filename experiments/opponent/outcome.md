@@ -49,3 +49,50 @@ ladder within +-30 of LONG_NOBN, because all pool members share one lineage and 
 them adds little diversity. Success criterion for the change: a 400-game ladder interval clear of
 LONG_NOBN's (1130-1202).
 Driver `run_referee_pfsp.sh`; results below when done.
+
+## Results (2026-09-23, 11:19-17:48)
+
+| | LONG_NOBN (start) | REFEREE (+600) | PFSP_NOBN (+600) |
+|---|---|---|---|
+| training time | - | 4.1 h | 1.9 h |
+| human_top1 at 600 (prior 0.481) | 0.462 | 0.460 | 0.458 |
+| prior_score at 600 (40-game alarm match) | 0.81 | 0.84 | 0.81 |
+| pool score at 600 | - | 0.46 (refereed opponents) | 0.66 |
+| own-game mate-in-1 / decisive | 0.43 / 0.75 | 0.51 / 0.88 | 0.53 / 0.85 |
+| material gifts / 100 plies vs Stockfish 1320 | 7.3 | 6.8 | 6.3 |
+| network punishes engine gifts | 81% | 77% | 80% |
+| audit games vs 1320 (40) | +13 -27 | +15 =4 -21 | +7 =3 -30 |
+| **400-game ladder** | 1170 (1130-1202) | 1197 (1157-1227) | **1217 (1182-1250)** |
+| matrix vs LONG_NOBN (200) | - | 0.53 | 0.59 |
+| matrix vs prior | 0.78 | 0.82 | 0.80 |
+
+Details: the referee replaced 8.9% of the opponents' plies over the run; the learner scored only
+0.46 against the refereed pool (0.375 vs the refereed prior) while scoring 0.84 against the bare
+prior in the alarm match — the same network is a much harder opponent when it never misses a free
+piece. PFSP's final weights: the prior at 0.02 (beaten every time, floor only), the games spread
+almost evenly over the twelve snapshots (0.04-0.12 each); the learner scored 0.4-0.8 against
+individual snapshots and 0.0 against the newest one (few games). Health identical in both arms:
+grad norm 0.83-1.08, KL 0.008-0.013, entropy 0.38-0.41, no alarm. `matrix_opponent.json`.
+
+Reading:
+1. **Neither arm can be told apart from plain continuation.** LONG_NOBN's own 900 updates added
+   ~40 ladder points; these 600 added +27 (REFEREE) and +47 (PFSP_NOBN), with every interval
+   overlapping its neighbour's. The experiment lacks the control that would settle it — a +600
+   continuation of LONG_NOBN with the pool unchanged — so the honest statement is: both opponent
+   changes are compatible with zero effect, and the run-to-run band on this ladder is about ±35.
+2. **The referee did not cut the gift rate** against Stockfish (7.3 -> 6.8, inside noise; the
+   first punished gift came *earlier*, ply 14). Two possible reasons, both consistent with the data:
+   only 5 of 16 boards carry the lesson and the learner scored 0.46 there, so most of its games
+   still come from lenient opponents; and PPO at KL 0.01 per update moves the policy slowly on the
+   rare plies (a gift is 7 plies in 100) — the signal is honest but small.
+3. **PFSP behaved as designed and changed little**, as predicted: all members share one lineage,
+   so sending games to the ones the learner loses to varies the opponent's strength, not its style.
+   Its gift rate 6.3 and ladder 1217 are the best numbers so far, but see 1.
+4. **Both arms lifted own-game finishing** (mate-in-1 0.43 -> 0.51/0.53, decisive 0.75 -> 0.85+).
+   The referee's opponents convert, and the learner's games against them end; this may be the one
+   real effect of the change, and it is a skill dial, not strength.
+Prediction check: Claude's REFEREE prediction (gifts <= 5.5, +30..80) — wrong on gifts, the ladder
++27 is at the bottom of the range and inside noise. PFSP prediction (gifts unchanged, ladder within
+±30) — gifts within noise (correct), ladder +47 (wrong, but see 1). Lesson: an arm that changes one
+thing needs a same-length control from the same start when the baseline itself is still climbing.
+Best checkpoint by the outside measure: `experiments/opponent/PFSP_NOBN` (1217, 2,100 updates in total).
