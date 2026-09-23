@@ -380,6 +380,15 @@ reach for it. Prune anything that turns out shallow or wrong.
   converges to Nash in two-player zero-sum; FSP is the sample-based version. Use for: what a
   uniform pool over all past snapshots is, and why AlphaStar weighted it instead; research §4.2.
 
+- [Paper: "Mastering the game of Go without human knowledge" — Silver et al. (Nature 2017), Methods "Neural Network Architecture" (unformatted manuscript p.27)](https://discovery.ucl.ac.uk/id/eprint/10045895/1/agz_unformatted_nature.pdf)
+  Read 2026-09-23: "a residual tower that consists of a single convolutional block followed by either
+  19 or 39 residual blocks"; "A convolution of 256 filters of kernel size 3x3 with stride 1", batch norm,
+  ReLU. The 20-block net trained 3 days, the 40-block one 40 days. AlphaZero (Silver et al. 2017 preprint,
+  p.14 "Configuration"): "training and search algorithm and parameters are identical to AlphaGo Zero";
+  chess input 8x8x119 planes (Table S1), policy 8x8x73 = 4,672 moves (Table S2), 700k mini-batches in 9 h
+  on 44M self-play games (Table S3). Use for: sizing our network (256x10 = 21.5M params is AlphaZero's
+  width at half its depth; night run 2026-09-23 tests 384x10 = 36.2M).
+
 ## Wisdom (Communities)
 
 <!-- Places to test understanding against practitioners. Optional. -->
