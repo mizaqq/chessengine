@@ -1,0 +1,68 @@
+{
+ "names": [
+  "SLHI2_256",
+  "REHEARSE_NOBN_F",
+  "LONG_NOBN"
+ ],
+ "dirs": {
+  "SLHI2_256": "experiments/human-pretraining/slhi2_256",
+  "REHEARSE_NOBN_F": "experiments/rehearsal/REHEARSE_NOBN_F",
+  "LONG_NOBN": "experiments/rehearsal/LONG_NOBN"
+ },
+ "games_per_colour": 100,
+ "seed": 21,
+ "table": {
+  "SLHI2_256": {
+   "REHEARSE_NOBN_F": 0.2025,
+   "LONG_NOBN": 0.1975
+  },
+  "REHEARSE_NOBN_F": {
+   "SLHI2_256": 0.7975,
+   "LONG_NOBN": 0.4475
+  },
+  "LONG_NOBN": {
+   "SLHI2_256": 0.8025,
+   "REHEARSE_NOBN_F": 0.5525
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "SLHI2_256",
+   "b": "REHEARSE_NOBN_F",
+   "counts": {
+    "a_white_white_win": 16,
+    "a_black_white_win": 76,
+    "a_white_draw": 16,
+    "a_black_draw": 15,
+    "a_white_black_win": 68,
+    "a_black_black_win": 9
+   }
+  },
+  {
+   "a": "SLHI2_256",
+   "b": "LONG_NOBN",
+   "counts": {
+    "a_white_black_win": 76,
+    "a_black_black_win": 13,
+    "a_black_white_win": 71,
+    "a_white_draw": 11,
+    "a_white_white_win": 13,
+    "a_black_draw": 15,
+    "a_black_unfinished": 1
+   }
+  },
+  {
+   "a": "REHEARSE_NOBN_F",
+   "b": "LONG_NOBN",
+   "counts": {
+    "a_white_black_win": 45,
+    "a_black_white_win": 53,
+    "a_white_white_win": 42,
+    "a_black_black_win": 35,
+    "a_black_draw": 12,
+    "a_white_draw": 13
+   }
+  }
+ ]
+}

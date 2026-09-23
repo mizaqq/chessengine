@@ -16,6 +16,22 @@ ordering and the raw scores at 1320 should be trusted.
 Raw files: `experiments/width/LONG256X/elo.json`, `experiments/human-pretraining/slhi2_256/elo.json`,
 `experiments/human-pretraining/sl/elo.json`, `experiments/endgame-technique/LONG3/elo.json`.
 
+## 400-game ladders (2026-09-22/23, `long_*.json` and `<run>/elo.json`)
+
+| Checkpoint | Recipe | Fit (95%) |
+|---|---|---|
+| SLHI2_256 (prior) | supervised only | 965 (906-1015) |
+| ZIEGLER | reward-KL 0.05 + lr decay | 957 |
+| DECAY | guarded PPO, lr decay | 998 (942-1045) |
+| REHEARSE_D | rehearsal 0.5, lr decay, BN refresh on (weights of 100) | 1047 (996-1094) |
+| REHEARSE_NOBN | frozen BN, rehearsal 0.5, lr decay, 600 | 1116 (1072-1155) |
+| REHEARSE_NOBN_F | frozen BN, rehearsal 0.5, flat lr 1e-4, 600 | 1128 (1089-1166) |
+| NOBN_PLAIN | frozen BN, no rehearsal, lr decay, 600 | 1130 (1088-1164) |
+| **LONG_NOBN** | REHEARSE_NOBN_F + 900 (1,500 total) | **1170 (1130-1202)** |
+
+Every frozen-BN arm clears the prior's interval; the +900 continuation adds ~40 more with intervals
+touching. Details in `experiments/anchor/outcome.md` and `experiments/rehearsal/outcome.md`.
+
 ## Reading
 
 1. The whole jump from the old line to the new one came from supervised learning (data quality,

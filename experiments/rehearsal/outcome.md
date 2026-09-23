@@ -204,3 +204,39 @@ Prediction check: Claude predicted "if BN is the mechanism, NOBN holds" — held
 indistinguishable on the outside measure (~+160 over the prior); rehearsal's contribution is the
 retained human knowledge and entropy, not extra strength at 600 updates. LONG_NOBN (+900) running:
 at its update 300 (900 total) prior_score 0.71-0.79, human_top1 0.467.
+
+## LONG_NOBN: +900 updates from REHEARSE_NOBN_F (frozen BN, rehearsal 0.5, flat lr 1e-4, guards on) — 1,500 updates total, no alarm
+
+Driver `run_long_nobn.sh`, 03:06-10:24 (7.0 h training, 25,370 s). Optimizer state restored.
+
+| update (of 900) | human_top1 | human_kl | prior_score | entropy | reh_ce | per-update KL | grad norm |
+|---|---|---|---|---|---|---|---|
+| 50 | 0.474 | 0.154 | 0.81 | 0.44 | 1.431 | 0.009 | 0.87 |
+| 300 | 0.467 | 0.174 | 0.71 | 0.44 | 1.391 | 0.008 | 0.99 |
+| 600 | 0.466 | 0.197 | 0.75 | 0.43 | 1.352 | 0.009 | 0.93 |
+| 900 | 0.462 | 0.219 | 0.81 | 0.42 | 1.310 | 0.011 | 0.88 |
+
+prior_score wandered 0.69-0.86 across the 18 checks (40-game alarm matches, ±0.15 noise band).
+Evals: own-game decisive 0.75, mate-in-1 0.43, finishes 0.54/0.36/0.26. **400-game ladder: +47 =13
+-140 at 1320, +41 =14 -145 at 1400, fit 1170 (1130-1202)** — `LONG_NOBN/elo.json`. Matrix (200
+games, seed 21): vs prior 0.80, vs REHEARSE_NOBN_F 0.55; REHEARSE_NOBN_F vs prior 0.80.
+
+Reading:
+1. **The recipe holds for 1,500 updates.** Grad norm 0.86-1.00 throughout, entropy 0.44 -> 0.42,
+   per-update KL 0.006-0.013 (the healthy band). No alarm. This is the first run in the project
+   that trained past 600 without a collapse, and it did so at the flat learning rate.
+2. **Strength keeps growing, slowly.** Ladder 1128 (1089-1166) -> 1170 (1130-1202): about +40 for
+   900 updates, intervals overlapping at the edge, so the gain is likely but not proven by this pair
+   alone. Head to head 0.55 vs its parent (noise band ±0.05 on 200 games) says the same: better,
+   but not by much. Against the prior it is 0.80 (REHEARSE_NOBN_F also 0.80), so the internal
+   matrix has saturated as a dial — use the ladder.
+3. **Rehearsal held the human knowledge but did not freeze it.** human_top1 0.476 -> 0.462 over 900
+   updates (prior 0.481), while human_kl rose 0.14 -> 0.22 and the rehearsal CE fell 1.43 -> 1.31.
+   The policy is moving away from the prior's distribution (higher KL) while still ranking the
+   human move first almost as often — it is sharpening on the human positions, not forgetting them.
+   Compare unanchored: 0.37 by update 300.
+4. Cost: ~+40 Elo per 7 GPU-hours at this size. The next lever is unlikely to be more updates of the
+   same recipe; the candidates are width (256 -> 384 or a deeper tower), more human data for the
+   prior, or the reward/opponent side — to be decided with the owner.
+Prediction check: no prediction was recorded before this run (Claude's or the owner's).
+Best checkpoint by the outside measure: `experiments/rehearsal/LONG_NOBN` (1170, 400 games).
