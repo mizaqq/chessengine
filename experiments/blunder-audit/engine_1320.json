@@ -1,0 +1,57 @@
+{
+ "elo": 1320,
+ "games_per_colour": 20,
+ "movetime": 0.02,
+ "seed": 1,
+ "ckpts": {
+  "LONG_NOBN": {
+   "outcomes": {
+    "loss": 27,
+    "win": 13
+   },
+   "network_plies": 1711,
+   "mean_game_plies": 42.775,
+   "gift_mate_per100": 1.2857977790765633,
+   "gift_mate": 22,
+   "punish_rate_mate": 1.0,
+   "gift_material_per100": 7.305669199298656,
+   "gift_material": 125,
+   "punish_rate_material": 0.584,
+   "engine_gift_mate_per100": 0.4074505238649593,
+   "engine_gift_mate": 7,
+   "network_punish_rate_mate": 0.8571428571428571,
+   "engine_gift_material_per100": 4.074505238649593,
+   "engine_gift_material": 70,
+   "network_punish_rate_material": 0.8142857142857143,
+   "losses": 27,
+   "losses_with_punished_gift": 27,
+   "share_losses_with_punished_gift": 1.0,
+   "median_ply_of_first_punished_gift": 17
+  },
+  "SLHI2_256": {
+   "outcomes": {
+    "loss": 33,
+    "win": 6,
+    "draw": 1
+   },
+   "network_plies": 1965,
+   "mean_game_plies": 49.125,
+   "gift_mate_per100": 0.8651399491094147,
+   "gift_mate": 17,
+   "punish_rate_mate": 0.9411764705882353,
+   "gift_material_per100": 9.312977099236642,
+   "gift_material": 183,
+   "punish_rate_material": 0.44808743169398907,
+   "engine_gift_mate_per100": 0.15159171298635674,
+   "engine_gift_mate": 3,
+   "network_punish_rate_mate": 0.6666666666666666,
+   "engine_gift_material_per100": 3.8403233956543708,
+   "engine_gift_material": 76,
+   "network_punish_rate_material": 0.7368421052631579,
+   "losses": 33,
+   "losses_with_punished_gift": 32,
+   "share_losses_with_punished_gift": 0.9696969696969697,
+   "median_ply_of_first_punished_gift": 19
+  }
+ }
+}
