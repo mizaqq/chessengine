@@ -32,7 +32,6 @@ $PY -m scripts.pretrain_human --out $PRIOR --num-filters 256 --num-blocks 10 --e
 $PY -m scripts.eval_checkpoint_puzzles $PRIOR --out $PRIOR/puzzles_m1.json 2>&1 | tail -1
 $PY -m scripts.eval_checkpoint_puzzles $PRIOR --eval data/puzzles/mate_in_2_eval.csv --out $PRIOR/puzzles_m2.json 2>&1 | tail -1
 $PY -m scripts.eval_games $PRIOR --games 40 --seed 0 --out $PRIOR/games.json 2>&1 | grep -E "mate_in_one_rate|decisive"
-$PY -m scripts.eval_human $PRIOR --positions data/games/human_hi2_eval.npz --limit 6000 --out $PRIOR/human_hi2.json 2>&1 | tail -1 || true
 echo "=== SLHI4_256 done $(date +%H:%M:%S)"
 RECIPE="target_kl=0.02 stop_below_prior=0.5 stop_patience=2 prior_eval_games=40 guide_epsilon=0.25 technique_curriculum=levels finish_source=mixed finish_depth_start=20 finish_depth_max=20 human_eval_positions=6000 rehearsal_file=data/games/human_hi2_rehearse.npz rehearsal_batch=256 rehearsal_coef=0.5 bn_refresh=false min_lr=0.0001 max_updates=600 opponent_pool_sampling=pfsp opponent_pool_size=12"
 ARM=DATA4_256; OUT=experiments/human-pretraining/$ARM; mkdir -p $OUT
