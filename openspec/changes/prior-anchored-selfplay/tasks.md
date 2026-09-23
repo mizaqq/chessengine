@@ -9,13 +9,13 @@
 - [x] 2.2 Rollout calls `pool.pool.record(name, score)` where `add_pool_result` is called; config keys `opponent_pool_sampling`, `pfsp_power`, `pfsp_min_weight` with validation; per-member weights in the training log (`pool_weight_<name>`).
 
 ## 3. Experiment
-- [ ] 3.1 Driver `experiments/anchor/run_anchor_arms.sh`: KLPRIOR (prior_kl_coef 0.1) and PFSP (pfsp, opponent_pool_size 12) from slhi2_256, 600 updates, guards as LONG256X; games, finishes, audit, ladder, 200-game matrix vs SLHI2_256 / LONG256X (and DECAY / NOPOOL if finished). Record `experiments/anchor/outcome.md` with the owner's prediction.
+- [x] 3.1 Driver `experiments/anchor/run_anchor_arms.sh`: KLPRIOR (prior_kl_coef 0.1) and PFSP (pfsp, opponent_pool_size 12) from slhi2_256, 600 updates, guards as LONG256X; games, finishes, audit, ladder, 200-game matrix vs SLHI2_256 / LONG256X (and DECAY / NOPOOL if finished). Record `experiments/anchor/outcome.md` with the owner's prediction.
 
-- [ ] 3.2 Driver `experiments/anchor/run_ziegler.sh` (after the anchor arms): arm ZIEGLER, `prior_kl_beta 0.05`, otherwise as KLPRIOR; evals, ladder, 200-game matrix vs SLHI2_256 / LONG256X / DECAY / PFSP. Record in `experiments/anchor/outcome.md`.
+- [x] 3.2 Driver `experiments/anchor/run_ziegler.sh` (after the anchor arms): arm ZIEGLER, `prior_kl_beta 0.05`, otherwise as KLPRIOR; evals, ladder, 200-game matrix vs SLHI2_256 / LONG256X / DECAY / PFSP. Record in `experiments/anchor/outcome.md`.
 
-- [ ] 3.3 Arm BROAD (owner: more middlegame starts): `experiments/anchor/run_broad.sh`, all 9 game boards from high-Elo human middlegames (`midgame_boards 9`, `game_start_file midgame_starts_hi.csv`), after ZIEGLER; record in `experiments/anchor/outcome.md`.
+- [x] 3.3 Arm BROAD (owner: more middlegame starts): `experiments/anchor/run_broad.sh`, all 9 game boards from high-Elo human middlegames (`midgame_boards 9`, `game_start_file midgame_starts_hi.csv`), after ZIEGLER; record in `experiments/anchor/outcome.md`.
 
-- [ ] 3.4 Arm ZD (owner: "go"): `prior_kl_beta 0.3` + lr decay (DECAY schedule), after BROAD (`experiments/anchor/run_zd.sh`); 400-game ladder at 1320/1400 for the prior, DECAY and ZIEGLER (`experiments/elo/run_ladder_long.sh`). Record in `experiments/anchor/outcome.md`.
+- [x] 3.4 Arm ZD (owner: "go"): `prior_kl_beta 0.3` + lr decay (DECAY schedule), after BROAD (`experiments/anchor/run_zd.sh`); 400-game ladder at 1320/1400 for the prior, DECAY and ZIEGLER (`experiments/elo/run_ladder_long.sh`). Record in `experiments/anchor/outcome.md`.
 
 ## 4. Comprehension
 - [x] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given a 3-move position with the policy and prior probabilities from the spec scenario, compute the prior-KL term and say which move's probability the step raises; then given three pool win rates, compute the PFSP draw probabilities. Check both against the tests.

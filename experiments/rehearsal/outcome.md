@@ -163,3 +163,38 @@ Prediction check: Claude's prediction (holds past 250 with flat grad norm if BN 
 (1072-1155)** — vs prior 965 (906-1015), DECAY 998 (942-1045), REHEARSE_D 1047 (996-1094). The
 intervals no longer overlap the prior's: RL has added ~150 points on the outside measure, with the
 human knowledge intact. Night 4 (NOBN_PLAIN, REHEARSE_NOBN_F) running.
+
+## Night 4: NOBN_PLAIN (frozen BN, no rehearsal, lr decay) and REHEARSE_NOBN_F (frozen BN, rehearsal 0.5, flat lr 1e-4) — 600 updates each, no alarm
+
+| arm | update | human_top1 | human_kl | prior_score | entropy | per-update KL | clip | grad norm |
+|---|---|---|---|---|---|---|---|---|
+| NOBN_PLAIN | 50 | 0.422 | 0.35 | 0.57 | 0.37 | 0.012 | 0.07 | 0.87 |
+| | 150 | 0.413 | 0.51 | 0.69 | 0.32 | 0.007 | 0.04 | 1.13 |
+| | 300 | 0.405 | 0.58 | 0.68 | 0.29 | 0.003 | 0.02 | 1.02 |
+| | 600 | 0.410 | 0.62 | 0.71 | 0.26 | 0.003 | 0.02 | 1.15 |
+| REHEARSE_NOBN_F | 50 | 0.466 | 0.08 | 0.62 | 0.48 | 0.009 | 0.05 | 0.90 |
+| | 150 | 0.472 | 0.09 | 0.62 | 0.47 | 0.008 | 0.06 | 0.94 |
+| | 300 | 0.471 | 0.12 | 0.75 | 0.47 | 0.010 | 0.06 | 0.89 |
+| | 450 | 0.472 | 0.13 | 0.76 | 0.46 | 0.008 | 0.07 | 0.91 |
+| | 600 | 0.476 | 0.14 | **0.83** | 0.46 | 0.009 | 0.08 | 0.92 |
+
+Evals: NOBN_PLAIN own mate-in-1 0.63, finishes 0.57/0.34/0.25, ladder (40) +10 =4 -26, fit 1137
+(1070-1208). REHEARSE_NOBN_F mate-in-1 0.44, finishes 0.53/0.39/0.24, ladder (40) +12 =3 -25, fit
+1146 (1072-1217). Matrix (200 games, seed 20): REHEARSE_NOBN_F 0.580 (vs prior 0.70), REHEARSE_NOBN
+0.570 (0.72), NOBN_PLAIN 0.568 (0.73), prior 0.282; the three NOBN arms are within noise of one
+another (0.46-0.54).
+
+Reading:
+1. **Freezing the BatchNorm statistics alone stops the break.** NOBN_PLAIN has no rehearsal, no
+   anchor, and ran 600 updates with a flat gradient norm and prior_score 0.57 -> 0.71. Every
+   collapse in this project since the refresh was introduced (2026-09-16) had the same amplifier.
+2. **Rehearsal is what protects the human knowledge, not what gives strength.** Without it
+   human_top1 sinks to 0.41 and stays there (entropy 0.26); with it 0.47-0.48 (entropy 0.46-0.48).
+   Head to head and on the 40-game ladder the two are within noise. The value of rehearsal is that
+   the network stays broad: entropy holds, and the run keeps learning.
+3. **At the flat learning rate the run keeps improving without breaking**: per-update KL steady at
+   0.006-0.010, clip 0.05-0.08 (the healthy band), prior_score climbing to 0.83 at 600 while
+   human_top1 is 0.476. This is the recipe: `bn_refresh false`, `rehearsal_coef 0.5`, lr 1e-4 flat,
+   the guards on. Runs longer than 600 are now meaningful; LONG_NOBN (+900 from REHEARSE_NOBN_F)
+   launched 03:10, 400-game ladders for REHEARSE_NOBN_F and NOBN_PLAIN running.
+Prediction check: Claude predicted "if BN is the mechanism, NOBN holds" — held in all three arms.
