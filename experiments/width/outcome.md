@@ -473,8 +473,10 @@ Reading:
    head, +24 on the ladder inside the noise band, +0.5 points of held-out agreement for 2.2x the
    pretraining time. After 600 RL updates the two lines are still level (1149 vs 1128, intervals
    overlapping by most of their width). This matches the two earlier null width results in SL at
-   fixed data. Capacity is not the bottleneck; the network is under-fed, not too small. Claude's
-   prediction (+30..80 for WIDE384 over REHEARSE_NOBN_F): wrong.
+   fixed data. Claude's prediction (+30..80 for WIDE384 over REHEARSE_NOBN_F): wrong.
+   Owner's caveat (2026-09-24): parity at 600 updates bounds the *start*, not the *ceiling* — the wide
+   network may keep improving past where the 256 line stops. Test queued: LONG_WIDE384 (WIDE384 + 1,500
+   to 2,100 updates, `run_long_wide384.sh`), compared with CONTROL600 at the same 2,100.
 2. **The control settles the opponent-side question: plain continuation is the best arm.** CONTROL600,
    with the uniform 4-snapshot pool and no referee, ladders 1251 — above PFSP_NOBN (1217) and REFEREE
    (1197) from the same start, and 0.57 against both head to head. Neither opponent change helped;
