@@ -1,0 +1,19 @@
+{
+ "games": 40,
+ "results": {
+  "black_win": 17,
+  "white_win": 20,
+  "draw": 3
+ },
+ "draw_rate": 0.075,
+ "decisive_rate": 0.925,
+ "mate_in_one_opportunities": 68,
+ "mate_in_one_found": 37,
+ "mate_in_one_rate": 0.5441176470588235,
+ "mean_plies": 88.75,
+ "checkpoints": {
+  "model": "experiments/width/LONG_WIDE384/model_20260925001627_episodes_1500.pth"
+ },
+ "oriented": true,
+ "seed": 0
+}

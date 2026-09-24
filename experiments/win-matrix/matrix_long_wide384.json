@@ -1,0 +1,113 @@
+{
+ "names": [
+  "SLHI2_384",
+  "WIDE384",
+  "LONG_WIDE384",
+  "CONTROL600"
+ ],
+ "dirs": {
+  "SLHI2_384": "experiments/human-pretraining/slhi2_384",
+  "WIDE384": "experiments/width/WIDE384",
+  "LONG_WIDE384": "experiments/width/LONG_WIDE384",
+  "CONTROL600": "experiments/width/CONTROL600"
+ },
+ "games_per_colour": 100,
+ "seed": 26,
+ "table": {
+  "SLHI2_384": {
+   "WIDE384": 0.225,
+   "LONG_WIDE384": 0.17,
+   "CONTROL600": 0.1875
+  },
+  "WIDE384": {
+   "SLHI2_384": 0.775,
+   "LONG_WIDE384": 0.385,
+   "CONTROL600": 0.44
+  },
+  "LONG_WIDE384": {
+   "SLHI2_384": 0.83,
+   "WIDE384": 0.615,
+   "CONTROL600": 0.6025
+  },
+  "CONTROL600": {
+   "SLHI2_384": 0.8125,
+   "WIDE384": 0.56,
+   "LONG_WIDE384": 0.39749999999999996
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "SLHI2_384",
+   "b": "WIDE384",
+   "counts": {
+    "a_white_black_win": 64,
+    "a_black_white_win": 73,
+    "a_white_white_win": 16,
+    "a_black_draw": 16,
+    "a_black_black_win": 11,
+    "a_white_draw": 20
+   }
+  },
+  {
+   "a": "SLHI2_384",
+   "b": "LONG_WIDE384",
+   "counts": {
+    "a_white_draw": 14,
+    "a_black_white_win": 78,
+    "a_white_black_win": 74,
+    "a_black_draw": 14,
+    "a_white_white_win": 12,
+    "a_black_black_win": 8
+   }
+  },
+  {
+   "a": "SLHI2_384",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_white_win": 12,
+    "a_black_white_win": 71,
+    "a_white_draw": 10,
+    "a_black_draw": 17,
+    "a_white_black_win": 78,
+    "a_black_black_win": 12
+   }
+  },
+  {
+   "a": "WIDE384",
+   "b": "LONG_WIDE384",
+   "counts": {
+    "a_white_black_win": 46,
+    "a_black_black_win": 25,
+    "a_white_white_win": 39,
+    "a_black_draw": 11,
+    "a_black_white_win": 64,
+    "a_white_draw": 15
+   }
+  },
+  {
+   "a": "WIDE384",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_black_win": 46,
+    "a_black_white_win": 50,
+    "a_white_white_win": 40,
+    "a_black_black_win": 32,
+    "a_black_draw": 18,
+    "a_white_draw": 14
+   }
+  },
+  {
+   "a": "LONG_WIDE384",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_black_win": 30,
+    "a_black_white_win": 39,
+    "a_white_white_win": 57,
+    "a_black_draw": 8,
+    "a_black_black_win": 53,
+    "a_white_draw": 13
+   }
+  }
+ ]
+}

@@ -520,3 +520,36 @@ Reading:
    on the four-month set is the experiment that would settle it (~5.5 h pretraining + 4 h RL).
 Prediction check: prior 0.475-0.48 / 970-1020 — top-1 0.472 (correct: null), ladder 1000 (correct);
 DEEP20 within ±40 of WIDE384 — +13 (correct); gifts below 6.5 — 6.0 (correct). First fully correct set.
+
+## 2026-09-24/25 night: LONG_WIDE384 (WIDE384 + 1,500 updates to 2,100, uniform pool of 4)
+
+`run_long_wide384.sh`, 19:21-00:43 (4.9 h training). The owner's ceiling question: level at 600 bounds
+the start, not the ceiling.
+
+| | WIDE384 (600) | LONG_WIDE384 (2,100) | CONTROL600 (256 line, 2,100) |
+|---|---|---|---|
+| human_top1 | 0.474 | 0.460 | 0.460 |
+| prior_score (last) | 0.78 | 0.79 | 0.81 |
+| entropy | 0.44 | 0.36 | 0.38 |
+| gifts / 100 plies vs 1320 | 7.4 | 7.4 | 7.0 |
+| own-game mate-in-1 / decisive | 0.58 / 0.75 | 0.54 / 0.93 | 0.60 / 0.90 |
+| **400-game ladder** | 1149 (1109-1183) | **1220 (1184-1253)** | 1251 (1216-1280) |
+| head to head (200) | - | 0.61 vs WIDE384, **0.60 vs CONTROL600** | 0.40 vs LONG_WIDE384 |
+
+Health over 1,500 updates: grad norm 0.77-0.93, KL 0.008-0.013, no alarm; entropy 0.43 -> 0.36 and
+human_kl 0.16 -> 0.29 (sharpening, top-1 held at 0.46).
+
+Reading:
+1. **Width did not raise the ceiling on the outside measure.** At equal budget (2,100) the wide line is
+   31 points *below* the 256 line, intervals overlapping (1184-1253 vs 1216-1280). Its +71 for 1,500
+   updates is the same slope as the 256 line's (+81 for 600 then flattening), not a steeper one.
+2. **But it beats the 256 line head to head, 0.60.** Ladder and matrix disagree again (Balduzzi 2019,
+   the non-transitive part; workshop 4 task 1). The two lines drifted to different styles; the wide one
+   exploits the narrow one's habits without being stronger against an outside opponent. The ladder is
+   the measure we chose; the matrix result is noted, not promoted.
+3. Gift rate unchanged at 7.4; the losses still all trace to one-ply gifts (21/22).
+Prediction check: Claude predicted 1230-1290, level with CONTROL600 — actual 1220, just under the range,
+verdict "level" correct. Owner's hypothesis (wide net keeps climbing past the 256 line): not supported at
+2,100 updates on this measure.
+Capacity is settled for this data scale: width and depth null at 600, width null at 2,100. Per the owner
+(2026-09-24): nothing new starts; the GPU is idle from 00:43.
