@@ -1,0 +1,19 @@
+{
+ "games": 40,
+ "results": {
+  "black_win": 15,
+  "white_win": 16,
+  "draw": 9
+ },
+ "draw_rate": 0.225,
+ "decisive_rate": 0.775,
+ "mate_in_one_opportunities": 74,
+ "mate_in_one_found": 31,
+ "mate_in_one_rate": 0.4189189189189189,
+ "mean_plies": 108.65,
+ "checkpoints": {
+  "model": "experiments/human-pretraining/slhi2_384/model_20260923235639_episodes_44528.pth"
+ },
+ "oriented": true,
+ "seed": 0
+}

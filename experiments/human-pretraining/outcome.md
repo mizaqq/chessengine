@@ -38,3 +38,13 @@ lineage's best after ~2,000 RL updates, had 0.81), and 104-28 in games against t
 prior. The bare slhi2_256 also beats LONG256G (600 guarded RL updates on the one-month prior)
 79-55. The prior curve has not bent; the streamed build took 30 min, the 256 pretraining 77 min
 on the GPU. Next month (2026-06) is the same cost again.
+
+## 2026-09-23 night: width at fixed data (slhi2_384)
+
+| prior | params | pretraining | held-out top-1 / CE | m1 puzzles | own-game m1 | 400-game ladder | vs slhi2_256 (200) |
+|---|---|---|---|---|---|---|---|
+| slhi2_256 | 21.5M | 77 min | 0.471 / 1.685 | 0.635 | 0.283 | 965 (906-1015) | - |
+| slhi2_384 | 36.2M | 168 min | 0.476 / 1.665 | 0.668 | 0.419 | 989 (935-1036) | 0.51 |
+
+Third null result for width at fixed data (after 128 vs 192 at 299k and 1.43M). The prior stage is
+data-limited. Next: four months (`run_four_months.sh`, 2026-06 + 2026-05 added, ~11.4M positions).

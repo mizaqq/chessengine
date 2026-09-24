@@ -29,7 +29,10 @@ Raw files: `experiments/width/LONG256X/elo.json`, `experiments/human-pretraining
 | NOBN_PLAIN | frozen BN, no rehearsal, lr decay, 600 | 1130 (1088-1164) |
 | LONG_NOBN | REHEARSE_NOBN_F + 900 (1,500 total) | 1170 (1130-1202) |
 | REFEREE | LONG_NOBN + 600, pool opponents always punish | 1197 (1157-1227) |
-| **PFSP_NOBN** | LONG_NOBN + 600, PFSP over 12 snapshots | **1217 (1182-1250)** |
+| PFSP_NOBN | LONG_NOBN + 600, PFSP over 12 snapshots | 1217 (1182-1250) |
+| SLHI2_384 (prior) | supervised only, 384x10 | 989 (935-1036) |
+| WIDE384 | SLHI2_384 + 600 recipe updates | 1149 (1109-1183) |
+| **CONTROL600** | LONG_NOBN + 600, pool unchanged | **1251 (1216-1280)** |
 
 Every frozen-BN arm clears the prior's interval; each further 600-900 updates adds ~30-50 with
 intervals overlapping (run-to-run band about ±35; opponent-side arms lacked a plain-continuation control). Details in `experiments/anchor/outcome.md` and `experiments/rehearsal/outcome.md`.

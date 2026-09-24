@@ -96,3 +96,8 @@ Prediction check: Claude's REFEREE prediction (gifts <= 5.5, +30..80) — wrong 
 ±30) — gifts within noise (correct), ladder +47 (wrong, but see 1). Lesson: an arm that changes one
 thing needs a same-length control from the same start when the baseline itself is still climbing.
 Best checkpoint by the outside measure: `experiments/opponent/PFSP_NOBN` (1217, 2,100 updates in total).
+
+**Control (night 2026-09-23/24):** CONTROL600 = LONG_NOBN + 600 with the pool unchanged (uniform, size 4,
+no referee) laddered **1251 (1216-1280)**, above PFSP_NOBN 1217 and REFEREE 1197, and beat PFSP_NOBN 0.57
+over 200 games. The opponent-side changes added nothing; the gains in both arms were the updates. PFSP
+and the referee stay off. Details `experiments/width/outcome.md`.

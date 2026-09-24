@@ -1,0 +1,33 @@
+{
+ "elo": 1320,
+ "games_per_colour": 20,
+ "movetime": 0.02,
+ "seed": 1,
+ "ckpts": {
+  "CONTROL600": {
+   "outcomes": {
+    "loss": 29,
+    "win": 8,
+    "draw": 3
+   },
+   "network_plies": 2011,
+   "mean_game_plies": 50.275,
+   "gift_mate_per100": 1.04425658876181,
+   "gift_mate": 21,
+   "punish_rate_mate": 0.9523809523809523,
+   "gift_material_per100": 6.9617105917454,
+   "gift_material": 140,
+   "punish_rate_material": 0.5571428571428572,
+   "engine_gift_mate_per100": 0.44554455445544555,
+   "engine_gift_mate": 9,
+   "network_punish_rate_mate": 0.3333333333333333,
+   "engine_gift_material_per100": 3.8613861386138613,
+   "engine_gift_material": 78,
+   "network_punish_rate_material": 0.717948717948718,
+   "losses": 29,
+   "losses_with_punished_gift": 28,
+   "share_losses_with_punished_gift": 0.9655172413793104,
+   "median_ply_of_first_punished_gift": 13
+  }
+ }
+}

@@ -445,3 +445,44 @@ Reading:
 4. Next: KLPRIOR and PFSP (experiments/anchor) test anchoring to the prior directly; DECAY's
    later alarm argues for adding lr decay to whichever anchor arm wins.
 Owner's prediction: (not given). Claude's: "later alarm, not no alarm" for DECAY — correct.
+
+## Night 2026-09-23/24: WIDE384 (384x10 prior + 600 recipe updates) and CONTROL600 (LONG_NOBN + 600, plain pool)
+
+Driver `run_night_384.sh`. Owner asked for a wider network ("lets make a night run with wider network");
+384x10 = 36.2M parameters (256x10 = 21.5M; AlphaZero's chess net was 256 filters x 19 residual blocks,
+AlphaGo Zero Methods p.27, see RESOURCES). CONTROL600 is the missing control for the opponent-side arms.
+
+| | slhi2_256 | slhi2_384 | REHEARSE_NOBN_F (256, 600) | WIDE384 (384, 600) | PFSP_NOBN (LONG_NOBN+600) | CONTROL600 (LONG_NOBN+600) |
+|---|---|---|---|---|---|---|
+| pretraining | 77 min | 168 min | - | - | - | - |
+| held-out top-1 / CE | 0.471 / 1.685 | 0.476 / 1.665 | - | - | - | - |
+| mate-in-1 puzzles | 0.635 | 0.668 | - | - | - | - |
+| human_top1 at 600 | - | - | 0.476 | 0.474 | 0.458 | 0.460 |
+| prior_score at 600 | - | - | 0.83 | 0.78 | 0.81 | 0.81 |
+| own-game mate-in-1 | 0.28 | 0.42 | 0.44 | 0.58 | 0.53 | 0.60 |
+| gifts / 100 plies vs 1320 | 9.3 | - | - | 7.4 | 6.3 | 7.0 |
+| RL wall clock (600) | - | - | ~2 h | 2.3 h | 1.9 h | 1.2 h |
+| **400-game ladder** | 965 (906-1015) | 989 (935-1036) | 1128 (1089-1166) | 1149 (1109-1183) | 1217 (1182-1250) | **1251 (1216-1280)** |
+
+Matrix (200 games, seed 23): slhi2_384 vs slhi2_256 0.51; CONTROL600 0.57 vs PFSP_NOBN, 0.57 vs WIDE384,
+0.85 vs slhi2_384; WIDE384 0.47 vs PFSP_NOBN. Health in both arms: grad norm 0.77-1.14, KL 0.006-0.013,
+no alarm.
+
+Reading:
+1. **Width gave nothing measurable at this data scale.** The 384 prior is the 256 prior: 0.51 head to
+   head, +24 on the ladder inside the noise band, +0.5 points of held-out agreement for 2.2x the
+   pretraining time. After 600 RL updates the two lines are still level (1149 vs 1128, intervals
+   overlapping by most of their width). This matches the two earlier null width results in SL at
+   fixed data. Capacity is not the bottleneck; the network is under-fed, not too small. Claude's
+   prediction (+30..80 for WIDE384 over REHEARSE_NOBN_F): wrong.
+2. **The control settles the opponent-side question: plain continuation is the best arm.** CONTROL600,
+   with the uniform 4-snapshot pool and no referee, ladders 1251 — above PFSP_NOBN (1217) and REFEREE
+   (1197) from the same start, and 0.57 against both head to head. Neither opponent change helped;
+   if anything the referee cost a little. The gain was the 600 updates. Claude's prediction
+   (1180-1230): actual 1251, just above the range — the recipe is still paying ~+80 per 600 updates
+   at 2,100 total, faster than the +42 of the previous 900. PFSP stays off by default.
+3. **Everything that moved the ladder since 2026-09-22 has been more updates of a stable recipe**,
+   not opponents, anchors, capacity or reward changes. The prior-stage evidence (data doublings paid
+   every time, width never) says the next lever is more human data, then longer runs on it. Depth
+   (256x20) is parked until data stops paying, per the owner's decision.
+Best checkpoint: `experiments/width/CONTROL600` (1251, 2,100 updates).

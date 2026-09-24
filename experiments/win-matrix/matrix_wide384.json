@@ -1,0 +1,174 @@
+{
+ "names": [
+  "SLHI2_256",
+  "SLHI2_384",
+  "PFSP_NOBN",
+  "WIDE384",
+  "CONTROL600"
+ ],
+ "dirs": {
+  "SLHI2_256": "experiments/human-pretraining/slhi2_256",
+  "SLHI2_384": "experiments/human-pretraining/slhi2_384",
+  "PFSP_NOBN": "experiments/opponent/PFSP_NOBN",
+  "WIDE384": "experiments/width/WIDE384",
+  "CONTROL600": "experiments/width/CONTROL600"
+ },
+ "games_per_colour": 100,
+ "seed": 23,
+ "table": {
+  "SLHI2_256": {
+   "SLHI2_384": 0.49,
+   "PFSP_NOBN": 0.1625,
+   "WIDE384": 0.255,
+   "CONTROL600": 0.1875
+  },
+  "SLHI2_384": {
+   "SLHI2_256": 0.51,
+   "PFSP_NOBN": 0.235,
+   "WIDE384": 0.25,
+   "CONTROL600": 0.1525
+  },
+  "PFSP_NOBN": {
+   "SLHI2_256": 0.8375,
+   "SLHI2_384": 0.765,
+   "WIDE384": 0.5325,
+   "CONTROL600": 0.4325
+  },
+  "WIDE384": {
+   "SLHI2_256": 0.745,
+   "SLHI2_384": 0.75,
+   "PFSP_NOBN": 0.4675,
+   "CONTROL600": 0.4275
+  },
+  "CONTROL600": {
+   "SLHI2_256": 0.8125,
+   "SLHI2_384": 0.8475,
+   "PFSP_NOBN": 0.5675,
+   "WIDE384": 0.5725
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "SLHI2_256",
+   "b": "SLHI2_384",
+   "counts": {
+    "a_white_white_win": 30,
+    "a_black_white_win": 35,
+    "a_white_draw": 40,
+    "a_black_black_win": 31,
+    "a_white_black_win": 30,
+    "a_black_draw": 34
+   }
+  },
+  {
+   "a": "SLHI2_256",
+   "b": "PFSP_NOBN",
+   "counts": {
+    "a_white_black_win": 75,
+    "a_black_white_win": 78,
+    "a_black_draw": 15,
+    "a_black_black_win": 7,
+    "a_white_draw": 14,
+    "a_white_white_win": 11
+   }
+  },
+  {
+   "a": "SLHI2_256",
+   "b": "WIDE384",
+   "counts": {
+    "a_white_white_win": 14,
+    "a_black_black_win": 20,
+    "a_white_black_win": 68,
+    "a_black_white_win": 64,
+    "a_black_draw": 16,
+    "a_white_draw": 18
+   }
+  },
+  {
+   "a": "SLHI2_256",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_white_win": 15,
+    "a_black_white_win": 81,
+    "a_black_black_win": 10,
+    "a_white_black_win": 69,
+    "a_black_draw": 9,
+    "a_white_draw": 16
+   }
+  },
+  {
+   "a": "SLHI2_384",
+   "b": "PFSP_NOBN",
+   "counts": {
+    "a_white_draw": 23,
+    "a_black_white_win": 70,
+    "a_white_white_win": 15,
+    "a_black_draw": 19,
+    "a_white_black_win": 62,
+    "a_black_black_win": 11
+   }
+  },
+  {
+   "a": "SLHI2_384",
+   "b": "WIDE384",
+   "counts": {
+    "a_white_draw": 18,
+    "a_black_white_win": 72,
+    "a_white_black_win": 64,
+    "a_white_white_win": 18,
+    "a_black_draw": 10,
+    "a_black_black_win": 18
+   }
+  },
+  {
+   "a": "SLHI2_384",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_black_win": 78,
+    "a_black_white_win": 81,
+    "a_black_black_win": 7,
+    "a_white_white_win": 13,
+    "a_black_draw": 12,
+    "a_white_draw": 9
+   }
+  },
+  {
+   "a": "PFSP_NOBN",
+   "b": "WIDE384",
+   "counts": {
+    "a_white_white_win": 49,
+    "a_black_black_win": 41,
+    "a_white_black_win": 35,
+    "a_black_white_win": 42,
+    "a_white_draw": 16,
+    "a_black_draw": 17
+   }
+  },
+  {
+   "a": "PFSP_NOBN",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_white_win": 37,
+    "a_black_white_win": 51,
+    "a_white_black_win": 49,
+    "a_white_draw": 14,
+    "a_black_black_win": 36,
+    "a_black_draw": 13
+   }
+  },
+  {
+   "a": "WIDE384",
+   "b": "CONTROL600",
+   "counts": {
+    "a_white_black_win": 52,
+    "a_black_white_win": 46,
+    "a_black_draw": 17,
+    "a_white_white_win": 33,
+    "a_white_draw": 15,
+    "a_black_black_win": 36,
+    "a_black_unfinished": 1
+   }
+  }
+ ]
+}
