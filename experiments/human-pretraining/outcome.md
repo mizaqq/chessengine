@@ -48,3 +48,35 @@ on the GPU. Next month (2026-06) is the same cost again.
 
 Third null result for width at fixed data (after 128 vs 192 at 299k and 1.43M). The prior stage is
 data-limited. Next: four months (`run_four_months.sh`, 2026-06 + 2026-05 added, ~11.4M positions).
+
+## 2026-09-24: four high-Elo months (slhi4_256) and DATA4_256
+
+`run_four_months.sh`. 2026-06 and 2026-05 streamed (30 min each, 375k games kept per month), merged
+with the two-month set: 11.40M train / 602k eval positions. 256x10, 2 epochs, 165 min.
+
+| | slhi2_256 (5.7M) | slhi4_256 (11.4M) | REHEARSE_NOBN_F (slhi2 + 600) | WIDE384 (384 prior + 600) | DATA4_256 (slhi4 + 600) |
+|---|---|---|---|---|---|
+| held-out top-1 / CE (own set) | 0.471 / 1.685 | 0.493 / 1.595 | - | - | - |
+| mate-in-1 puzzles | 0.635 | 0.719 | - | - | - |
+| human_top1 (shared 6k dial) | 0.481 | - | 0.476 | 0.474 | **0.487** |
+| gifts / 100 plies vs 1320 | 9.3 | - | - | 7.4 | 7.5 |
+| **400-game ladder** | 965 (906-1015) | **1140 (1097-1177)** | 1128 (1089-1166) | 1149 (1109-1183) | **1206 (1169-1234)** |
+| vs slhi2_256 (200) | - | 0.71 | - | 0.81 | 0.84 |
+
+Matrix (seed 24): DATA4_256 0.59 vs PFSP_NOBN (1217, 2,100 updates), 0.61 vs WIDE384, 0.64 vs its prior.
+
+Reading:
+1. **Doubling the data again moved the prior by ~175 ladder points** (965 -> 1140), the same as 600 RL
+   updates on the old prior had. The bare four-month prior is level with REHEARSE_NOBN_F and ahead of
+   the 384 prior (989). Third doubling, third gain; the curve has still not bent. Width gave +24.
+2. **RL on top of it stacks**: DATA4_256 at 600 updates ladders 1206 (+66 over the bare prior, +78 over
+   the same-budget slhi2 arm) and beats PFSP_NOBN, which has 2,100 updates, 0.59 head to head. Human
+   agreement on the shared dial is 0.487 — above every earlier RL checkpoint and above the old prior.
+3. The RL gain per 600 updates is smaller from this prior (+66) than from the two-month one (+163 to
+   REHEARSE_NOBN_F), while the gift rate vs Stockfish is unchanged (7.5): the ladder moved by better
+   moves elsewhere, the one-ply gifts remain. Prior_score fell to 0.61 at 600 (from 0.72 at 500):
+   40-game noise or a stronger prior being harder to beat — a continuation will say.
+Prediction check: Claude predicted prior 1000-1050 (actual 1140: under-predicted the data gain again)
+and the arm +50..100 over 1128 (actual +78: correct).
+Next: continue DATA4_256 (the 256 line gained ~+80 per 600 to 2,100 updates); a fifth and sixth month
+cost 30 min each to stream and ~1.4 h more pretraining.

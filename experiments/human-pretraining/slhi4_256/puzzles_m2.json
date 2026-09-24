@@ -1,0 +1,10 @@
+{
+ "puzzle_top1": 0.56,
+ "puzzle_mate_prob": 0.3994016191025039,
+ "puzzle_count": 2000,
+ "checkpoints": {
+  "model": "experiments/human-pretraining/slhi4_256/model_20260924112952_episodes_89052.pth"
+ },
+ "oriented": true,
+ "eval_file": "data/puzzles/mate_in_2_eval.csv"
+}
