@@ -488,3 +488,35 @@ Reading:
    every time, width never) says the next lever is more human data, then longer runs on it. Depth
    (256x20) is parked until data stops paying, per the owner's decision.
 Best checkpoint: `experiments/width/CONTROL600` (1251, 2,100 updates).
+
+## 2026-09-24 afternoon: DEEP20 (256x20 prior on the two-month set + 600 recipe updates)
+
+`run_depth20.sh`. 256x20 = 33.3M params, AlphaZero's chess shape (256 x 19 residual blocks) plus one.
+
+| | slhi2_256 (10 blocks) | slhi2_384 | slhi2_256x20 | REHEARSE_NOBN_F | WIDE384 | DEEP20 |
+|---|---|---|---|---|---|---|
+| pretraining | 77 min | 168 min | 165 min | - | - | - |
+| held-out top-1 / CE | 0.471 / 1.685 | 0.476 / 1.665 | 0.472 / 1.684 | - | - | - |
+| mate-in-1 puzzles | 0.635 | 0.668 | 0.607 | - | - | - |
+| human_top1 at 600 | - | - | - | 0.476 | 0.474 | 0.465 |
+| gifts / 100 plies vs 1320 | 9.3 | - | - | - | 7.4 | **6.0** |
+| RL wall clock (600) | - | - | - | ~2 h | 2.3 h | 2.3 h |
+| **400-game ladder** | 965 (906-1015) | 989 (935-1036) | 1000 (951-1049) | 1128 (1089-1166) | 1149 (1109-1183) | 1162 (1124-1194) |
+
+Matrix (seed 25): the three priors within 0.45-0.55 of one another; DEEP20 0.48 vs WIDE384, 0.34 vs
+CONTROL600 (2,100 updates); every 600-update arm 0.73-0.80 vs every prior.
+
+Reading:
+1. **Depth is null at this data, like width.** The 20-block prior is the 10-block prior (0.53 head to
+   head, 1000 vs 965, held-out identical) for 2.1x the pretraining time; after 600 recipe updates the
+   three lines sit at 1128 / 1149 / 1162 with intervals overlapping by most of their width. Fourth null
+   for capacity at 5.7M positions; the four-month data run moved the prior 175 points the same day.
+2. **The one number that moved is the gift rate**: 6.0 per 100 plies vs 7.4 (WIDE384), 7.0 (CONTROL600),
+   7.5 (DATA4_256) — the lowest of any arm, and the direction predicted for depth (hanging a piece is a
+   multi-hop computation). One 40-game audit, so ±1 is plausible noise; the ladder did not follow.
+   Human_top1 is a point lower (0.465) than the shallow arms.
+3. Per the plan: level ladder + lower gifts = "depth changes what the network can compute but 600
+   updates did not turn it into wins". Worth one more test only if it stacks with data: a 256x20 prior
+   on the four-month set is the experiment that would settle it (~5.5 h pretraining + 4 h RL).
+Prediction check: prior 0.475-0.48 / 970-1020 — top-1 0.472 (correct: null), ladder 1000 (correct);
+DEEP20 within ±40 of WIDE384 — +13 (correct); gifts below 6.5 — 6.0 (correct). First fully correct set.

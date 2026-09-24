@@ -35,6 +35,8 @@ Raw files: `experiments/width/LONG256X/elo.json`, `experiments/human-pretraining
 | **CONTROL600** | LONG_NOBN + 600, pool unchanged | **1251 (1216-1280)** |
 | SLHI4_256 (prior) | supervised only, four high-Elo months, 11.4M positions | 1140 (1097-1177) |
 | DATA4_256 | SLHI4_256 + 600 recipe updates | 1206 (1169-1234) |
+| SLHI2_256x20 (prior) | supervised only, 256x20, two months | 1000 (951-1049) |
+| DEEP20 | SLHI2_256x20 + 600 recipe updates | 1162 (1124-1194) |
 
 Every frozen-BN arm clears the prior's interval; each further 600-900 updates adds ~30-50 with
 intervals overlapping (run-to-run band about ±35; opponent-side arms lacked a plain-continuation control). Details in `experiments/anchor/outcome.md` and `experiments/rehearsal/outcome.md`.
