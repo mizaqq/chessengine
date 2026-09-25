@@ -353,3 +353,7 @@ narrow further. Offline refreshes moved the prior by <= 0.034 nats — the loop 
 updates with no alarm; the last kept learning at lr 1e-4 (prior match 0.83) with top-1 0.476;
 400-game ladder 1116 (1072-1155) vs prior 965. Method: eliminate loss terms one at a time, then
 list the non-loss parts of the update; offline probes miss feedback loops. Record 0018.
+Decision (owner, 2026-09-25, workshop 1 task 9): the current lineage keeps its frozen BatchNorm
+statistics (resetting them to identity would break the weights trained around them), but the next
+network pretrained from scratch uses position-local normalisation (GroupNorm or LayerNorm), so the
+PPO ratio is exactly 1 at zero weight change and there is nothing to refresh or freeze.
