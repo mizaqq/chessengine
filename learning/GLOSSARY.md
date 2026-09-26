@@ -66,3 +66,7 @@ Add a term only once it has been understood, not when first met.
 **Weight sharing across a symmetry**: One set of parameters serving both sides of a symmetric problem. Doubles the data each pattern sees and removes asymmetries that only came from separate initialisations.
 
 **Colour plane**: A constant input saying whether the mover is white or black. Kept after orientation because white's first move makes outcomes colour-dependent.
+
+**Clamp**: A floor and a ceiling on a number: below the floor it returns the floor, above the ceiling the ceiling, otherwise the number itself. At a stop its derivative is zero, which is how PPO switches a sample's gradient off.
+
+**Forecast vs surprise (GAE)**: V(t+1) is the critic's guess about the next position, made before anything happened; A(t+1) is how much the game then beat that guess. The delta uses the forecast, the recursion uses the surprise; they are carried backwards as two separate variables.
