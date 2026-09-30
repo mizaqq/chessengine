@@ -1,0 +1,24 @@
+{
+  "ckpt": "experiments/width/CONTROL600",
+  "compare": "experiments/human-pretraining/slhi2_256",
+  "elo": 1320,
+  "games_per_colour": 100,
+  "summary": {
+    "plies": 11383,
+    "positions_with_gift_option": 0.6716155670737064,
+    "uniform_gift_share": 0.2134712244953551,
+    "gift_mass": 0.0811858105118532,
+    "gift_mass_other": 0.1016675962979141,
+    "expected_per100": 7.016300798845703,
+    "expected_per100_other": 8.391889418478963,
+    "greedy_per100": 6.940173943600106,
+    "greedy_per100_other": 7.511200913643153,
+    "played_per100": 7.036809276992005,
+    "played_mate_per100": 0.7028024246683651,
+    "played_gifts": 801,
+    "played_gift_was_argmax": 0.6279650436953808,
+    "played_gift_p_median": 0.5387811660766602,
+    "played_gift_p_below_0.1": 0.16604244694132334,
+    "played_gift_p_above_0.5": 0.5243445692883895
+  }
+}
