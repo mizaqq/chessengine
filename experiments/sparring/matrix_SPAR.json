@@ -1,0 +1,35 @@
+{
+ "names": [
+  "DATA4_256",
+  "SPAR"
+ ],
+ "dirs": {
+  "DATA4_256": "experiments/human-pretraining/DATA4_256",
+  "SPAR": "experiments/sparring/SPAR"
+ },
+ "games_per_colour": 100,
+ "seed": 29,
+ "table": {
+  "DATA4_256": {
+   "SPAR": 0.4375
+  },
+  "SPAR": {
+   "DATA4_256": 0.5625
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "DATA4_256",
+   "b": "SPAR",
+   "counts": {
+    "a_white_draw": 11,
+    "a_black_white_win": 49,
+    "a_white_black_win": 51,
+    "a_black_black_win": 37,
+    "a_white_white_win": 38,
+    "a_black_draw": 14
+   }
+  }
+ ]
+}

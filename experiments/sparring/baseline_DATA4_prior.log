@@ -1,0 +1,124 @@
+OMP: Warning #179: Function Can't set size of /tmp file failed:
+game pair 1/100: 85 plies
+game pair 2/100: 200 plies
+game pair 3/100: 255 plies
+game pair 4/100: 337 plies
+game pair 5/100: 409 plies
+game pair 6/100: 459 plies
+game pair 7/100: 515 plies
+game pair 8/100: 589 plies
+game pair 9/100: 647 plies
+game pair 10/100: 759 plies
+game pair 11/100: 833 plies
+game pair 12/100: 887 plies
+game pair 13/100: 1002 plies
+game pair 14/100: 1132 plies
+game pair 15/100: 1243 plies
+game pair 16/100: 1328 plies
+game pair 17/100: 1449 plies
+game pair 18/100: 1550 plies
+game pair 19/100: 1629 plies
+game pair 20/100: 1707 plies
+game pair 21/100: 1790 plies
+game pair 22/100: 1894 plies
+game pair 23/100: 2049 plies
+game pair 24/100: 2145 plies
+game pair 25/100: 2257 plies
+game pair 26/100: 2377 plies
+game pair 27/100: 2466 plies
+game pair 28/100: 2566 plies
+game pair 29/100: 2610 plies
+game pair 30/100: 2691 plies
+game pair 31/100: 2790 plies
+game pair 32/100: 2868 plies
+game pair 33/100: 2936 plies
+game pair 34/100: 2980 plies
+game pair 35/100: 3051 plies
+game pair 36/100: 3137 plies
+game pair 37/100: 3214 plies
+game pair 38/100: 3294 plies
+game pair 39/100: 3384 plies
+game pair 40/100: 3478 plies
+game pair 41/100: 3597 plies
+game pair 42/100: 3685 plies
+game pair 43/100: 3765 plies
+game pair 44/100: 3894 plies
+game pair 45/100: 4006 plies
+game pair 46/100: 4126 plies
+game pair 47/100: 4244 plies
+game pair 48/100: 4387 plies
+game pair 49/100: 4469 plies
+game pair 50/100: 4556 plies
+game pair 51/100: 4660 plies
+game pair 52/100: 4761 plies
+game pair 53/100: 4828 plies
+game pair 54/100: 5010 plies
+game pair 55/100: 5048 plies
+game pair 56/100: 5156 plies
+game pair 57/100: 5302 plies
+game pair 58/100: 5413 plies
+game pair 59/100: 5499 plies
+game pair 60/100: 5594 plies
+game pair 61/100: 5651 plies
+game pair 62/100: 5722 plies
+game pair 63/100: 5864 plies
+game pair 64/100: 5988 plies
+game pair 65/100: 6067 plies
+game pair 66/100: 6146 plies
+game pair 67/100: 6283 plies
+game pair 68/100: 6340 plies
+game pair 69/100: 6458 plies
+game pair 70/100: 6555 plies
+game pair 71/100: 6737 plies
+game pair 72/100: 6830 plies
+game pair 73/100: 6905 plies
+game pair 74/100: 7016 plies
+game pair 75/100: 7084 plies
+game pair 76/100: 7212 plies
+game pair 77/100: 7263 plies
+game pair 78/100: 7378 plies
+game pair 79/100: 7476 plies
+game pair 80/100: 7549 plies
+game pair 81/100: 7616 plies
+game pair 82/100: 7706 plies
+game pair 83/100: 7802 plies
+game pair 84/100: 7924 plies
+game pair 85/100: 8010 plies
+game pair 86/100: 8107 plies
+game pair 87/100: 8194 plies
+game pair 88/100: 8283 plies
+game pair 89/100: 8375 plies
+game pair 90/100: 8455 plies
+game pair 91/100: 8541 plies
+game pair 92/100: 8638 plies
+game pair 93/100: 8735 plies
+game pair 94/100: 8830 plies
+game pair 95/100: 8997 plies
+game pair 96/100: 9070 plies
+game pair 97/100: 9136 plies
+game pair 98/100: 9218 plies
+game pair 99/100: 9356 plies
+game pair 100/100: 9508 plies
+  plies                            9508
+  positions_with_gift_option       0.751
+  uniform_gift_share               0.203
+  gift_mass                        0.064
+  gift_mass_other                  0.073
+  expected_per100                  5.388
+  expected_per100_other            6.092
+  greedy_per100                    5.175
+  greedy_per100_other              5.469
+  played_per100                    5.301
+  played_mate_per100               0.715
+  played_gifts                     504
+  played_gift_was_argmax           0.585
+  played_gift_p_median             0.432
+  played_gift_p_below_0.1          0.212
+  played_gift_p_above_0.5          0.452
+  played_gift_punished             0.770
+  learner_score                    0.667
+  lambda_1.0                       gift_mean +0.213  safe_mean +0.208  effect_size +0.007  gift_positive_share +0.621  safe_positive_share +0.645
+  lambda_0.95                      gift_mean +0.036  safe_mean +0.091  effect_size -0.099  gift_positive_share +0.563  safe_positive_share +0.600
+  lambda_0.9                       gift_mean -0.010  safe_mean +0.059  effect_size -0.138  gift_positive_share +0.530  safe_positive_share +0.592
+  lambda_0.8                       gift_mean -0.038  safe_mean +0.035  effect_size -0.165  gift_positive_share +0.496  safe_positive_share +0.570
+  lambda_0.0                       gift_mean -0.050  safe_mean +0.010  effect_size -0.149  gift_positive_share +0.440  safe_positive_share +0.524

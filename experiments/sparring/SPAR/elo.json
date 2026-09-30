@@ -1,0 +1,33 @@
+{
+ "checkpoint": {
+  "model": "experiments/sparring/SPAR/model_20260929122537_episodes_600.pth"
+ },
+ "engine": "stockfish",
+ "movetime": 0.02,
+ "greedy": false,
+ "seed": 0,
+ "per_level": {
+  "1320": {
+   "win": 83,
+   "draw": 17,
+   "loss": 100
+  },
+  "1400": {
+   "win": 55,
+   "draw": 25,
+   "loss": 120
+  }
+ },
+ "elo": 1287,
+ "ci95": [
+  1255,
+  1315
+ ],
+ "bound": "below the 1320 floor: extrapolated 1287",
+ "scores": {
+  "1320": 0.4575,
+  "1400": 0.3375
+ },
+ "games": 400,
+ "scale": "CCRL blitz (Stockfish UCI_Elo anchoring, src/search.h)"
+}

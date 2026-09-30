@@ -1,0 +1,67 @@
+{
+ "names": [
+  "DATA4_256",
+  "PLAIN",
+  "SPAR"
+ ],
+ "dirs": {
+  "DATA4_256": "experiments/human-pretraining/DATA4_256",
+  "PLAIN": "experiments/sparring/PLAIN",
+  "SPAR": "experiments/sparring/SPAR"
+ },
+ "games_per_colour": 100,
+ "seed": 29,
+ "table": {
+  "DATA4_256": {
+   "PLAIN": 0.4175,
+   "SPAR": 0.4325
+  },
+  "PLAIN": {
+   "DATA4_256": 0.5825,
+   "SPAR": 0.5075
+  },
+  "SPAR": {
+   "DATA4_256": 0.5675,
+   "PLAIN": 0.49250000000000005
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "DATA4_256",
+   "b": "PLAIN",
+   "counts": {
+    "a_white_draw": 16,
+    "a_black_white_win": 58,
+    "a_white_white_win": 40,
+    "a_white_black_win": 44,
+    "a_black_black_win": 29,
+    "a_black_draw": 13
+   }
+  },
+  {
+   "a": "DATA4_256",
+   "b": "SPAR",
+   "counts": {
+    "a_white_black_win": 52,
+    "a_black_white_win": 50,
+    "a_white_white_win": 41,
+    "a_black_black_win": 34,
+    "a_black_draw": 16,
+    "a_white_draw": 7
+   }
+  },
+  {
+   "a": "PLAIN",
+   "b": "SPAR",
+   "counts": {
+    "a_white_black_win": 46,
+    "a_black_white_win": 41,
+    "a_white_white_win": 44,
+    "a_black_draw": 13,
+    "a_black_black_win": 46,
+    "a_white_draw": 10
+   }
+  }
+ ]
+}

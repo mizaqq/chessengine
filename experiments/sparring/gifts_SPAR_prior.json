@@ -1,0 +1,62 @@
+{
+  "ckpt": "experiments/sparring/SPAR",
+  "compare": "experiments/human-pretraining/slhi4_256",
+  "opponent": "prior",
+  "elo": 1320,
+  "games_per_colour": 100,
+  "summary": {
+    "plies": 9090,
+    "positions_with_gift_option": 0.7804180418041804,
+    "uniform_gift_share": 0.19668474328222232,
+    "gift_mass": 0.06212545849851811,
+    "gift_mass_other": 0.07199243857189667,
+    "expected_per100": 5.431441164722021,
+    "expected_per100_other": 6.201478096706451,
+    "greedy_per100": 5.291529152915291,
+    "greedy_per100_other": 5.929592959295929,
+    "played_per100": 5.346534653465347,
+    "played_mate_per100": 0.5500550055005501,
+    "played_gifts": 486,
+    "played_gift_was_argmax": 0.5843621399176955,
+    "played_gift_p_median": 0.46676111221313477,
+    "played_gift_p_below_0.1": 0.18930041152263374,
+    "played_gift_p_above_0.5": 0.4691358024691358,
+    "played_gift_punished": 0.7674897119341564,
+    "learner_score": 0.7167216721672167,
+    "lambda_1.0": {
+      "gift_mean": 0.33530608676921203,
+      "safe_mean": 0.2882276473864593,
+      "effect_size": 0.0650590509842271,
+      "gift_positive_share": 0.7139917695473251,
+      "safe_positive_share": 0.6887494188749419
+    },
+    "lambda_0.95": {
+      "gift_mean": 0.16331328510454568,
+      "safe_mean": 0.14440776181807546,
+      "effect_size": 0.03261608647363582,
+      "gift_positive_share": 0.6440329218106996,
+      "safe_positive_share": 0.652603440260344
+    },
+    "lambda_0.9": {
+      "gift_mean": 0.09596838644346668,
+      "safe_mean": 0.09220767630879587,
+      "effect_size": 0.007239169457559735,
+      "gift_positive_share": 0.5823045267489712,
+      "safe_positive_share": 0.6231985123198512
+    },
+    "lambda_0.8": {
+      "gift_mean": 0.03953945617798191,
+      "safe_mean": 0.052037986601504375,
+      "effect_size": -0.027040549294184823,
+      "gift_positive_share": 0.551440329218107,
+      "safe_positive_share": 0.5800790330079033
+    },
+    "lambda_0.0": {
+      "gift_mean": -0.005349713440355938,
+      "safe_mean": 0.011819175656950719,
+      "effect_size": -0.04004385278579328,
+      "gift_positive_share": 0.43621399176954734,
+      "safe_positive_share": 0.5338214783821479
+    }
+  }
+}
