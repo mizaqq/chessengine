@@ -95,8 +95,14 @@ def _collect_rollout(
     punish=None,
     referee=None,
     prior_penalty=None,
+    sparring=None,
 ):
     """Play `num_steps` plies on every board and record what the update needs.
+
+    `sparring`: None or a `SparringBoards` (change sparring-boards): on its boards the
+    ply is the engine's move whenever the side to move is not the learner's colour.
+    Those plies are stored with `learner=False` (neutral log-prob/value/entropy) and
+    leave the batch and the self-imitation buffer like pool opponents' plies.
 
     `prior_penalty`: None or dict(model, beta) (change prior-anchored-selfplay): every
     learner ply receives the reward term `-beta * (log pi(a) - log prior(a))` for the move
@@ -192,6 +198,10 @@ def _collect_rollout(
                     old_log_prob[ids_t] = dist.log_prob(a)
                     old_value[ids_t] = v.squeeze(-1)
                     entropy[ids_t] = dist.entropy()
+            if sparring is not None:
+                learner = learner & sparring.learner_mask(players)
+                for i, a in sparring.engine_actions(envs, players).items():
+                    actions[i] = a                 # old_log_prob / old_value / entropy stay 0
 
             for model_id in (WHITE, BLACK):
                 mask = (players == model_id) & learner
@@ -260,7 +270,15 @@ def _collect_rollout(
                 puzzle_depth = env_step.info.get("puzzle_depth", {})
                 finish_boards = env_step.info.get("finish_boards", {})
                 pool_done = []
+                spar_done = []
                 for env_idx, result in env_step.info["game_results"].items():
+                    if sparring is not None and env_idx in sparring.board_ids:
+                        colour = sparring.learner_colour(env_idx)
+                        score = 0.5 if result not in ("white_win", "black_win") else float(
+                            (result == "white_win") == (colour == WHITE))
+                        metrics.add_sparring_result(score)
+                        spar_done.append(env_idx)
+                        continue
                     if pool is not None and env_idx in pool.board_ids:
                         # Pool board: score from the learner's side, by opponent; kept out of
                         # the self-play rates; the board redraws opponent and colour.
@@ -307,6 +325,8 @@ def _collect_rollout(
                         metrics.add_terminal_result(draw=True)
                 if pool is not None and pool_done:
                     pool.redraw(pool_done)
+                if sparring is not None and spar_done:
+                    sparring.redraw(spar_done)
                 for env_idx in env_step.info["game_results"]:
                     demo_acted[env_idx] = False
 
@@ -677,8 +697,12 @@ def run_chess_training(
     prior_kl=None,
     rehearsal=None,
     bn_refresh=False,
+    sparring=None,
 ):
     """Run A2C or PPO self-play.
+
+    `sparring`: None or a `SparringBoards` (src/training/sparring.py): its boards play the
+    learner against a strength-limited engine; the caller owns the engine and closes it.
 
     `prior_kl`: None or dict(prior_model, prior_kl_coef, prior_kl_beta) (change
     prior-anchored-selfplay): the frozen prior the update measures `KL(pi_theta || pi_prior)`
@@ -819,6 +843,7 @@ def run_chess_training(
             referee=referee,
             prior_penalty=({"model": prior_kl["prior_model"], "beta": prior_kl["prior_kl_beta"]}
                            if prior_kl is not None and prior_kl.get("prior_kl_beta", 0) > 0 else None),
+            sparring=sparring,
         )
 
         bootstrap_white = _compute_bootstrap(

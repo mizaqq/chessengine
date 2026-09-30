@@ -388,6 +388,22 @@ reach for it. Prune anything that turns out shallow or wrong.
   chess input 8x8x119 planes (Table S1), policy 8x8x73 = 4,672 moves (Table S2), 700k mini-batches in 9 h
   on 44M self-play games (Table S3). Use for: sizing our network (256x10 = 21.5M params is AlphaZero's
   width at half its depth; night run 2026-09-23 tests 384x10 = 36.2M).
+- [Paper: "Accelerating Self-Play Learning in Go" — Wu (KataGo, 2019), §4 ownership and score targets, §5 Figure 7](https://arxiv.org/abs/1902.10565)
+  Read 2026-09-29 (PDF): with the ownership target "the neural net receives direct feedback on which
+  area of the board was mispredicted, with large errors and gradients localized to the mispredicted
+  area. The neural net should therefore require fewer samples to perform the correct credit assignment";
+  "removing auxiliary ownership and score targets resulted in a noticeable drop in learning efficiency"
+  (Figure 7, NoVAux run). Use for: an auxiliary per-square target (attacked / hanging pieces) against
+  the gift problem.
+- [Paper: "Reinforcement Learning with Unsupervised Auxiliary Tasks" — Jaderberg et al. (UNREAL, 2016), abstract](https://arxiv.org/abs/1611.05397)
+  Read 2026-09-29 (abstract): auxiliary tasks "share a common representation"; "a mean speedup in
+  learning of 10x" on Labyrinth. Use for: the general case that extra prediction heads shape the shared
+  trunk.
+- [Paper: "Automatic Curriculum Learning For Deep RL: A Short Survey" — Portelas, Colas, Weng, Hofmann, Oudeyer (IJCAI 2020), abstract](https://arxiv.org/abs/2003.04664)
+  Read 2026-09-29 (abstract): ACL methods "shape the learning trajectories of agents by challenging them
+  with tasks adapted to their capacities", used for sample efficiency, peak performance, exploration,
+  generalisation and sparse rewards. Use for: raising the sparring engine's Elo when the learner's score
+  passes a threshold (owner's proposal, 2026-09-29).
 
 ## Wisdom (Communities)
 

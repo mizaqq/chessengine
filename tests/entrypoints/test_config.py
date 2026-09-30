@@ -388,3 +388,24 @@ def test_rehearsal_and_human_eval_resolvers(tmp_path):
     ev = resolve_human_eval({"human_eval_file": str(p), "human_eval_positions": 10, "opponent_prior": str(tmp_path)})
     out = ev(ChessPolicyProbs(num_filters=8).eval())
     assert out["human_count"] == 10 and "human_kl_prior" in out
+
+
+def test_sparring_resolver():
+    import shutil
+    from src.entrypoints.train import resolve_sparring
+    assert resolve_sparring({"sparring_boards": 0}, 7) is None       # off: no engine started
+    with pytest.raises(ValueError, match="exceeds num_envs"):        # 3 + 4 + 5 pool + 5 > 16
+        resolve_sparring({"num_envs": 16, "opponent_pool_boards": 5, "sparring_boards": 5}, 7)
+    with pytest.raises(ValueError, match="shared_network"):
+        resolve_sparring({"num_envs": 16, "opponent_pool_boards": 2, "sparring_boards": 3, "shared_network": False}, 7)
+    with pytest.raises(ValueError, match="sync"):
+        resolve_sparring({"num_envs": 16, "opponent_pool_boards": 2, "sparring_boards": 3, "env_type": "async"}, 7)
+    if shutil.which("stockfish") is None:
+        pytest.skip("needs a stockfish binary")
+    config = {"num_envs": 16, "opponent_pool_boards": 2, "sparring_boards": 3, "sparring_elo": 1000}
+    boards = resolve_sparring(config, 7)                             # SPAR layout: 3 puzzle + 4 finishing
+    try:
+        assert boards.board_ids == [9, 10, 11]
+        assert config["sparring_elo_used"] == 1320
+    finally:
+        boards.close()

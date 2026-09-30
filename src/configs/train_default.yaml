@@ -238,6 +238,20 @@ punish_boards: all
 # >= punish_threshold); their plies are never trained, so the learner's batch is untouched.
 pool_referee: false
 
+# Sparring boards (change sparring-boards, 2026-09-29). The sparring_boards game boards right
+# after the pool boards play the learner against Stockfish with its strength limit on; only the
+# learner's plies are trained (engine moves are never targets). Why: against the lenient pool a
+# gift costs nothing (value-drop probe: gift and safe moves get the same advantage), against an
+# opponent that converts it the gift is charged. 0 = off (no engine is started).
+# sparring_elo: UCI_Elo, clamped to Stockfish's 1320-3190; near the learner's level the games are
+# close and mistakes decide them; far above, every game is lost and the advantage has no contrast.
+# sparring_movetime: seconds per engine move; 0.02 as on the ladder (the learner scores ~0.34 at
+# 1320); higher = a little stronger within the limit and slower rollouts. Log: sparring_games,
+# sparring_score. Requires shared_network and env_type sync.
+sparring_boards: 0
+sparring_elo: 1320
+sparring_movetime: 0.02
+
 # Game boards end as a draw after this many plies (AlphaZero: "games exceeding a
 # maximum number of steps ... were terminated and assigned a drawn outcome").
 # Training games ran 200-220 plies into repetition draws; 120 is a first guess.

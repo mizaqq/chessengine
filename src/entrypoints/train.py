@@ -230,6 +230,31 @@ def resolve_opponent_pool(config: Dict[str, Any], num_curriculum_envs: int):
     return PoolBoards(range(num_curriculum_envs, num_curriculum_envs + n), pool, seed=seed + 4001)
 
 
+def resolve_sparring(config: Dict[str, Any], num_curriculum_envs: int):
+    """Sparring boards (change sparring-boards): the `sparring_boards` game boards right
+    after the pool boards play the learner against a strength-limited engine at
+    `sparring_elo` with `sparring_movetime` seconds per move. Returns a `SparringBoards`
+    or None (`sparring_boards` 0 = off)."""
+    n = int(config.get("sparring_boards", 0) or 0)
+    if n == 0:
+        return None
+    num_envs = int(config.get("num_envs", 12))
+    first = num_curriculum_envs + int(config.get("opponent_pool_boards", 0) or 0)
+    if n < 0 or first + n > num_envs:
+        raise ValueError(f"sparring_boards {n} after {first} puzzle/finishing/pool boards exceeds num_envs {num_envs}")
+    if not bool(config.get("shared_network", True)):
+        raise ValueError("sparring_boards > 0 requires shared_network")
+    if config.get("env_type", "sync") != "sync":
+        raise ValueError("sparring_boards > 0 requires env_type sync (the engine reads each board's position)")
+    from src.training.sparring import SparringBoards
+    boards = SparringBoards(range(first, first + n), elo=int(config.get("sparring_elo", 1320)),
+                            movetime=float(config.get("sparring_movetime", 0.02)),
+                            engine=str(config.get("sparring_engine", "stockfish")),
+                            seed=int(config.get("seed", 42)) + 4100)
+    config["sparring_elo_used"] = boards.elo      # recorded in run.json with the rest of the config
+    return boards
+
+
 def resolve_finish_boards(config: Dict[str, Any], num_puzzle_envs: int):
     """Return (FinishCurriculum or None, num_finish_envs). `finish_boards` boards
     (after the puzzle boards) start k plies before a human checkmate with the winner
@@ -585,6 +610,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     prior_kl = resolve_prior_kl(config)
     rehearsal = resolve_rehearsal(config)
     pool = resolve_opponent_pool(config, num_puzzle_envs + num_finish_envs)
+    sparring = resolve_sparring(config, num_puzzle_envs + num_finish_envs)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
         finish_sampler = resolve_finish_boards({**config, "finish_boards": 1}, num_puzzle_envs)[0]
@@ -641,35 +667,40 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
         eval_puzzles_fn = eval_fn
         eval_fn = lambda w, b: eval_puzzles_fn(w, b, oriented=shared)
 
-    logs, losses, white_model, black_model = run_chess_training(
-        envs, white_model, black_model,
-        optimizer_white, optimizer_black,
-        steps=steps, episodes=max_updates,
-        lr_decay_interval=lr_decay_interval,
-        lr_decay_factor=lr_decay_factor,
-        min_lr=min_lr,
-        terminal_rewards=terminal_rewards,
-        gamma=gamma,
-        entropy_coef=entropy_coef,
-        grad_clip=grad_clip,
-        shaping_scale=shaping_scale,
-        eval_fn=eval_fn,
-        eval_interval=eval_interval,
-        log_interval=log_interval,
-        algorithm=algorithm,
-        layout_schedule=layout_schedule,
-        explore=explore,
-        guide=guide,
-        pool=pool,
-        sil=sil,
-        punish=punish,
-        referee=referee,
-        prior_kl=prior_kl,
-        rehearsal=rehearsal,
-        bn_refresh=bool(config.get("bn_refresh", False)),
-        progress_path=config.get("progress_file"),
-        **guards,
-    )
+    try:
+        logs, losses, white_model, black_model = run_chess_training(
+            envs, white_model, black_model,
+            optimizer_white, optimizer_black,
+            steps=steps, episodes=max_updates,
+            lr_decay_interval=lr_decay_interval,
+            lr_decay_factor=lr_decay_factor,
+            min_lr=min_lr,
+            terminal_rewards=terminal_rewards,
+            gamma=gamma,
+            entropy_coef=entropy_coef,
+            grad_clip=grad_clip,
+            shaping_scale=shaping_scale,
+            eval_fn=eval_fn,
+            eval_interval=eval_interval,
+            log_interval=log_interval,
+            algorithm=algorithm,
+            layout_schedule=layout_schedule,
+            explore=explore,
+            guide=guide,
+            pool=pool,
+            sil=sil,
+            punish=punish,
+            referee=referee,
+            prior_kl=prior_kl,
+            rehearsal=rehearsal,
+            bn_refresh=bool(config.get("bn_refresh", False)),
+            progress_path=config.get("progress_file"),
+            **guards,
+            sparring=sparring,
+        )
+    finally:
+        if sparring is not None:
+            sparring.close()
 
     sampler_state = finish_sampler.state() if hasattr(finish_sampler, "state") else None
     return {
