@@ -1,0 +1,67 @@
+{
+ "names": [
+  "PLAIN2",
+  "SPAR4",
+  "PLAIN4"
+ ],
+ "dirs": {
+  "PLAIN2": "experiments/exploiter/PLAIN2",
+  "SPAR4": "experiments/baseline-spar/SPAR4",
+  "PLAIN4": "experiments/baseline-spar/PLAIN4"
+ },
+ "games_per_colour": 100,
+ "seed": 37,
+ "table": {
+  "PLAIN2": {
+   "SPAR4": 0.45,
+   "PLAIN4": 0.55
+  },
+  "SPAR4": {
+   "PLAIN2": 0.55,
+   "PLAIN4": 0.47
+  },
+  "PLAIN4": {
+   "PLAIN2": 0.44999999999999996,
+   "SPAR4": 0.53
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "PLAIN2",
+   "b": "SPAR4",
+   "counts": {
+    "a_white_black_win": 50,
+    "a_black_white_win": 48,
+    "a_white_white_win": 40,
+    "a_black_draw": 14,
+    "a_black_black_win": 38,
+    "a_white_draw": 10
+   }
+  },
+  {
+   "a": "PLAIN2",
+   "b": "PLAIN4",
+   "counts": {
+    "a_white_white_win": 55,
+    "a_black_black_win": 45,
+    "a_white_black_win": 36,
+    "a_black_white_win": 44,
+    "a_white_draw": 9,
+    "a_black_draw": 11
+   }
+  },
+  {
+   "a": "SPAR4",
+   "b": "PLAIN4",
+   "counts": {
+    "a_white_white_win": 43,
+    "a_black_black_win": 37,
+    "a_black_white_win": 48,
+    "a_white_black_win": 44,
+    "a_black_draw": 15,
+    "a_white_draw": 13
+   }
+  }
+ ]
+}

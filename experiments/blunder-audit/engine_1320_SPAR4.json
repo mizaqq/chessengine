@@ -1,0 +1,33 @@
+{
+ "elo": 1320,
+ "games_per_colour": 20,
+ "movetime": 0.02,
+ "seed": 1,
+ "ckpts": {
+  "SPAR4": {
+   "outcomes": {
+    "draw": 3,
+    "loss": 29,
+    "win": 8
+   },
+   "network_plies": 2026,
+   "mean_game_plies": 50.65,
+   "gift_mate_per100": 0.5429417571569596,
+   "gift_mate": 11,
+   "punish_rate_mate": 0.9090909090909091,
+   "gift_material_per100": 6.5153010858835145,
+   "gift_material": 132,
+   "punish_rate_material": 0.6287878787878788,
+   "engine_gift_mate_per100": 0.29484029484029484,
+   "engine_gift_mate": 6,
+   "network_punish_rate_mate": 0.3333333333333333,
+   "engine_gift_material_per100": 4.127764127764128,
+   "engine_gift_material": 84,
+   "network_punish_rate_material": 0.7738095238095238,
+   "losses": 29,
+   "losses_with_punished_gift": 28,
+   "share_losses_with_punished_gift": 0.9655172413793104,
+   "median_ply_of_first_punished_gift": 19
+  }
+ }
+}

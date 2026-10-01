@@ -1,0 +1,77 @@
+=== L95 train start 13:03:58
+device mps
+optimizer state restored from experiments/exploiter/PLAIN2/optimizer.pth
+done in 4651s; last log: {"episode": 600, "loss": 0.6758589223027229, "empty_masks": 0, "illegal_samples": 0, "white_wins": 17, "black_wins": 4, "draws": 9, "total_games": 30, "white_win_rate": 0.5666666666666667, "black_win_rate": 0.13333333333333333, "draw_rate": 0.3, "mean_entropy_raw": 0.8026075
+L95 50 EV 0.6628746926784516 human_top1 0.48 prior_score 0.71 pool 0.75 spar None entropy 0.37 kl 0.011 gnorm 0.79
+L95 100 EV 0.7074874222278595 human_top1 0.481 prior_score 0.74 pool 0.6 spar None entropy 0.36 kl 0.011 gnorm 0.74
+L95 150 EV 0.7075859010219574 human_top1 0.471 prior_score 0.8 pool 0.61 spar None entropy 0.37 kl 0.009 gnorm 0.82
+L95 200 EV 0.6717257857322693 human_top1 0.475 prior_score 0.76 pool 0.54 spar None entropy 0.37 kl 0.01 gnorm 0.82
+L95 250 EV 0.7261573672294617 human_top1 0.472 prior_score 0.8 pool 0.59 spar None entropy 0.38 kl 0.01 gnorm 0.79
+L95 300 EV 0.7150504231452942 human_top1 0.471 prior_score 0.86 pool 0.57 spar None entropy 0.37 kl 0.012 gnorm 0.77
+L95 350 EV 0.6748089015483856 human_top1 0.471 prior_score 0.71 pool 0.51 spar None entropy 0.37 kl 0.014 gnorm 0.77
+L95 400 EV 0.722000104188919 human_top1 0.475 prior_score 0.71 pool 0.59 spar None entropy 0.36 kl 0.009 gnorm 0.8
+L95 450 EV 0.7189687728881836 human_top1 0.467 prior_score 0.84 pool 0.5 spar None entropy 0.36 kl 0.013 gnorm 0.8
+L95 500 EV 0.6833967864513397 human_top1 0.47 prior_score 0.74 pool 0.62 spar None entropy 0.35 kl 0.011 gnorm 0.85
+L95 550 EV 0.7362691462039948 human_top1 0.469 prior_score 0.78 pool 0.61 spar None entropy 0.36 kl 0.01 gnorm 0.81
+L95 600 EV 0.7199506521224975 human_top1 0.476 prior_score 0.79 pool 0.58 spar None entropy 0.34 kl 0.01 gnorm 0.8
+=== L95 train done 14:21:31
+  plies                            10356
+  positions_with_gift_option       0.720
+  uniform_gift_share               0.214
+  gift_mass                        0.067
+  gift_mass_other                  0.088
+  expected_per100                  6.411
+  expected_per100_other            7.887
+  greedy_per100                    6.296
+  greedy_per100_other              7.233
+  played_per100                    6.286
+  played_mate_per100               0.657
+  played_gifts                     651
+  played_gift_was_argmax           0.648
+  played_gift_p_median             0.581
+  played_gift_p_below_0.1          0.160
+  played_gift_p_above_0.5          0.555
+  played_gift_punished             0.641
+  learner_score                    0.427
+  lambda_1.0                       gift_mean -0.156  safe_mean +0.041  effect_size -0.275  gift_positive_share +0.441  safe_positive_share +0.534
+  lambda_0.95                      gift_mean -0.153  safe_mean -0.009  effect_size -0.270  gift_positive_share +0.402  safe_positive_share +0.499
+  lambda_0.9                       gift_mean -0.126  safe_mean -0.003  effect_size -0.260  gift_positive_share +0.438  safe_positive_share +0.539
+  lambda_0.8                       gift_mean -0.100  safe_mean +0.001  effect_size -0.239  gift_positive_share +0.449  safe_positive_share +0.558
+  lambda_0.0                       gift_mean -0.059  safe_mean +0.003  effect_size -0.156  gift_positive_share +0.444  safe_positive_share +0.528
+  plies                            8750
+  positions_with_gift_option       0.799
+  uniform_gift_share               0.205
+  gift_mass                        0.060
+  gift_mass_other                  0.076
+  expected_per100                  5.385
+  expected_per100_other            6.677
+  greedy_per100                    5.200
+  greedy_per100_other              5.909
+  played_per100                    5.600
+  played_mate_per100               0.617
+  played_gifts                     490
+  played_gift_was_argmax           0.667
+  played_gift_p_median             0.573
+  played_gift_p_below_0.1          0.135
+  played_gift_p_above_0.5          0.553
+  played_gift_punished             0.769
+  learner_score                    0.738
+  lambda_1.0                       gift_mean +0.278  safe_mean +0.303  effect_size -0.038  gift_positive_share +0.669  safe_positive_share +0.701
+  lambda_0.95                      gift_mean +0.125  safe_mean +0.161  effect_size -0.067  gift_positive_share +0.612  safe_positive_share +0.671
+  lambda_0.9                       gift_mean +0.064  safe_mean +0.109  effect_size -0.093  gift_positive_share +0.584  safe_positive_share +0.658
+  lambda_0.8                       gift_mean +0.009  safe_mean +0.064  effect_size -0.129  gift_positive_share +0.547  safe_positive_share +0.616
+  lambda_0.0                       gift_mean -0.049  safe_mean +0.017  effect_size -0.166  gift_positive_share +0.424  safe_positive_share +0.535
+  PLAIN2 vs L95: 0.47  (106s)
+  PLAIN2 vs PLAIN4: 0.55  (206s)
+  L95 vs PLAIN4: 0.55  (304s)
+            PLAIN2        L95     PLAIN4      mean
+PLAIN2           -       0.47       0.55     0.510
+L95           0.53          -       0.55     0.540
+PLAIN4        0.45       0.45          -     0.450
+3 pairings x 200 games in 304s
+L95              {'win': 18, 'loss': 17, 'draw': 5}  plies 2275  mate gifts/100 0.44 punished 0.9  material gifts/100 6.07 punished 0.6231884057971014  losses with punished gift 15/17  first at ply 13
+                 engine: mate gifts/100 0.26 net punished 0.6666666666666666  material gifts/100 3.74 net punished 0.6470588235294118
+  UCI_Elo 1320: +99 =12 -89  score 0.53  (244s)
+  UCI_Elo 1400: +75 =17 -108  score 0.42  (539s)
+Elo estimate 1340 (95% 1309-1371, 400 games)
+=== L95 all done 14:46:20

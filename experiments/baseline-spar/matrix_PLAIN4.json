@@ -1,0 +1,35 @@
+{
+ "names": [
+  "PLAIN2",
+  "PLAIN4"
+ ],
+ "dirs": {
+  "PLAIN2": "experiments/exploiter/PLAIN2",
+  "PLAIN4": "experiments/baseline-spar/PLAIN4"
+ },
+ "games_per_colour": 100,
+ "seed": 37,
+ "table": {
+  "PLAIN2": {
+   "PLAIN4": 0.4675
+  },
+  "PLAIN4": {
+   "PLAIN2": 0.5325
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "PLAIN2",
+   "b": "PLAIN4",
+   "counts": {
+    "a_white_white_win": 42,
+    "a_black_black_win": 38,
+    "a_white_black_win": 44,
+    "a_black_white_win": 49,
+    "a_white_draw": 14,
+    "a_black_draw": 13
+   }
+  }
+ ]
+}
