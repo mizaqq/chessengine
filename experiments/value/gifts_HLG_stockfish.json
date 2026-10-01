@@ -1,0 +1,62 @@
+{
+  "ckpt": "experiments/value/HLG",
+  "compare": "experiments/human-pretraining/slhi4_256",
+  "opponent": "stockfish",
+  "elo": 1320,
+  "games_per_colour": 100,
+  "summary": {
+    "plies": 9677,
+    "positions_with_gift_option": 0.7764803141469464,
+    "uniform_gift_share": 0.20753821391497518,
+    "gift_mass": 0.06743891967984204,
+    "gift_mass_other": 0.08227783909523419,
+    "expected_per100": 6.703896265783488,
+    "expected_per100_other": 7.856109130695503,
+    "greedy_per100": 6.489614549963832,
+    "greedy_per100_other": 7.316317040405085,
+    "played_per100": 6.61361992353002,
+    "played_mate_per100": 0.5786917433088767,
+    "played_gifts": 640,
+    "played_gift_was_argmax": 0.6734375,
+    "played_gift_p_median": 0.6123108565807343,
+    "played_gift_p_below_0.1": 0.128125,
+    "played_gift_p_above_0.5": 0.584375,
+    "played_gift_punished": 0.615625,
+    "learner_score": 0.4595432468740312,
+    "lambda_1.0": {
+      "gift_mean": 0.005468022365727016,
+      "safe_mean": 0.018618055641117424,
+      "effect_size": -0.018505644504474658,
+      "gift_positive_share": 0.525,
+      "safe_positive_share": 0.5125594777027774
+    },
+    "lambda_0.95": {
+      "gift_mean": -0.007462135367867833,
+      "safe_mean": -0.0027486360176844447,
+      "effect_size": -0.008426392776692625,
+      "gift_positive_share": 0.5296875,
+      "safe_positive_share": 0.518424255837114
+    },
+    "lambda_0.9": {
+      "gift_mean": -0.005177806884299719,
+      "safe_mean": -0.0013157157097848033,
+      "effect_size": -0.007673107606170821,
+      "gift_positive_share": 0.525,
+      "safe_positive_share": 0.5367931835786213
+    },
+    "lambda_0.8": {
+      "gift_mean": -0.006158436049106905,
+      "safe_mean": 0.00017597472236623293,
+      "effect_size": -0.013905472046857598,
+      "gift_positive_share": 0.5265625,
+      "safe_positive_share": 0.5387849950204714
+    },
+    "lambda_0.0": {
+      "gift_mean": -0.013176969079417174,
+      "safe_mean": 0.0008326628108396971,
+      "effect_size": -0.03369373065643075,
+      "gift_positive_share": 0.5046875,
+      "safe_positive_share": 0.5144406329534137
+    }
+  }
+}

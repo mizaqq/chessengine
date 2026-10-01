@@ -1,0 +1,86 @@
+=== HLG train start 17:52:24
+value head warm-started from the scalar head: ['value_range', 'value_head.6.weight', 'value_head.6.bias']
+device mps
+optimizer state restored from experiments/exploiter/PLAIN2/optimizer.pth
+done in 4481s; last log: {"episode": 600, "loss": 1.9855225384235382, "empty_masks": 0, "illegal_samples": 0, "white_wins": 9, "black_wins": 13, "draws": 6, "total_games": 28, "white_win_rate": 0.32142857142857145, "black_win_rate": 0.4642857142857143, "draw_rate": 0.21428571428571427, "mean_entropy
+HLG 50 EV 0.5440847456455231 vloss 3.01790023992459 human_top1 0.475 prior_score 0.72 ppg_kl None entropy 0.36 kl 0.008 gnorm 0.7
+HLG 100 EV 0.6474543869495392 vloss 2.864237755537033 human_top1 0.476 prior_score 0.76 ppg_kl None entropy 0.37 kl 0.008 gnorm 0.67
+HLG 150 EV 0.6352733671665192 vloss 2.8669962296883265 human_top1 0.48 prior_score 0.82 ppg_kl None entropy 0.37 kl 0.01 gnorm 0.69
+HLG 200 EV 0.593767511844635 vloss 2.8112130269408224 human_top1 0.477 prior_score 0.77 ppg_kl None entropy 0.38 kl 0.009 gnorm 0.71
+HLG 250 EV 0.6074761807918548 vloss 2.902112935483456 human_top1 0.476 prior_score 0.76 ppg_kl None entropy 0.37 kl 0.009 gnorm 0.7
+HLG 300 EV 0.6142667889595032 vloss 2.8933077613512674 human_top1 0.478 prior_score 0.85 ppg_kl None entropy 0.37 kl 0.009 gnorm 0.69
+HLG 350 EV 0.6105720162391662 vloss 2.823387846847375 human_top1 0.475 prior_score 0.73 ppg_kl None entropy 0.37 kl 0.009 gnorm 0.72
+HLG 400 EV 0.6103264153003692 vloss 2.787287498017152 human_top1 0.475 prior_score 0.87 ppg_kl None entropy 0.36 kl 0.011 gnorm 0.74
+HLG 450 EV 0.6356942236423493 vloss 2.8105939845244086 human_top1 0.478 prior_score 0.81 ppg_kl None entropy 0.36 kl 0.011 gnorm 0.71
+HLG 500 EV 0.6195502340793609 vloss 2.7604258194565774 human_top1 0.473 prior_score 0.78 ppg_kl None entropy 0.36 kl 0.007 gnorm 0.68
+HLG 550 EV 0.5799126029014587 vloss 2.843122145533562 human_top1 0.476 prior_score 0.79 ppg_kl None entropy 0.36 kl 0.012 gnorm 0.71
+HLG 600 EV 0.5883203625679017 vloss 2.841253799200058 human_top1 0.47 prior_score 0.72 ppg_kl None entropy 0.36 kl 0.012 gnorm 0.76
+=== HLG train done 19:07:06
+  plies                            9677
+  positions_with_gift_option       0.776
+  uniform_gift_share               0.208
+  gift_mass                        0.067
+  gift_mass_other                  0.082
+  expected_per100                  6.704
+  expected_per100_other            7.856
+  greedy_per100                    6.490
+  greedy_per100_other              7.316
+  played_per100                    6.614
+  played_mate_per100               0.579
+  played_gifts                     640
+  played_gift_was_argmax           0.673
+  played_gift_p_median             0.612
+  played_gift_p_below_0.1          0.128
+  played_gift_p_above_0.5          0.584
+  played_gift_punished             0.616
+  learner_score                    0.460
+  lambda_1.0                       gift_mean +0.005  safe_mean +0.019  effect_size -0.019  gift_positive_share +0.525  safe_positive_share +0.513
+  lambda_0.95                      gift_mean -0.007  safe_mean -0.003  effect_size -0.008  gift_positive_share +0.530  safe_positive_share +0.518
+  lambda_0.9                       gift_mean -0.005  safe_mean -0.001  effect_size -0.008  gift_positive_share +0.525  safe_positive_share +0.537
+  lambda_0.8                       gift_mean -0.006  safe_mean +0.000  effect_size -0.014  gift_positive_share +0.527  safe_positive_share +0.539
+  lambda_0.0                       gift_mean -0.013  safe_mean +0.001  effect_size -0.034  gift_positive_share +0.505  safe_positive_share +0.514
+  plies                            9317
+  positions_with_gift_option       0.799
+  uniform_gift_share               0.201
+  gift_mass                        0.056
+  gift_mass_other                  0.071
+  expected_per100                  5.051
+  expected_per100_other            6.192
+  greedy_per100                    4.787
+  greedy_per100_other              5.409
+  played_per100                    5.130
+  played_mate_per100               0.322
+  played_gifts                     478
+  played_gift_was_argmax           0.651
+  played_gift_p_median             0.601
+  played_gift_p_below_0.1          0.157
+  played_gift_p_above_0.5          0.559
+  played_gift_punished             0.803
+  learner_score                    0.750
+  lambda_1.0                       gift_mean +0.288  safe_mean +0.323  effect_size -0.049  gift_positive_share +0.663  safe_positive_share +0.691
+  lambda_0.95                      gift_mean +0.108  safe_mean +0.154  effect_size -0.077  gift_positive_share +0.594  safe_positive_share +0.650
+  lambda_0.9                       gift_mean +0.053  safe_mean +0.098  effect_size -0.083  gift_positive_share +0.565  safe_positive_share +0.618
+  lambda_0.8                       gift_mean +0.010  safe_mean +0.055  effect_size -0.093  gift_positive_share +0.533  safe_positive_share +0.579
+  lambda_0.0                       gift_mean -0.045  safe_mean +0.014  effect_size -0.133  gift_positive_share +0.475  safe_positive_share +0.520
+plies 9317, gifts 478, learner score 0.750
+overall calibration: mean V +0.078 vs mean return +0.714  (corr 0.45)
+after a gift       n   460  V before +0.035  V after -0.012  drop -0.047  | actual return after +0.587  (V after - actual -0.599)  final score 0.711
+after a safe move  n  8657  V before +0.060  V after +0.084  drop +0.024  | actual return after +0.720  (V after - actual -0.636)  final score 0.751
+
+matched on V before the move (bins), final score and V-after minus actual return:
+  V in [-1.86, -0.42]  gift n  100 score 0.520 (V_after-G -0.720)   safe n  1724 score 0.502 (V_after-G -0.641)
+  V in [-0.42, -0.04]  gift n   95 score 0.684 (V_after-G -0.740)   safe n  1763 score 0.748 (V_after-G -0.819)
+  V in [-0.04, +0.10]  gift n   60 score 0.717 (V_after-G -0.610)   safe n  1867 score 0.778 (V_after-G -0.715)
+  V in [+0.10, +0.64]  gift n  133 score 0.812 (V_after-G -0.655)   safe n  1762 score 0.829 (V_after-G -0.643)
+  V in [+0.64, +1.92]  gift n   72 score 0.819 (V_after-G -0.129)   safe n  1641 score 0.903 (V_after-G -0.335)
+  PLAIN2 vs HLG: 0.45  (91s)
+            PLAIN2        HLG      mean
+PLAIN2           -       0.45     0.445
+HLG           0.55          -     0.555
+1 pairings x 200 games in 91s
+HLG              {'win': 15, 'draw': 3, 'loss': 22}  plies 1949  mate gifts/100 0.46 punished 1.0  material gifts/100 7.08 punished 0.6739130434782609  losses with punished gift 22/22  first at ply 16
+                 engine: mate gifts/100 0.51 net punished 0.6  material gifts/100 4.71 net punished 0.717391304347826
+  UCI_Elo 1320: +83 =19 -98  score 0.46  (253s)
+  UCI_Elo 1400: +65 =12 -123  score 0.35  (530s)
+Elo estimate 1295 (95% 1264-1325, 400 games)  [below the 1320 floor: extrapolated 1295]
+=== HLG all done 19:27:19

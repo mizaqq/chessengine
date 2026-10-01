@@ -1,0 +1,35 @@
+{
+ "names": [
+  "PLAIN2",
+  "PPG"
+ ],
+ "dirs": {
+  "PLAIN2": "experiments/exploiter/PLAIN2",
+  "PPG": "experiments/value/PPG"
+ },
+ "games_per_colour": 100,
+ "seed": 31,
+ "table": {
+  "PLAIN2": {
+   "PPG": 0.4775
+  },
+  "PPG": {
+   "PLAIN2": 0.5225
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "PLAIN2",
+   "b": "PPG",
+   "counts": {
+    "a_white_draw": 19,
+    "a_black_white_win": 43,
+    "a_white_black_win": 45,
+    "a_white_white_win": 36,
+    "a_black_black_win": 43,
+    "a_black_draw": 14
+   }
+  }
+ ]
+}

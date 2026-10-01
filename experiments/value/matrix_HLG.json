@@ -1,0 +1,35 @@
+{
+ "names": [
+  "PLAIN2",
+  "HLG"
+ ],
+ "dirs": {
+  "PLAIN2": "experiments/exploiter/PLAIN2",
+  "HLG": "experiments/value/HLG"
+ },
+ "games_per_colour": 100,
+ "seed": 31,
+ "table": {
+  "PLAIN2": {
+   "HLG": 0.445
+  },
+  "HLG": {
+   "PLAIN2": 0.5549999999999999
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "PLAIN2",
+   "b": "HLG",
+   "counts": {
+    "a_white_black_win": 53,
+    "a_black_draw": 12,
+    "a_black_black_win": 41,
+    "a_black_white_win": 47,
+    "a_white_draw": 10,
+    "a_white_white_win": 37
+   }
+  }
+ ]
+}
