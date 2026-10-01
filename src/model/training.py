@@ -79,6 +79,12 @@ def guided_probs(p, demos, epsilon):
     return b
 
 
+def _opponent_moves(model, obs, legal):
+    """Sample moves from an opponent network; returns (dist, value) for the given rows."""
+    p, v = model(obs, legal)
+    return Categorical(probs=p), v.squeeze(-1)
+
+
 def _collect_rollout(
     envs,
     white_model,
@@ -96,8 +102,14 @@ def _collect_rollout(
     referee=None,
     prior_penalty=None,
     sparring=None,
+    exploiter=None,
 ):
     """Play `num_steps` plies on every board and record what the update needs.
+
+    `exploiter`: None or an `ExploiterBoards` (change learned-exploiter): on its boards the
+    live exploiter moves whenever the side to move is not the learner's colour. Its plies
+    store its log-prob / value / entropy, carry `learner=False` and `exploiter=True`, and
+    feed the exploiter's own PPO update.
 
     `sparring`: None or a `SparringBoards` (change sparring-boards): on its boards the
     ply is the engine's move whenever the side to move is not the learner's colour.
@@ -183,8 +195,7 @@ def _collect_rollout(
                 ref_demos = envs.punish_actions(~learner, referee["threshold"]) if referee is not None else None
                 for opp_model, ids in pool.opponent_groups(players).items():
                     ids_t = torch.tensor(ids, dtype=torch.long)
-                    p, v = opp_model(obs_in[ids_t], legal[ids_t])
-                    dist = Categorical(probs=p)
+                    dist, v = _opponent_moves(opp_model, obs_in[ids_t], legal[ids_t])
                     a = dist.sample()
                     if ref_demos is not None:
                         picks = 0
@@ -196,7 +207,19 @@ def _collect_rollout(
                         metrics.add_referee(count=len(ids), picks=picks)
                     actions[ids_t] = a
                     old_log_prob[ids_t] = dist.log_prob(a)
-                    old_value[ids_t] = v.squeeze(-1)
+                    old_value[ids_t] = v
+                    entropy[ids_t] = dist.entropy()
+            expl_rows = torch.zeros(num_envs, dtype=torch.bool)
+            if exploiter is not None:
+                learner = learner & exploiter.learner_mask(players)
+                expl_rows = exploiter.exploiter_mask(players)
+                for opp_model, ids in exploiter.opponent_groups(players).items():
+                    ids_t = torch.tensor(ids, dtype=torch.long)
+                    dist, v = _opponent_moves(opp_model, obs_in[ids_t], legal[ids_t])
+                    a = dist.sample()
+                    actions[ids_t] = a
+                    old_log_prob[ids_t] = dist.log_prob(a)
+                    old_value[ids_t] = v
                     entropy[ids_t] = dist.entropy()
             if sparring is not None:
                 learner = learner & sparring.learner_mask(players)
@@ -271,7 +294,16 @@ def _collect_rollout(
                 finish_boards = env_step.info.get("finish_boards", {})
                 pool_done = []
                 spar_done = []
+                expl_done = []
                 for env_idx, result in env_step.info["game_results"].items():
+                    if exploiter is not None and env_idx in exploiter.board_ids:
+                        colour = exploiter.learner_colour(env_idx)
+                        learner_score = 0.5 if result not in ("white_win", "black_win") else float(
+                            (result == "white_win") == (colour == WHITE))
+                        exploiter.record(1.0 - learner_score)
+                        metrics.add_exploiter_result(1.0 - learner_score)
+                        expl_done.append(env_idx)
+                        continue
                     if sparring is not None and env_idx in sparring.board_ids:
                         colour = sparring.learner_colour(env_idx)
                         score = 0.5 if result not in ("white_win", "black_win") else float(
@@ -327,6 +359,8 @@ def _collect_rollout(
                     pool.redraw(pool_done)
                 if sparring is not None and spar_done:
                     sparring.redraw(spar_done)
+                if exploiter is not None and expl_done:
+                    exploiter.redraw(expl_done)
                 for env_idx in env_step.info["game_results"]:
                     demo_acted[env_idx] = False
 
@@ -362,6 +396,7 @@ def _collect_rollout(
                            (guided_rows.clone() if guided_rows is not None else torch.zeros(num_envs, dtype=torch.bool))),
                     learner=learner.clone(),
                     penalty=penalty,
+                    exploiter=expl_rows.clone() if exploiter is not None else None,
                 )
             )
 
@@ -427,14 +462,31 @@ _EMPTY_UPDATE = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0,
                  "prior_kl": None, "rehearsal_ce": None, "grad_norm": None}
 
 
-def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None):
-    """Concatenate one side's own-step tensors over the rollout; None if it never moved."""
+def explained_variance(target, old_value):
+    """1 - Var(target - V_old) / Var(target) over one batch (Huang et al. 2022's value diagnostic):
+    1 = V predicts the targets exactly, 0 = no better than their mean; None for < 2 samples."""
+    if target is None or target.numel() < 2:
+        return None
+    var = target.var(unbiased=False)
+    if float(var) < 1e-12:
+        return None
+    return float(1.0 - (target - old_value).var(unbiased=False) / var)
+
+
+def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None, flag="learner"):
+    """Concatenate one side's own-step tensors over the rollout; None if it never moved.
+
+    `flag`: the StepRecord mask that marks whose plies these are, `learner` (the default; None
+    = every ply is the learner's) or `exploiter` (None = the exploiter never moved)."""
     keys = ("obs", "legal_mask", "action", "old_log_prob", "old_value", "entropy", "num_legal")
     parts = {k: [] for k in keys + ("adv", "target", "is_puzzle")}
     for i, step in enumerate(steps_data):
         is_mine = step.player == model_id
-        if step.learner is not None:
-            is_mine = is_mine & step.learner
+        rows = getattr(step, flag)
+        if rows is not None:
+            is_mine = is_mine & rows
+        elif flag != "learner":
+            continue
         if not is_mine.any():
             continue
         for k in keys:
@@ -517,13 +569,29 @@ def prior_kl_to(probs, prior_model, obs, legal_mask):
     return terms.sum(dim=1).mean()
 
 
+def _forward_values(model, obs, mask, detach_value=False):
+    """(probs, value, value_logits) for the update. The project network supports the value
+    options (change value-learning); plain test modules return (probs, value) and no logits."""
+    from src.model.chess_model import ChessPolicyProbs
+    if isinstance(model, ChessPolicyProbs):
+        return model(obs, mask, detach_value=detach_value, return_value_logits=True)
+    probs, value = model(obs, mask)
+    return probs, value, None
+
+
 def update_model(
     model, optimizer, batch, *, epochs=1, minibatches=1, clip_epsilon=None,
     normalize_advantage=False, value_coef=1.0, entropy_coef=0.01, grad_clip=1.0,
     generator=None, target_kl=None, prior_model=None, prior_kl_coef=0.0,
     rehearsal=None, rehearsal_coef=0.0, rehearsal_batch=256,
+    detach_value=False, value_only=False,
 ):
     """Turn one gathered batch into `epochs * minibatches` optimizer steps.
+
+    Value loss (change value-learning): MSE for a scalar head, HL-Gauss cross-entropy for a
+    binned one (src/model/value.py). `detach_value` (PPG policy phase): the value loss reaches
+    the value head only. `value_only` (value warm-up): only the value loss, on a detached trunk,
+    so the policy does not move; no rehearsal, prior term or KL stop.
 
     `rehearsal` / `rehearsal_coef` (change rehearsal-ppo): a `HumanPositions` set; every
     minibatch step also draws `rehearsal_batch` human positions and adds
@@ -564,7 +632,7 @@ def update_model(
     if not clean_all.any():
         clean_all = torch.ones(n, dtype=torch.bool)
     for epoch in range(epochs):
-        if target_kl is not None and epoch > 0:
+        if target_kl is not None and epoch > 0 and not value_only:
             # Spinning Up rule adapted to minibatches: before each pass, the whole-batch KL
             # of the new policy from the one that collected the data; above 1.5 x target,
             # stop taking steps this update.
@@ -576,14 +644,27 @@ def update_model(
                 kl_stop = 1.0
                 break
         for idx in _minibatch_indices(n, minibatches, generator):
-            probs, value = model(batch["obs"][idx], batch["legal_mask"][idx])
+            probs, value, v_logits = _forward_values(model, batch["obs"][idx], batch["legal_mask"][idx],
+                                                     detach_value=detach_value or value_only)
+            if value_only:
+                from src.model.value import value_loss as _vloss
+                vl = _vloss(value, v_logits, batch["target"][idx], model)
+                optimizer.zero_grad()
+                (value_coef * vl).backward()
+                torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
+                optimizer.step()
+                steps += 1
+                sums["value_loss"] += vl.item()
+                sums["total_loss"] += (value_coef * vl).item()
+                continue
             dist = Categorical(probs=probs)
             new_log_prob = dist.log_prob(batch["action"][idx])
             adv = batch["adv"][idx]
             if normalize_advantage:
                 adv = (adv - adv.mean()) / (adv.std(unbiased=False) + 1e-8) if len(adv) > 1 else torch.zeros_like(adv)
             policy_loss, ratio = ppo_policy_loss(new_log_prob, batch["old_log_prob"][idx], adv, clip_epsilon)
-            value_loss = (value.squeeze(-1) - batch["target"][idx]).pow(2).mean()
+            from src.model.value import value_loss as _vloss
+            value_loss = _vloss(value, v_logits, batch["target"][idx], model)
             norm_ent = normalized_entropy(dist.entropy(), batch["num_legal"][idx])
             composed = ComposedLoss().compute(
                 policy_loss=policy_loss, value_loss=value_loss, entropy_bonus=norm_ent.mean(),
@@ -698,8 +779,21 @@ def run_chess_training(
     rehearsal=None,
     bn_refresh=False,
     sparring=None,
+    exploiter=None,
+    ppg=None,
+    value_warmup_updates=0,
 ):
     """Run A2C or PPO self-play.
+
+    `ppg`: None or dict(interval, aux_epochs, aux_minibatches, beta_clone) (change value-learning,
+    Cobbe et al. 2021 single-network PPG): the regular update detaches the value gradient at the
+    trunk, and every `interval` updates an auxiliary phase distils value into the whole network
+    under a clone term. `value_warmup_updates`: the first W updates train the value head only
+    (no policy loss, rehearsal or SIL), e.g. for a fresh HL-Gauss head.
+
+    `exploiter`: None or an `ExploiterBoards` (src/training/exploiter.py): after the learner's
+    update, the exploiter is updated with PPO on its own plies (its own bootstrap, no rehearsal,
+    no prior term), then may reset (a frozen copy joins the pool; it restarts from the learner).
 
     `sparring`: None or a `SparringBoards` (src/training/sparring.py): its boards play the
     learner against a strength-limited engine; the caller owns the engine and closes it.
@@ -762,9 +856,16 @@ def run_chess_training(
     if terminal_rewards is None:
         terminal_rewards = {"win": 2.0, "loss": -2.0, "draw": -0.5}
 
+    if ppg is not None and not shared:
+        raise ValueError("ppg needs the shared network")
+    from src.training.ppg import PPGBuffer
+    ppg_state = {"buffer": PPGBuffer(), "phases": 0, "last": {"ppg_value_loss": None, "ppg_policy_kl": None}}
+
     # BatchNorm in eval mode during collection and update; see refresh_norm_stats.
     white_model.eval()
     black_model.eval()
+    if exploiter is not None:
+        exploiter.model.eval()
 
     num_envs = envs.num_envs
     num_puzzle_envs = getattr(envs, "num_puzzle_envs", 0)
@@ -844,6 +945,7 @@ def run_chess_training(
             prior_penalty=({"model": prior_kl["prior_model"], "beta": prior_kl["prior_kl_beta"]}
                            if prior_kl is not None and prior_kl.get("prior_kl_beta", 0) > 0 else None),
             sparring=sparring,
+            exploiter=exploiter,
         )
 
         bootstrap_white = _compute_bootstrap(
@@ -864,19 +966,35 @@ def run_chess_training(
         g_w = _gather_side(steps_data, adv_w, tgt_w, WHITE, puzzle_env_mask)
         g_b = _gather_side(steps_data, adv_b, tgt_b, BLACK, puzzle_env_mask)
         update_kwargs = dict(algo, entropy_coef=entropy_coef, grad_clip=grad_clip, target_kl=target_kl)
+        warming = episode <= int(value_warmup_updates or 0)
+        if ppg is not None:
+            update_kwargs["detach_value"] = True
+        if warming:
+            update_kwargs["value_only"] = True
         if prior_kl is not None:
             update_kwargs.update(prior_model=prior_kl["prior_model"], prior_kl_coef=prior_kl["prior_kl_coef"])
-        if rehearsal is not None:
+        if rehearsal is not None and not warming:
             update_kwargs.update(rehearsal=rehearsal["positions"], rehearsal_coef=rehearsal["coef"],
                                  rehearsal_batch=rehearsal["batch"])
 
+        _ev_batch = _concat_batches([g_w, g_b])
+        value_ev = explained_variance(_ev_batch["target"], _ev_batch["old_value"]) if _ev_batch is not None else None
         if shared:
             # One batch of both colours' own steps, one optimizer.
             batch = _concat_batches([g_w, g_b])
             updates = [update_model(white_model, optimizer_white, batch, **update_kwargs)]
             if batch is not None and bn_refresh:
                 refresh_norm_stats(white_model, batch["obs"], batch["legal_mask"])
-            if sil_state is not None:
+            if ppg is not None and not warming:
+                ppg_state["buffer"].add(batch)
+                if episode % int(ppg["interval"]) == 0:
+                    from src.training.ppg import aux_phase
+                    ppg_state["last"] = aux_phase(white_model, optimizer_white, ppg_state["buffer"],
+                                                  epochs=int(ppg["aux_epochs"]), minibatches=int(ppg["aux_minibatches"]),
+                                                  beta_clone=float(ppg["beta_clone"]), grad_clip=grad_clip)
+                    ppg_state["phases"] += 1
+                    ppg_state["buffer"].clear()
+            if sil_state is not None and not warming:
                 from src.training.sil import sil_update
                 for step in steps_data:
                     sil_state["acc"].add_step(step)
@@ -919,12 +1037,29 @@ def run_chess_training(
             prior_kl=_sample_weighted(updates, "prior_kl"),
             rehearsal_ce=_sample_weighted(updates, "rehearsal_ce"),
             grad_norm=_sample_weighted(updates, "grad_norm"),
+            value_explained_variance=value_ev,
             optimizer_steps=(sum(u.get("optimizer_steps", 0) for u in updates) if updates else None),
         )
 
         pbar.set_postfix(loss=total_loss)
         if pool is not None:
             pool.pool.maybe_snapshot(white_model, episode)
+
+        if exploiter is not None:
+            # The exploiter's side of the same games: its own values and bootstrap, its plies only.
+            gae_kw = dict(gamma=gamma, lam=lam, final_material=env_step.material, shaping_scale=shaping_scale)
+            e_parts = []
+            for mid in (WHITE, BLACK):
+                boot = _compute_bootstrap(env_step, exploiter.model, exploiter.model, model_id=mid, oriented=True)
+                adv_e, tgt_e = compute_gae_for_model(steps_data, model_id=mid, bootstrap_value=boot, **gae_kw)
+                e_parts.append(_gather_side(steps_data, adv_e, tgt_e, mid, puzzle_env_mask, flag="exploiter"))
+            e_batch = _concat_batches(e_parts)
+            e_update = update_model(exploiter.model, exploiter.optimizer, e_batch, **algo,
+                                    entropy_coef=entropy_coef, grad_clip=grad_clip, target_kl=target_kl)
+            exploiter.last_update = {"approx_kl": e_update.get("approx_kl"),
+                                     "entropy": (_side_stats(e_batch)["entropy_normalized"] if e_batch is not None else None),
+                                     "plies": int(e_batch["obs"].shape[0]) if e_batch is not None else 0}
+            exploiter.maybe_reset(white_model, pool.pool if pool is not None else None, episode)
 
         if episode % lr_decay_interval == 0:
             for opt in [optimizer_white, optimizer_black]:
@@ -954,6 +1089,14 @@ def run_chess_training(
             summary = metrics.episode_summary()
             if pool is not None:
                 summary.update({f"pool_weight_{n}": w for n, w in pool.pool.weights().items()})
+            if ppg is not None:
+                summary.update({"ppg_phases": ppg_state["phases"], **ppg_state["last"]})
+            if exploiter is not None:
+                last = getattr(exploiter, "last_update", {}) or {}
+                summary.update({"exploiter_age": exploiter.age, "exploiter_resets": exploiter.resets,
+                                "exploiter_window_score": exploiter.window_score(),
+                                "exploiter_approx_kl": last.get("approx_kl"),
+                                "exploiter_entropy": last.get("entropy"), "exploiter_plies": last.get("plies")})
             logs.append({"episode": episode, "loss": total_loss, **summary, **eval_metrics})
         elif eval_metrics:
             logs.append({"episode": episode, "loss": total_loss, **eval_metrics})

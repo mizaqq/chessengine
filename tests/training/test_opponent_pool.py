@@ -105,3 +105,22 @@ def test_pfsp_uniform_when_power_zero():
     pool.win_rate.update({"prior": 0.1, "snap_1": 0.9})
     w = pool.weights()
     assert all(abs(v - 1 / 3) < 1e-9 for v in w.values())
+
+
+def test_past_exploiters_join_the_pool():
+    pool = OpponentPool(tiny(), size=4, snapshot_every=50, seed=0, exploiter_size=4)
+    learner = tiny()
+    for update in range(1, 451):
+        pool.maybe_snapshot(learner, update)
+        if update in (180, 420):
+            pool.add_exploiter(tiny(), f"expl_{update}")
+    assert [n for n, _ in pool.members] == ["prior", "snap_300", "snap_350", "snap_400", "snap_450",
+                                            "expl_180", "expl_420"]
+    assert all(not p.requires_grad for _, m in pool.members[-2:] for p in m.parameters())
+
+
+def test_exploiter_slot_caps_and_drops_oldest():
+    pool = OpponentPool(tiny(), size=0, snapshot_every=50, seed=0, exploiter_size=2)
+    for u in (1, 2, 3):
+        pool.add_exploiter(tiny(), f"expl_{u}")
+    assert [n for n, _ in pool.members] == ["prior", "expl_2", "expl_3"]

@@ -123,8 +123,9 @@ def play(model, other, engine, network_is_white, movetime, threshold, max_plies=
     for lam in LAMBDAS:
         for r, a in zip(rows, advantages(values, result, lam)):
             r[f"adv_{lam}"] = a
-    for r in rows:
+    for t, r in enumerate(rows):
         r["result"] = result
+        r["t"], r["n"] = t, len(rows)
         for k in ("fen", "san", "reply"):
             r.pop(k, None)
     return rows
@@ -176,6 +177,7 @@ def main():
     ap.add_argument("--threshold", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--opponent", choices=("stockfish", "prior"), default="stockfish")
+    ap.add_argument("--dump", default=None, help="write every learner ply (value, gift kind, punished, result) as JSON")
     ap.add_argument("--out", default="experiments/probe-attacks/gift_moves.json")
     args = ap.parse_args()
     model, _, _, _ = load_models(args.ckpt)
@@ -194,6 +196,9 @@ def main():
         with chess.engine.SimpleEngine.popen_uci("stockfish") as engine:
             engine.configure({"UCI_LimitStrength": True, "UCI_Elo": int(max(FLOOR, min(CEIL, args.elo)))})
             run(engine)
+    if args.dump:
+        keep = ("value", "played", "punished", "result", "t", "n", "p_played")
+        Path(args.dump).write_text(json.dumps([{k: r[k] for k in keep} for r in rows]))
     s = summarise(rows)
     for k, v in s.items():
         if isinstance(v, dict):

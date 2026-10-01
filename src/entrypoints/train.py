@@ -226,8 +226,60 @@ def resolve_opponent_pool(config: Dict[str, Any], num_curriculum_envs: int):
     # weight (1 - win_rate)^pfsp_power + pfsp_min_weight per member.
     pool = OpponentPool(prior, size=size, snapshot_every=every, seed=seed + 4000,
                         sampling=str(config.get("opponent_pool_sampling", "uniform")),
-                        power=float(config.get("pfsp_power", 2.0)), min_weight=float(config.get("pfsp_min_weight", 0.05)))
+                        power=float(config.get("pfsp_power", 2.0)), min_weight=float(config.get("pfsp_min_weight", 0.05)),
+                        exploiter_size=int(config.get("exploiter_pool_size", 4)))
     return PoolBoards(range(num_curriculum_envs, num_curriculum_envs + n), pool, seed=seed + 4001)
+
+
+def resolve_ppg(config: Dict[str, Any]):
+    """Single-network PPG (change value-learning, Cobbe et al. 2021); None when `ppg` is false."""
+    if not bool(config.get("ppg", False)):
+        return None
+    if not bool(config.get("shared_network", True)):
+        raise ValueError("ppg requires shared_network")
+    out = {"interval": int(config.get("ppg_interval", 32)), "aux_epochs": int(config.get("ppg_aux_epochs", 6)),
+           "aux_minibatches": int(config.get("ppg_aux_minibatches", 16)),
+           "beta_clone": float(config.get("ppg_beta_clone", 1.0))}
+    if out["interval"] <= 0 or out["aux_epochs"] < 0 or out["aux_minibatches"] <= 0 or out["beta_clone"] < 0:
+        raise ValueError("ppg_interval and ppg_aux_minibatches must be > 0, ppg_aux_epochs and ppg_beta_clone >= 0")
+    return out
+
+
+def value_head_config(config: Dict[str, Any]) -> Dict[str, Any]:
+    """Value head settings (change value-learning): 1 bin = scalar MSE head; > 1 = HL-Gauss."""
+    bins = int(config.get("value_bins", 1) or 1)
+    if bins < 1:
+        raise ValueError("value_bins must be >= 1")
+    if bins == 1:
+        return {}
+    vmin, vmax = float(config.get("value_min", -2.2)), float(config.get("value_max", 2.2))
+    if vmax <= vmin:
+        raise ValueError("value_max must exceed value_min")
+    return {"value_bins": bins, "value_min": vmin, "value_max": vmax,
+            "value_sigma_ratio": float(config.get("value_sigma_ratio", 0.75))}
+
+
+def resolve_exploiter(config: Dict[str, Any], num_curriculum_envs: int):
+    """Learned exploiter (change learned-exploiter): the `exploiter_boards` game boards after the
+    pool (and sparring) boards play the learner against a live exploiter trained to beat it.
+    Returns the settings dict (the boards are built once the learner exists) or None when off."""
+    n = int(config.get("exploiter_boards", 0) or 0)
+    if n == 0:
+        return None
+    num_envs = int(config.get("num_envs", 12))
+    first = (num_curriculum_envs + int(config.get("opponent_pool_boards", 0) or 0)
+             + int(config.get("sparring_boards", 0) or 0))
+    if int(config.get("sparring_boards", 0) or 0) > 0:
+        raise ValueError("exploiter_boards and sparring_boards cannot both be on")
+    if n < 0 or first + n > num_envs:
+        raise ValueError(f"exploiter_boards {n} after {first} puzzle/finishing/pool boards exceeds num_envs {num_envs}")
+    if not bool(config.get("shared_network", True)):
+        raise ValueError("exploiter_boards > 0 requires shared_network")
+    return {"board_ids": list(range(first, first + n)),
+            "window": int(config.get("exploiter_window", 100)),
+            "reset_score": float(config.get("exploiter_reset_score", 0.7)),
+            "timeout": int(config.get("exploiter_timeout", 300)),
+            "seed": int(config.get("seed", 42)) + 4200}
 
 
 def resolve_sparring(config: Dict[str, Any], num_curriculum_envs: int):
@@ -611,6 +663,8 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     rehearsal = resolve_rehearsal(config)
     pool = resolve_opponent_pool(config, num_puzzle_envs + num_finish_envs)
     sparring = resolve_sparring(config, num_puzzle_envs + num_finish_envs)
+    exploiter_spec = resolve_exploiter(config, num_puzzle_envs + num_finish_envs)
+    ppg = resolve_ppg(config)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
         finish_sampler = resolve_finish_boards({**config, "finish_boards": 1}, num_puzzle_envs)[0]
@@ -623,6 +677,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
                         game_start_sampler, num_midgame_envs, finish_sampler, num_finish_envs)
     shared = bool(config.get("shared_network", True))
     init_from = config.get("init_from")
+    fresh_params = set()
     if init_from:
         # Continue training from a saved checkpoint directory (newest file wins).
         w0, b0, oriented, paths = load_models(init_from)
@@ -633,9 +688,25 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             )
         white_model = w0
         black_model = None if shared else b0
+        vh = value_head_config(config)
+        if vh and int(getattr(w0, "value_bins", 1)) != vh["value_bins"]:
+            # A different value head (e.g. a scalar checkpoint into HL-Gauss): keep every matching tensor.
+            if not shared:
+                raise ValueError("value_bins change on init_from needs the shared network")
+            from src.model.checkpoints import load_matching
+            white_model = ChessPolicyProbs(num_filters=w0.num_filters, num_blocks=w0.num_blocks, **vh)
+            fresh = load_matching(white_model, w0.state_dict())
+            fresh_params = set(fresh)
+            if int(getattr(w0, "value_bins", 1)) == 1:
+                from src.model.checkpoints import map_scalar_value_head
+                map_scalar_value_head(white_model, w0.state_dict())
+                print("value head warm-started from the scalar head:", fresh)
+            else:
+                print("value head re-initialised:", fresh)
         print("initialised from", paths)
     else:
-        arch = {"num_filters": int(config.get("num_filters", 128)), "num_blocks": int(config.get("num_blocks", 10))}
+        arch = {"num_filters": int(config.get("num_filters", 128)), "num_blocks": int(config.get("num_blocks", 10)),
+                **value_head_config(config)}
         white_model = ChessPolicyProbs(**arch)
         black_model = None if shared else ChessPolicyProbs(**arch)
     device = resolve_device(config.get("device", "auto"))
@@ -648,6 +719,12 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     if prior_kl is not None:
         prior_kl["prior_model"].to(device)
     print("device", device)
+    exploiter = None
+    if exploiter_spec is not None:
+        from src.training.exploiter import ExploiterBoards
+        exploiter = ExploiterBoards(exploiter_spec["board_ids"], white_model, lr=lr, window=exploiter_spec["window"],
+                                    reset_score=exploiter_spec["reset_score"], timeout=exploiter_spec["timeout"],
+                                    seed=exploiter_spec["seed"])
     optimizer_white = torch.optim.Adam(white_model.parameters(), lr=lr)
     # Continuations (change ppo-guards follow-up): restore the Adam moments when the start
     # checkpoint carries them and `resume_optimizer` is not false; a fresh Adam takes its
@@ -658,6 +735,10 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             optimizer_white.load_state_dict(torch.load(opt_path, map_location="cpu"))
             for group in optimizer_white.param_groups:
                 group["lr"] = lr
+            # Re-initialised tensors (a new value head) start with fresh Adam moments; the rest keep theirs.
+            for name, param in white_model.named_parameters():
+                if name in fresh_params:
+                    optimizer_white.state.pop(param, None)
             print("optimizer state restored from", opt_path)
         except Exception as ex:                       # architecture or param-count mismatch
             print("optimizer state not restored:", ex)
@@ -697,6 +778,9 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             progress_path=config.get("progress_file"),
             **guards,
             sparring=sparring,
+            exploiter=exploiter,
+            ppg=ppg,
+            value_warmup_updates=int(config.get("value_warmup_updates", 0) or 0),
         )
     finally:
         if sparring is not None:
@@ -712,6 +796,8 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
         "model": white_model if shared else None,
         "optimizer": optimizer_white if shared else None,
         "curriculum_state": sampler_state,
+        "exploiter": exploiter.model if exploiter is not None else None,
+        "exploiter_events": exploiter.events if exploiter is not None else None,
     }
 
 

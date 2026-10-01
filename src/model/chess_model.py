@@ -57,9 +57,15 @@ class ChessPolicy(nn.Module):
 
 
 class ChessPolicyProbs(nn.Module):
-    def __init__(self, num_filters=128, num_blocks=10):
+    def __init__(self, num_filters=128, num_blocks=10, value_bins=1, value_min=-2.2, value_max=2.2,
+                 value_sigma_ratio=0.75):
         super().__init__()
         self.num_filters, self.num_blocks = int(num_filters), int(num_blocks)
+        # Value head output (change value-learning): 1 = scalar V (MSE); m > 1 = logits over m bins
+        # on [value_min, value_max], V = expected bin centre, trained with HL-Gauss (src/model/value.py).
+        self.value_bins = int(value_bins)
+        self.value_min, self.value_max = float(value_min), float(value_max)
+        self.value_sigma_ratio = float(value_sigma_ratio)
         self.conv_input = nn.Sequential(
             nn.Conv2d(20, num_filters, kernel_size=3, padding=1),
             nn.ReLU(),
@@ -80,12 +86,22 @@ class ChessPolicyProbs(nn.Module):
             nn.Flatten(),
             nn.Linear(1 * 8 * 8, 128),
             nn.ReLU(),
-            nn.Linear(128, 1),
+            nn.Linear(128, self.value_bins),
         )
+        if self.value_bins > 1:
+            from src.model.value import bin_centres
+            self.register_buffer("value_centres", bin_centres(self.value_bins, self.value_min, self.value_max),
+                                 persistent=False)
+            # Saved with the weights so a binned checkpoint reloads with its own range and smoothing.
+            self.register_buffer("value_range", torch.tensor([self.value_min, self.value_max, self.value_sigma_ratio]))
 
-    def forward(self, obs, mask=None):
+    def forward(self, obs, mask=None, detach_value=False, return_value_logits=False):
         """Runs on the device the weights live on and returns on the caller's device,
-        so environments, rollouts and losses stay device-agnostic (src/model/device.py)."""
+        so environments, rollouts and losses stay device-agnostic (src/model/device.py).
+
+        `detach_value` (PPG policy phase): the value head reads a detached trunk, so the value
+        loss trains the value head only. `return_value_logits`: also return the value head's raw
+        output (the bin logits; the scalar itself for 1 bin)."""
         out_device = obs.device
         dev = self.conv_input[0].weight.device
         x = self.conv_input(obs.to(dev))
@@ -94,5 +110,11 @@ class ChessPolicyProbs(nn.Module):
         if mask is not None:
             logits = torch.where(mask.to(dev).bool(), logits, torch.tensor(-1e9, device=dev))
         probs = F.softmax(logits, dim=-1)
-        value = self.value_head(x)
+        v_out = self.value_head(x.detach() if detach_value else x)
+        if self.value_bins > 1:
+            value = (F.softmax(v_out, dim=-1) * self.value_centres).sum(-1, keepdim=True)
+        else:
+            value = v_out
+        if return_value_logits:
+            return probs.to(out_device), value.to(out_device), v_out.to(out_device)
         return probs.to(out_device), value.to(out_device)

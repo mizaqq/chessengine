@@ -37,7 +37,8 @@ EMA_WEIGHT = 0.1
 
 class OpponentPool:
     def __init__(self, prior_model: Optional[torch.nn.Module], size: int = 4, snapshot_every: int = 50, seed: int = 0,
-                 sampling: str = "uniform", power: float = 2.0, min_weight: float = 0.05):
+                 sampling: str = "uniform", power: float = 2.0, min_weight: float = 0.05,
+                 exploiter_size: int = 4):
         self.prior = freeze(prior_model) if prior_model is not None else None
         self.size = int(size)
         self.snapshot_every = int(snapshot_every)
@@ -45,6 +46,10 @@ class OpponentPool:
         self._rng = random.Random(seed)
         if self.size == 0:
             self._snaps = deque(maxlen=0)
+        # Past exploiters (change learned-exploiter; AlphaStar main agents keep playing "past main
+        # exploiters"): banked at each exploiter reset, oldest dropped beyond exploiter_size.
+        self.exploiter_size = int(exploiter_size)
+        self._exploiters: deque = deque(maxlen=max(self.exploiter_size, 0))
         if sampling not in ("uniform", "pfsp"):
             raise ValueError(f"opponent_pool_sampling must be 'uniform' or 'pfsp', got {sampling!r}")
         self.sampling = sampling
@@ -59,7 +64,15 @@ class OpponentPool:
     @property
     def members(self) -> List[Tuple[str, torch.nn.Module]]:
         out = [("prior", self.prior)] if self.prior is not None else []
-        return out + list(self._snaps)
+        return out + list(self._snaps) + list(self._exploiters)
+
+    def add_exploiter(self, model: torch.nn.Module, name: str) -> None:
+        """Bank a frozen copy of a reset exploiter as a pool member named `name`."""
+        if self.exploiter_size <= 0:
+            return
+        self._exploiters.append((name, freeze(model)))
+        self.win_rate[name] = 0.5
+        self.win_rate = {n: w for n, w in self.win_rate.items() if n in {m for m, _ in self.members}}
 
     def maybe_snapshot(self, model: torch.nn.Module, update: int) -> bool:
         """Push a frozen copy of `model` when `update` is a multiple of `snapshot_every`."""

@@ -322,6 +322,14 @@ reach for it. Prune anything that turns out shallow or wrong.
   (1-x)^p; FSP 1143 < pFSP 1273 < SP 1519 < pFSP+SP 1540; + main exploiters 1693, + league
   exploiters 1824; "Naive self-play has high Elo, but is more forgetful." Use for: prior-KL term,
   PFSP pool weighting, the forgotten-players slot; research §3.2, §4.1.
+  Re-read 2026-09-30 (Methods, "Populating the League"), main exploiters: "play only against the current
+  iteration of main agents. Their purpose is to identify potential exploits in the main agents; the main
+  agents are thereby encouraged to address their weaknesses." They are added to the League "whenever all
+  three main agents are defeated in more than 70% of games, or after a timeout ... They are then reset to the
+  supervised parameters." When the win rate is below 20%, half the time they use PFSP with f_var(x) = x(1-x)
+  over the main agents' past players, as a curriculum. Main agents spend 15% of games on "forgotten main
+  players ... and past main exploiters", and never reset. Main exploiters' performance "actually reduced over
+  time ... the main agents grew increasingly robust". Use for: the learned-exploiter design (2026-09-30).
 
 - [Paper: "Kickstarting Deep Reinforcement Learning" — Schmitt et al. (DeepMind, 2018)](https://arxiv.org/abs/1803.03835)
   Read 2026-09-22 (PDF). l_kick = l_RL + lambda_k H(pi_T || pi_S), lambda_k -> 0 after T0;
@@ -348,6 +356,12 @@ reach for it. Prune anything that turns out shallow or wrong.
   KL(pi_old || pi_theta) on an auxiliary value head; value tolerates more sample reuse than
   policy; "relatively infrequent auxiliary phases are critical". Use for: separating value and
   policy training if value interference is diagnosed; research §5.3.
+  Re-read 2026-09-30 (App. A.1 and the single-network section): defaults N_pi 32 (policy updates per
+  auxiliary phase), E_pi 1, E_V 1, E_aux 6, beta_clone 1, 16 minibatches per aux epoch. Single shared
+  network: "During the policy phase, we detach the value function gradient at the last layer shared
+  between the policy and value heads ... During the auxiliary phase, we take the value function gradient
+  with respect to all parameters", which "performs almost as well as PPG with a dual network architecture".
+  Use for: the value-learning change (owner's choice, 2026-09-30).
 
 - [Paper: "The Primacy Bias in Deep Reinforcement Learning" — Nikishin et al. (ICML 2022)](https://arxiv.org/abs/2205.07802)
   Read 2026-09-22 (PDF). "a tendency to overfit initial experiences"; heavy priming (1e5 updates

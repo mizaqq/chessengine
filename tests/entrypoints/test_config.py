@@ -409,3 +409,28 @@ def test_sparring_resolver():
         assert config["sparring_elo_used"] == 1320
     finally:
         boards.close()
+
+
+def test_exploiter_resolver():
+    from src.entrypoints.train import resolve_exploiter
+    assert resolve_exploiter({"exploiter_boards": 0}, 7) is None
+    spec = resolve_exploiter({"num_envs": 16, "opponent_pool_boards": 2, "exploiter_boards": 4}, 7)
+    assert spec["board_ids"] == [9, 10, 11, 12]
+    assert (spec["window"], spec["reset_score"], spec["timeout"]) == (100, 0.7, 300)
+    with pytest.raises(ValueError, match="exceeds num_envs"):
+        resolve_exploiter({"num_envs": 16, "opponent_pool_boards": 5, "exploiter_boards": 5}, 7)
+    with pytest.raises(ValueError, match="shared_network"):
+        resolve_exploiter({"num_envs": 16, "opponent_pool_boards": 2, "exploiter_boards": 4, "shared_network": False}, 7)
+    with pytest.raises(ValueError, match="sparring"):
+        resolve_exploiter({"num_envs": 16, "opponent_pool_boards": 2, "exploiter_boards": 4, "sparring_boards": 1}, 7)
+
+
+def test_value_learning_resolvers():
+    from src.entrypoints.train import resolve_ppg, value_head_config
+    assert resolve_ppg({}) is None and value_head_config({}) == {}
+    assert resolve_ppg({"ppg": True}) == {"interval": 32, "aux_epochs": 6, "aux_minibatches": 16, "beta_clone": 1.0}
+    with pytest.raises(ValueError):
+        resolve_ppg({"ppg": True, "shared_network": False})
+    assert value_head_config({"value_bins": 51})["value_bins"] == 51
+    with pytest.raises(ValueError):
+        value_head_config({"value_bins": 51, "value_min": 1.0, "value_max": 0.0})

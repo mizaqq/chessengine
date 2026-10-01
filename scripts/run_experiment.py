@@ -46,6 +46,8 @@ def main():
             torch.save(result["optimizer"].state_dict(), args.out / "optimizer.pth")   # Adam moments for continuations
     else:
         paths = save_models(result["white_model"], result["black_model"], args.out, config["max_updates"])
+    if result.get("exploiter") is not None:
+        torch.save(result["exploiter"].state_dict(), args.out / "exploiter.pth")   # analysis only (change learned-exploiter)
     if result.get("curriculum_state"):
         (args.out / "curriculum.json").write_text(json.dumps(result["curriculum_state"]))
     run = {
@@ -54,6 +56,7 @@ def main():
         "losses": result["losses"],
         "logs": result["logs"],
         "checkpoints": [str(p) for p in paths],
+        **({"exploiter_events": result["exploiter_events"]} if result.get("exploiter_events") is not None else {}),
     }
     (args.out / "run.json").write_text(json.dumps(run, indent=1))
     last = result["logs"][-1] if result["logs"] else {}

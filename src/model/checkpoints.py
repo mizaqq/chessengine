@@ -44,7 +44,39 @@ def architecture_of(state_dict) -> dict:
     is [num_filters, 20, 3, 3]; res_tower.<i>.* keys count the blocks)."""
     num_filters = int(state_dict["conv_input.0.weight"].shape[0])
     blocks = {int(k.split(".")[1]) for k in state_dict if k.startswith("res_tower.")}
-    return {"num_filters": num_filters, "num_blocks": len(blocks)}
+    out = {"num_filters": num_filters, "num_blocks": len(blocks)}
+    bins = int(state_dict["value_head.6.weight"].shape[0]) if "value_head.6.weight" in state_dict else 1
+    if bins > 1:
+        out["value_bins"] = bins                  # HL-Gauss head (change value-learning)
+        if "value_range" in state_dict:
+            vmin, vmax, ratio = (float(x) for x in state_dict["value_range"])
+            out.update(value_min=vmin, value_max=vmax, value_sigma_ratio=ratio)
+    return out
+
+
+def map_scalar_value_head(model, scalar_state) -> None:
+    """Warm-start a binned value head from a scalar one (change value-learning, owner's option 1).
+
+    The scalar head ends in V = w.h + b. Setting bin i's logit to k c_i (w.h + b), with c_i the bin
+    centre and k = 1 / mean(c^2), gives p_i proportional to exp(k c_i V): a distribution whose mean
+    tracks V (0.5 -> 0.49, 1.5 -> 1.2 on 51 bins over [-2.2, 2.2]), exactly representable in the new
+    last layer. The warm-up then refines it instead of learning from a random head."""
+    w = scalar_state["value_head.6.weight"]          # [1, 128]
+    b = scalar_state["value_head.6.bias"]            # [1]
+    c = model.value_centres.to(w.dtype).cpu()
+    k = 1.0 / float((c * c).mean())
+    with torch.no_grad():
+        model.value_head[6].weight.copy_((k * c)[:, None] * w)
+        model.value_head[6].bias.copy_(k * c * b)
+
+
+def load_matching(model, state_dict) -> list:
+    """Copy every tensor whose name and shape match; return the names left at their fresh init
+    (a scalar-head checkpoint into a binned model leaves the value head's last layer)."""
+    own = model.state_dict()
+    fresh = [k for k in own if k not in state_dict or state_dict[k].shape != own[k].shape]
+    model.load_state_dict({k: v for k, v in state_dict.items() if k in own and v.shape == own[k].shape}, strict=False)
+    return fresh
 
 
 def _load(path) -> ChessPolicyProbs:

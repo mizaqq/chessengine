@@ -252,6 +252,47 @@ sparring_boards: 0
 sparring_elo: 1320
 sparring_movetime: 0.02
 
+# Learned exploiter (change learned-exploiter, 2026-09-30; AlphaStar main exploiters, Vinyals et al.
+# 2019). The exploiter_boards game boards after the pool boards play the learner against a live second
+# network trained with PPO only to beat the current learner; both learn from those games (each ply in
+# one batch). The exploiter has no rehearsal, prior term or alarm. It resets when its score over its last
+# exploiter_window games reaches exploiter_reset_score (AlphaStar 0.70) or after exploiter_timeout
+# updates: a frozen copy joins the pool as expl_<update> (at most exploiter_pool_size kept, oldest
+# dropped) and it restarts as a copy of the current learner with a fresh Adam. Lower reset score =
+# frequent shallow exploits; higher = rare resets decided by the timeout. 0 boards = off. Log:
+# exploiter_games, exploiter_score, exploiter_age, exploiter_resets. Not combined with sparring.
+exploiter_boards: 0
+exploiter_reset_score: 0.7
+exploiter_window: 100
+exploiter_timeout: 300
+exploiter_pool_size: 4
+
+# Value learning (change value-learning, 2026-09-30).
+# PPG, single-network variant (Cobbe et al. 2021): with ppg true the regular update detaches the value
+# gradient at the shared trunk (the value loss trains the value head only), and every ppg_interval
+# updates an auxiliary phase runs ppg_aux_epochs x ppg_aux_minibatches steps over the learner plies of
+# those updates: value loss through all parameters + ppg_beta_clone x KL(pi at phase start || pi).
+# Paper defaults 32 / 6 / 16 / 1.0. Frequent phases hurt ("relatively infrequent auxiliary phases are
+# critical"); beta_clone 0 lets the value training move the policy freely. Log: ppg_phases,
+# ppg_value_loss, ppg_policy_kl.
+ppg: false
+ppg_interval: 32
+ppg_aux_epochs: 6
+ppg_aux_minibatches: 16
+ppg_beta_clone: 1.0
+# HL-Gauss value head (Farebrother et al. 2024): value_bins 1 = the scalar MSE head; m > 1 = logits over
+# m bins on [value_min, value_max], cross-entropy against a Gaussian of sigma = value_sigma_ratio bin
+# widths around the target ("sigma/bin = 0.75 ... approximately 6 locations"); V = the expected bin
+# centre. Returns lie in [-2, 2] (terminal_rewards). Too few bins blur V, ratio 0 = two-hot (worse per
+# the paper). A scalar checkpoint started with bins keeps every weight but the head's last layer.
+# value_warmup_updates: the first W updates train only the value head (policy, rehearsal, SIL off), so
+# a fresh head does not feed random advantages to the policy. Log: mean_value_explained_variance.
+value_bins: 1
+value_min: -2.2
+value_max: 2.2
+value_sigma_ratio: 0.75
+value_warmup_updates: 0
+
 # Game boards end as a draw after this many plies (AlphaZero: "games exceeding a
 # maximum number of steps ... were terminated and assigned a drawn outcome").
 # Training games ran 200-220 plies into repetition draws; 120 is a first guess.
