@@ -15,3 +15,25 @@ Three arms from PLAIN2 (ladder 1318, 1287-1347), 600 updates each, recipe unchan
 - **SPAR4: null.** Sparring score held at about 0.45 vs SF 1320 through the run. Gifts vs Stockfish were not lower (7.5 vs 6.2 per 100), and the probe's gift effect did not move.
 - **L95: the best numbers, but within noise.** Explained variance rose from 0.60 to 0.71, which is expected because λ < 1 targets lean on V and are easier to fit. Against Stockfish, the network's own advantages now charge gifts (effect −0.27 vs −0.03), yet the gift rate is unchanged. Ladder 1340 and 0.55 vs PLAIN4 do not meet the increase rule.
 - **All three ladders lie in 1331-1340 with overlapping CIs.** RL fine-tuning of this lineage has plateaued at about 1330.
+
+## Follow-ups (2026-10-01, owner: "ok go with 1 then 2")
+
+**1. L95 confirmation:** L95 vs PLAIN4 over 400 new games (seed 41) scored 0.54 (`matrix_confirm_L95.json`).
+
+**2. SPL95** (SPAR4 layout + gae_lambda 0.95, PLAIN2 + 600): ladder 1342 (1311-1369). The 4-way matrix (`matrix_SPL95.json`, 200 games per pairing):
+
+|        | PLAIN2 | SPL95 | PLAIN4 | L95 |
+|---|---|---|---|---|
+| PLAIN2 | - | 0.40 | 0.55 | 0.41 |
+| SPL95 | 0.60 | - | 0.54 | 0.42 |
+| PLAIN4 | 0.45 | 0.46 | - | 0.50 |
+| L95 | 0.58 | 0.58 | 0.50 | - |
+
+- **SPL95 vs L95: 0.42. Sparring is null at best, and possibly harmful.** Gifts vs Stockfish were 6.45 per 100 against L95's 6.29. The sparring score was noisy (0.41-0.63) with no trend.
+- **L95, all games pooled:**
+  - vs PLAIN4: 0.55 / 0.54 / 0.50 over 800 games, mean 0.53 (about +20 Elo, under 2 SE).
+  - vs PLAIN2: 0.53 / 0.59 over 400 games, mean 0.56.
+  - Small and probably real, but the ladder cannot resolve it.
+- **The ladder and head-to-head disagree.** PLAIN4 is below PLAIN2 head to head (0.47 over 800 games) but above it on the ladder (1331 vs 1318). Both differences are within noise.
+- **Training time:** SPL95 took 12,173 s, against 6,116 s for SPAR4 with the same layout. The cause was not investigated; it was possibly machine load.
+- **Verdict:** gae_lambda 0.95 is a small positive and a candidate recipe default. Sparring stays off. The lineage plateau (~1340) stands.

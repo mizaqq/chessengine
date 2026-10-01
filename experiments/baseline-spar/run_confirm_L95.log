@@ -1,0 +1,5 @@
+  L95 vs PLAIN4: 0.54  (204s)
+               L95     PLAIN4      mean
+L95              -       0.54     0.540
+PLAIN4        0.46          -     0.460
+1 pairings x 400 games in 204s

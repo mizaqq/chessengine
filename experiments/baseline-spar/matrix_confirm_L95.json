@@ -1,0 +1,35 @@
+{
+ "names": [
+  "L95",
+  "PLAIN4"
+ ],
+ "dirs": {
+  "L95": "experiments/baseline-spar/L95",
+  "PLAIN4": "experiments/baseline-spar/PLAIN4"
+ },
+ "games_per_colour": 200,
+ "seed": 41,
+ "table": {
+  "L95": {
+   "PLAIN4": 0.54
+  },
+  "PLAIN4": {
+   "L95": 0.45999999999999996
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "L95",
+   "b": "PLAIN4",
+   "counts": {
+    "a_white_white_win": 97,
+    "a_black_black_win": 96,
+    "a_white_black_win": 81,
+    "a_black_white_win": 80,
+    "a_black_draw": 24,
+    "a_white_draw": 22
+   }
+  }
+ ]
+}

@@ -7,13 +7,16 @@
 #                    there). Stockfish was the only opponent that charged gifts (−0.14); with 3 boards in
 #                    SPAR that charge was too small a share of the batch to move strength.
 #   ./run.sh L95     PLAIN2 + 600 plain with gae_lambda 0.95: lower-variance advantage targets, some bias.
+#   ./run.sh SPL95   PLAIN2 + 600, SPAR4 layout + gae_lambda 0.95 (2026-10-01, owner: "ok go with 1 then 2"):
+#                    L95's advantages charged gifts vs Stockfish (−0.27 vs −0.03 at lambda 1); does Stockfish's
+#                    punishment now reach the policy? Judged vs PLAIN4 and L95 (h2h, gift rate, ladder).
 # Evaluations per arm: gift probe vs Stockfish 1320 and vs the prior, 200 games head to head vs PLAIN2
 # (and vs PLAIN4 for SPAR4 and L95), gift audit, 400-game ladder.
 # Owner's prediction: not asked (optional). Launch outside the sandbox (GPU). Never edit this file while it runs.
 set -e
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python
-ARM=${1:?usage: run.sh PLAIN4|SPAR4|L95}
+ARM=${1:?usage: run.sh PLAIN4|SPAR4|L95|SPL95}
 START=experiments/exploiter/PLAIN2
 PRIOR=experiments/human-pretraining/slhi4_256
 D=experiments/baseline-spar
@@ -22,6 +25,7 @@ RECIPE="target_kl=0.02 stop_below_prior=0.5 stop_patience=2 prior_eval_games=40 
 if [[ $ARM == PLAIN4 ]]; then X="opponent_pool_boards=5"
 elif [[ $ARM == SPAR4 ]]; then X="opponent_pool_boards=3 sparring_boards=4 sparring_elo=1320 sparring_movetime=0.02"
 elif [[ $ARM == L95 ]]; then X="opponent_pool_boards=5 gae_lambda=0.95"
+elif [[ $ARM == SPL95 ]]; then X="opponent_pool_boards=3 sparring_boards=4 sparring_elo=1320 sparring_movetime=0.02 gae_lambda=0.95"
 else echo "unknown arm $ARM"; exit 1; fi
 
 echo "=== $ARM train start $(date +%H:%M:%S)"
@@ -41,6 +45,7 @@ $PY -m scripts.probe_gift_moves --ckpt $OUT --compare $PRIOR --games 100 --out $
 $PY -m scripts.probe_gift_moves --ckpt $OUT --compare $PRIOR --games 100 --opponent prior --seed 2 --out $D/gifts_${ARM}_prior.json 2>&1 | grep -v -E "OMP|^game pair"
 MATCH="PLAIN2=$START $ARM=$OUT"
 [[ $ARM != PLAIN4 && -d $D/PLAIN4 ]] && MATCH="$MATCH PLAIN4=$D/PLAIN4"
+[[ $ARM == SPL95 ]] && MATCH="$MATCH L95=$D/L95"
 $PY -m scripts.eval_matrix ${=MATCH} --games 100 --seed 37 --workers 1 --out $D/matrix_${ARM}.json 2>&1 | grep -v OMP
 OMP_NUM_THREADS=4 $PY -m scripts.blunder_audit_engine $ARM=$OUT --elo 1320 --games 20 --seed 1 --out experiments/blunder-audit/engine_1320_$ARM.json 2>&1 | grep -v OMP
 OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --out $OUT/elo.json 2>&1 | grep -E "^Elo|UCI"
