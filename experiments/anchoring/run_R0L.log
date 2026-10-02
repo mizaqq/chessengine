@@ -1,0 +1,35 @@
+=== R0L train start 12:56:12
+device mps
+optimizer state restored from experiments/anchoring/R0/optimizer.pth
+done in 6565s; last log: {"episode": 1200, "loss": 0.26090380425254506, "empty_masks": 0, "illegal_samples": 0, "white_wins": 11, "black_wins": 14, "draws": 7, "total_games": 32, "white_win_rate": 0.34375, "black_win_rate": 0.4375, "draw_rate": 0.21875, "mean_entropy_raw": 0.40424836886895366, "mean
+R0L 50 EV 0.72 human_top1 0.425 human_kl 0.674 prior_score 0.83 pool 0.77 entropy 0.18 kl 0.012 gnorm 0.89
+R0L 100 EV 0.71 human_top1 0.43 human_kl 0.67 prior_score 0.8 pool 0.7 entropy 0.19 kl 0.014 gnorm 0.92
+R0L 150 EV 0.73 human_top1 0.424 human_kl 0.677 prior_score 0.8 pool 0.56 entropy 0.18 kl 0.013 gnorm 0.85
+R0L 200 EV 0.74 human_top1 0.43 human_kl 0.649 prior_score 0.86 pool 0.68 entropy 0.19 kl 0.013 gnorm 0.89
+R0L 250 EV 0.76 human_top1 0.429 human_kl 0.64 prior_score 0.91 pool 0.6 entropy 0.19 kl 0.014 gnorm 0.82
+R0L 300 EV 0.75 human_top1 0.427 human_kl 0.642 prior_score 0.88 pool 0.59 entropy 0.2 kl 0.012 gnorm 0.82
+R0L 350 EV 0.72 human_top1 0.423 human_kl 0.702 prior_score 0.8 pool 0.49 entropy 0.19 kl 0.013 gnorm 0.92
+R0L 400 EV 0.75 human_top1 0.426 human_kl 0.68 prior_score 0.9 pool 0.61 entropy 0.18 kl 0.014 gnorm 0.93
+R0L 450 EV 0.77 human_top1 0.418 human_kl 0.713 prior_score 0.86 pool 0.47 entropy 0.19 kl 0.012 gnorm 0.77
+R0L 500 EV 0.75 human_top1 0.423 human_kl 0.694 prior_score 0.84 pool 0.51 entropy 0.18 kl 0.011 gnorm 0.83
+R0L 550 EV 0.75 human_top1 0.43 human_kl 0.696 prior_score 0.79 pool 0.55 entropy 0.18 kl 0.012 gnorm 0.81
+R0L 600 EV 0.77 human_top1 0.425 human_kl 0.699 prior_score 0.91 pool 0.61 entropy 0.18 kl 0.012 gnorm 0.85
+R0L 650 EV 0.73 human_top1 0.421 human_kl 0.715 prior_score 0.86 pool 0.7 entropy 0.18 kl 0.012 gnorm 0.79
+R0L 700 EV 0.74 human_top1 0.425 human_kl 0.686 prior_score 0.81 pool 0.6 entropy 0.17 kl 0.012 gnorm 0.77
+R0L 750 EV 0.77 human_top1 0.428 human_kl 0.677 prior_score 0.86 pool 0.58 entropy 0.17 kl 0.013 gnorm 0.82
+R0L 800 EV 0.74 human_top1 0.423 human_kl 0.712 prior_score 0.86 pool 0.48 entropy 0.18 kl 0.013 gnorm 0.91
+R0L 850 EV 0.74 human_top1 0.417 human_kl 0.735 prior_score 0.8 pool 0.59 entropy 0.17 kl 0.012 gnorm 0.89
+R0L 900 EV 0.77 human_top1 0.419 human_kl 0.75 prior_score 0.81 pool 0.56 entropy 0.17 kl 0.012 gnorm 0.79
+R0L 950 EV 0.73 human_top1 0.421 human_kl 0.728 prior_score 0.84 pool 0.52 entropy 0.17 kl 0.012 gnorm 0.87
+R0L 1000 EV 0.73 human_top1 0.418 human_kl 0.769 prior_score 0.87 pool 0.57 entropy 0.17 kl 0.013 gnorm 0.93
+R0L 1050 EV 0.73 human_top1 0.414 human_kl 0.761 prior_score 0.84 pool 0.65 entropy 0.17 kl 0.011 gnorm 0.96
+R0L 1100 EV 0.74 human_top1 0.413 human_kl 0.75 prior_score 0.78 pool 0.52 entropy 0.18 kl 0.011 gnorm 0.87
+R0L 1150 EV 0.72 human_top1 0.423 human_kl 0.737 prior_score 0.82 pool 0.48 entropy 0.17 kl 0.012 gnorm 0.89
+R0L 1200 EV 0.72 human_top1 0.416 human_kl 0.76 prior_score 0.88 pool 0.55 entropy 0.18 kl 0.013 gnorm 0.86
+=== R0L train done 14:45:39
+R0L              {'loss': 23, 'win': 17}  plies 1903  mate gifts/100 0.58 punished 0.9090909090909091  material gifts/100 6.62 punished 0.5952380952380952  losses with punished gift 23/23  first at ply 15
+                 engine: mate gifts/100 0.52 net punished 0.8  material gifts/100 3.93 net punished 0.7733333333333333
+  UCI_Elo 1320: +104 =13 -83  score 0.55  (223s)
+  UCI_Elo 1400: +82 =14 -104  score 0.45  (510s)
+Elo estimate 1359 (95% 1328-1390, 400 games)
+=== R0L all done 14:55:02
