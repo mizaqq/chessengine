@@ -106,7 +106,10 @@ algorithm: ppo
 # rewards and ten-move plans, the win's full credit should reach the setup moves;
 # decisive games 21-23 of 40 vs 19, in-game mate 0.31-0.40 vs 0.28, own-game mate-in-one
 # up, clip fraction 0.19 and KL 0.03 unchanged. 0.95 was the PPO preset.
-gae_lambda: 1.0
+# gae_lambda 0.95 since 2026-10-02 (owner: "agreed on recommendations"; experiments/baseline-spar):
+# on the strong four-month line, L95 beat plain lambda 1 at 0.53 over 800 games and 0.56 vs its start;
+# explained variance rose from 0.60 to 0.71, and the advantages charge gifts against Stockfish (-0.27 vs -0.03).
+gae_lambda: 0.95
 
 # Mid-game start boards (decided 2026-09-16): the boards after the puzzle boards
 # start full games from human positions at plies 20-60 (data/games/midgame_starts.csv,
