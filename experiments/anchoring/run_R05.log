@@ -1,0 +1,23 @@
+=== R05 train start 08:39:05
+device mps
+optimizer state restored from experiments/baseline-spar/L95/optimizer.pth
+done in 4559s; last log: {"episode": 600, "loss": 0.6342883855104446, "empty_masks": 0, "illegal_samples": 0, "white_wins": 7, "black_wins": 12, "draws": 8, "total_games": 27, "white_win_rate": 0.25925925925925924, "black_win_rate": 0.4444444444444444, "draw_rate": 0.2962962962962963, "mean_entropy_
+R05 50 EV 0.72 human_top1 0.475 human_kl 0.232 prior_score 0.85 pool 0.8 entropy 0.34 kl 0.012 gnorm 0.79
+R05 100 EV 0.75 human_top1 0.469 human_kl 0.254 prior_score 0.79 pool 0.6 entropy 0.34 kl 0.012 gnorm 0.83
+R05 150 EV 0.71 human_top1 0.473 human_kl 0.255 prior_score 0.81 pool 0.65 entropy 0.34 kl 0.01 gnorm 0.82
+R05 200 EV 0.73 human_top1 0.471 human_kl 0.249 prior_score 0.72 pool 0.64 entropy 0.33 kl 0.011 gnorm 0.78
+R05 250 EV 0.75 human_top1 0.469 human_kl 0.261 prior_score 0.84 pool 0.59 entropy 0.34 kl 0.012 gnorm 0.8
+R05 300 EV 0.73 human_top1 0.47 human_kl 0.251 prior_score 0.83 pool 0.57 entropy 0.34 kl 0.01 gnorm 0.77
+R05 350 EV 0.74 human_top1 0.471 human_kl 0.258 prior_score 0.74 pool 0.48 entropy 0.33 kl 0.011 gnorm 0.85
+R05 400 EV 0.73 human_top1 0.469 human_kl 0.266 prior_score 0.8 pool 0.5 entropy 0.31 kl 0.012 gnorm 0.82
+R05 450 EV 0.76 human_top1 0.465 human_kl 0.276 prior_score 0.72 pool 0.58 entropy 0.34 kl 0.009 gnorm 0.74
+R05 500 EV 0.71 human_top1 0.464 human_kl 0.269 prior_score 0.82 pool 0.49 entropy 0.33 kl 0.012 gnorm 0.87
+R05 550 EV 0.73 human_top1 0.465 human_kl 0.281 prior_score 0.82 pool 0.52 entropy 0.33 kl 0.011 gnorm 0.8
+R05 600 EV 0.72 human_top1 0.464 human_kl 0.276 prior_score 0.72 pool 0.6 entropy 0.33 kl 0.011 gnorm 0.77
+=== R05 train done 09:55:09
+R05              {'loss': 17, 'win': 23}  plies 1849  mate gifts/100 0.65 punished 0.9166666666666666  material gifts/100 5.62 punished 0.625  losses with punished gift 16/17  first at ply 19
+                 engine: mate gifts/100 0.65 net punished 0.6666666666666666  material gifts/100 5.69 net punished 0.6857142857142857
+  UCI_Elo 1320: +89 =22 -89  score 0.50  (256s)
+  UCI_Elo 1400: +85 =11 -104  score 0.45  (527s)
+Elo estimate 1343 (95% 1314-1373, 400 games)
+=== R05 all done 10:04:48

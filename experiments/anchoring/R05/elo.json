@@ -1,0 +1,33 @@
+{
+ "checkpoint": {
+  "model": "experiments/anchoring/R05/model_20261002095508_episodes_600.pth"
+ },
+ "engine": "stockfish",
+ "movetime": 0.02,
+ "greedy": false,
+ "seed": 0,
+ "per_level": {
+  "1320": {
+   "win": 89,
+   "draw": 22,
+   "loss": 89
+  },
+  "1400": {
+   "win": 85,
+   "draw": 11,
+   "loss": 104
+  }
+ },
+ "elo": 1343,
+ "ci95": [
+  1314,
+  1373
+ ],
+ "bound": null,
+ "scores": {
+  "1320": 0.5,
+  "1400": 0.4525
+ },
+ "games": 400,
+ "scale": "CCRL blitz (Stockfish UCI_Elo anchoring, src/search.h)"
+}
