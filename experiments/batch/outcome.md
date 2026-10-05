@@ -24,3 +24,15 @@ Against Stockfish 1320 and 1400, B64 scored 0.56 at both levels. Gift audit: 5.7
 - **Not yet separated:** a bigger batch vs simply more plies. B64 saw twice R0L's plies, and R0L showed that more plies at
   16 boards added nothing (0.52 vs R0 earlier, 0.55 here). That points to the batch, but it is not a clean test.
 - Time: 16.8 s per update, 2.9x the 16-board run for 4x the plies.
+
+## B64L: B64 + 600 at 64 boards (2026-10-05, owner: "a")
+
+- **Ladder:** 1391 (1361-1433), level with B64's 1401.
+- **Matrix** (400 games per pairing, seed 59, `matrix_B64L.json`): B64L vs B64 0.52, B64L vs R0L 0.53, B64 vs R0L 0.57.
+- **B64 vs R0L over 800 games** (this round and the B64 round): 0.545. So B64 > R0L holds, by about +30 Elo.
+- **Training log:** grad norm stayed at 0.41-0.45, KL 0.012-0.013, entropy 0.15 → 0.13, prior_score 0.82-0.93. No turnover.
+- **Training time:** 16,812 s against 10,070 s for B64. Cause not investigated.
+
+**Reading:** the bigger batch lifted the plateau from ~1360 (16 boards) to ~1400 (64 boards). More updates at 64 boards
+add nothing, just as more updates at 16 boards added nothing. That fits the batch, i.e. the gradient noise, setting the
+level where training stalls. The direct test is to double the batch again (B128).

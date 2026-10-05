@@ -1,0 +1,31 @@
+=== B64L train start 13:12:16
+device mps
+optimizer state restored from experiments/batch/B64/optimizer.pth
+done in 16812s; last log: {"episode": 600, "loss": 0.18634222447872162, "empty_masks": 0, "illegal_samples": 0, "white_wins": 52, "black_wins": 48, "draws": 21, "total_games": 121, "white_win_rate": 0.4297520661157025, "black_win_rate": 0.39669421487603307, "draw_rate": 0.17355371900826447, "mean_en
+B64L 50 EV 0.77 human_top1 0.415 human_kl 0.81 prior_score 0.84 pool 0.78 entropy 0.15 kl 0.013 gnorm 0.42 games 109
+B64L 100 EV 0.76 human_top1 0.413 human_kl 0.827 prior_score 0.87 pool 0.64 entropy 0.15 kl 0.013 gnorm 0.43 games 117
+B64L 150 EV 0.77 human_top1 0.413 human_kl 0.825 prior_score 0.87 pool 0.66 entropy 0.15 kl 0.011 gnorm 0.41 games 130
+B64L 200 EV 0.77 human_top1 0.419 human_kl 0.786 prior_score 0.86 pool 0.58 entropy 0.16 kl 0.012 gnorm 0.41 games 119
+B64L 250 EV 0.77 human_top1 0.415 human_kl 0.82 prior_score 0.79 pool 0.57 entropy 0.16 kl 0.012 gnorm 0.42 games 121
+B64L 300 EV 0.78 human_top1 0.403 human_kl 0.881 prior_score 0.93 pool 0.55 entropy 0.15 kl 0.013 gnorm 0.44 games 111
+B64L 350 EV 0.76 human_top1 0.411 human_kl 0.852 prior_score 0.93 pool 0.49 entropy 0.16 kl 0.013 gnorm 0.42 games 115
+B64L 400 EV 0.76 human_top1 0.409 human_kl 0.88 prior_score 0.86 pool 0.54 entropy 0.15 kl 0.013 gnorm 0.44 games 121
+B64L 450 EV 0.77 human_top1 0.417 human_kl 0.839 prior_score 0.84 pool 0.55 entropy 0.15 kl 0.013 gnorm 0.47 games 119
+B64L 500 EV 0.77 human_top1 0.417 human_kl 0.855 prior_score 0.88 pool 0.57 entropy 0.15 kl 0.013 gnorm 0.45 games 111
+B64L 550 EV 0.78 human_top1 0.408 human_kl 0.908 prior_score 0.84 pool 0.58 entropy 0.14 kl 0.013 gnorm 0.42 games 118
+B64L 600 EV 0.77 human_top1 0.416 human_kl 0.907 prior_score 0.82 pool 0.57 entropy 0.13 kl 0.012 gnorm 0.43 games 121
+=== B64L train done 17:52:32
+B64L             {'draw': 8, 'loss': 6, 'win': 26}  plies 2197  mate gifts/100 0.18 punished 1.0  material gifts/100 5.19 punished 0.6052631578947368  losses with punished gift 6/6  first at ply 24
+                 engine: mate gifts/100 1.05 net punished 0.7391304347826086  material gifts/100 4.62 net punished 0.7425742574257426
+  UCI_Elo 1320: +112 =18 -70  score 0.60  (306s)
+  UCI_Elo 1400: +90 =13 -97  score 0.48  (693s)
+Elo estimate 1391 (95% 1361-1422, 400 games)
+  B64 vs R0L: 0.57  (348s)
+  B64 vs B64L: 0.48  (701s)
+  R0L vs B64L: 0.47  (1026s)
+             B64        R0L       B64L      mean
+B64            -       0.57       0.48     0.529
+R0L         0.43          -       0.47     0.446
+B64L        0.52       0.53          -     0.526
+3 pairings x 400 games in 1026s
+=== B64L all done 18:22:54

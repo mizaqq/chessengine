@@ -1,0 +1,67 @@
+{
+ "names": [
+  "B64",
+  "R0L",
+  "B64L"
+ ],
+ "dirs": {
+  "B64": "experiments/batch/B64",
+  "R0L": "experiments/anchoring/R0L",
+  "B64L": "experiments/batch/B64L"
+ },
+ "games_per_colour": 200,
+ "seed": 59,
+ "table": {
+  "B64": {
+   "R0L": 0.575,
+   "B64L": 0.4825
+  },
+  "R0L": {
+   "B64": 0.42500000000000004,
+   "B64L": 0.46625
+  },
+  "B64L": {
+   "B64": 0.5175000000000001,
+   "R0L": 0.53375
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "B64",
+   "b": "R0L",
+   "counts": {
+    "a_white_white_win": 106,
+    "a_black_white_win": 73,
+    "a_white_draw": 16,
+    "a_white_black_win": 78,
+    "a_black_black_win": 105,
+    "a_black_draw": 22
+   }
+  },
+  {
+   "a": "B64",
+   "b": "B64L",
+   "counts": {
+    "a_white_white_win": 84,
+    "a_black_white_win": 92,
+    "a_white_draw": 24,
+    "a_black_draw": 22,
+    "a_white_black_win": 92,
+    "a_black_black_win": 86
+   }
+  },
+  {
+   "a": "R0L",
+   "b": "B64L",
+   "counts": {
+    "a_white_white_win": 95,
+    "a_black_white_win": 106,
+    "a_white_black_win": 88,
+    "a_black_black_win": 72,
+    "a_white_draw": 17,
+    "a_black_draw": 22
+   }
+  }
+ ]
+}
