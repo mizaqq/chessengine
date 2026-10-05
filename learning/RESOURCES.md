@@ -419,6 +419,13 @@ reach for it. Prune anything that turns out shallow or wrong.
   generalisation and sparse rewards. Use for: raising the sparring engine's Elo when the learner's score
   passes a threshold (owner's proposal, 2026-09-29).
 
+- [Paper: "Dota 2 with Large Scale Deep Reinforcement Learning" — Berner et al. (OpenAI Five, 2019)](https://arxiv.org/abs/1912.06680)
+  Read 2026-10-05 (§4 and the "Batch Size" study). Model-free PPO with no search beat the Dota 2 world champions
+  "after ten months of training using 770±50 PFlops/s·days", with "batch sizes of 1 to 3 million timesteps". On
+  batch size: "increasing the batch size speeds up training through the regime we tested, up to batches of
+  millions of observations"; 983k vs 123k time steps gave "a speedup factor of around 2.5x", "less than linear".
+  Use for: whether search-free RL has a ceiling (it reached superhuman at scale); our batch is ~1k plies per update.
+
 ## Wisdom (Communities)
 
 <!-- Places to test understanding against practitioners. Optional. -->
