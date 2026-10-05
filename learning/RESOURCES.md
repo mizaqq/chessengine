@@ -426,6 +426,18 @@ reach for it. Prune anything that turns out shallow or wrong.
   millions of observations"; 983k vs 123k time steps gave "a speedup factor of around 2.5x", "less than linear".
   Use for: whether search-free RL has a ceiling (it reached superhuman at scale); our batch is ~1k plies per update.
 
+- [Paper: "Advantage-Weighted Regression: Simple and Scalable Off-Policy RL" — Peng, Kumar, Zhang & Levine (2019)](https://arxiv.org/abs/1910.00177)
+  Read 2026-10-05 (§3, Algorithm 1, appendix). Two supervised steps: fit V to returns, then
+  "pi <- argmax E_{s,a~D} log pi(a|s) exp(1/beta (R - V(s)))"; "each state-action pair in the buffer is weighted
+  according to the exponentiated advantage". Weights can explode, so "we therefore apply weight clipping" at
+  omega_max = 20; beta = 0.05 in their experiments. "AWR is also able to acquire more effective policies than most
+  off-policy" methods "when learning from purely static datasets". Use for: offline RL on the human games
+  (z = game result from the mover's side is already in the .npz files).
+- [Paper: "Offline Reinforcement Learning with Implicit Q-Learning" — Kostrikov, Nair & Levine (2021)](https://arxiv.org/abs/2110.06169)
+  Read 2026-10-05 (abstract). Expectile regression on V so the method "never needs to evaluate actions outside of
+  the dataset, but still enables the learned policy to improve substantially over the best behavior in the data";
+  the policy is extracted by advantage-weighted behaviour cloning (as in AWR). Use for: the step after AWR.
+
 ## Wisdom (Communities)
 
 <!-- Places to test understanding against practitioners. Optional. -->

@@ -5,18 +5,20 @@
 #                    ~4,096 plies per update, rehearsal 0, gae_lambda 0.95. Same 4 PPO minibatches (each 4x larger),
 #                    lr unchanged (OpenAI Five did not retune it either). Compared with R0L (R0 + 1200 at 16 boards,
 #                    half B64's plies): ladder and 400 games head to head.
+#   ./run.sh B64L    B64 + 600, same layout (2026-10-05, owner: "a"): does it keep climbing past 1401?
 #   ./run.sh SMOKE   the same for 5 updates into $TMPDIR, no evaluations (time per update).
 # Owner's prediction: not asked (optional). Launch outside the sandbox (GPU). Never edit this file while it runs.
 set -e
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python
-ARM=${1:?usage: run.sh B64|SMOKE}
+ARM=${1:?usage: run.sh B64|B64L|SMOKE}
 START=experiments/anchoring/R0
 PRIOR=experiments/human-pretraining/slhi4_256
 D=experiments/batch
 RECIPE="target_kl=0.02 stop_below_prior=0.5 stop_patience=2 prior_eval_games=40 guide_epsilon=0.25 technique_curriculum=levels finish_source=mixed finish_depth_start=20 finish_depth_max=20 human_eval_positions=6000 rehearsal_coef=0 bn_refresh=false min_lr=0.0001 opponent_pool_sampling=uniform opponent_pool_size=4 gae_lambda=0.95"
 LAYOUT="num_envs=64 puzzle_boards=12 finish_boards=16 midgame_boards=20 opponent_pool_boards=20"
 if [[ $ARM == B64 ]]; then OUT=$D/B64; N=600
+elif [[ $ARM == B64L ]]; then OUT=$D/B64L; N=600; START=$D/B64
 elif [[ $ARM == SMOKE ]]; then OUT=${TMPDIR:-/tmp}/b64_smoke; N=5
 else echo "unknown arm $ARM"; exit 1; fi
 mkdir -p $OUT
@@ -37,5 +39,6 @@ echo "=== $ARM train done $(date +%H:%M:%S)"
 [[ $ARM == SMOKE ]] && exit 0
 OMP_NUM_THREADS=4 $PY -m scripts.blunder_audit_engine $ARM=$OUT --elo 1320 --games 20 --seed 1 --out experiments/blunder-audit/engine_1320_$ARM.json 2>&1 | grep -v OMP
 OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --out $OUT/elo.json 2>&1 | grep -E "^Elo|UCI"
-$PY -m scripts.eval_matrix R0=$START R0L=experiments/anchoring/R0L B64=$OUT --games 200 --seed 53 --workers 1 --out $D/matrix_B64.json 2>&1 | grep -v OMP
+if [[ $ARM == B64L ]]; then MATCH="B64=$D/B64 R0L=experiments/anchoring/R0L B64L=$OUT"; else MATCH="R0=$START R0L=experiments/anchoring/R0L B64=$OUT"; fi
+$PY -m scripts.eval_matrix ${=MATCH} --games 200 --seed 59 --workers 1 --out $D/matrix_$ARM.json 2>&1 | grep -v OMP
 echo "=== $ARM all done $(date +%H:%M:%S)"
