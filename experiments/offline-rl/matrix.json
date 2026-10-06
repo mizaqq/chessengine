@@ -1,0 +1,115 @@
+{
+ "names": [
+  "SL4",
+  "BC1",
+  "AWR1",
+  "AWR05"
+ ],
+ "dirs": {
+  "SL4": "experiments/human-pretraining/slhi4_256",
+  "BC1": "experiments/offline-rl/BC1",
+  "AWR1": "experiments/offline-rl/AWR1",
+  "AWR05": "experiments/offline-rl/AWR05"
+ },
+ "games_per_colour": 200,
+ "seed": 61,
+ "table": {
+  "SL4": {
+   "BC1": 0.37125,
+   "AWR1": 0.355,
+   "AWR05": 0.34625
+  },
+  "BC1": {
+   "SL4": 0.6287499999999999,
+   "AWR1": 0.4525,
+   "AWR05": 0.5025
+  },
+  "AWR1": {
+   "SL4": 0.645,
+   "BC1": 0.5475,
+   "AWR05": 0.52375
+  },
+  "AWR05": {
+   "SL4": 0.65375,
+   "BC1": 0.49750000000000005,
+   "AWR1": 0.47624999999999995
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "SL4",
+   "b": "BC1",
+   "counts": {
+    "a_white_white_win": 43,
+    "a_black_white_win": 93,
+    "a_white_black_win": 112,
+    "a_black_draw": 48,
+    "a_black_black_win": 59,
+    "a_white_draw": 45
+   }
+  },
+  {
+   "a": "SL4",
+   "b": "AWR1",
+   "counts": {
+    "a_white_draw": 53,
+    "a_black_draw": 51,
+    "a_black_black_win": 42,
+    "a_black_white_win": 107,
+    "a_white_black_win": 99,
+    "a_white_white_win": 48
+   }
+  },
+  {
+   "a": "SL4",
+   "b": "AWR05",
+   "counts": {
+    "a_white_draw": 36,
+    "a_black_black_win": 46,
+    "a_white_black_win": 112,
+    "a_black_white_win": 109,
+    "a_white_white_win": 52,
+    "a_black_draw": 45
+   }
+  },
+  {
+   "a": "BC1",
+   "b": "AWR1",
+   "counts": {
+    "a_white_white_win": 68,
+    "a_black_draw": 45,
+    "a_white_black_win": 79,
+    "a_black_white_win": 91,
+    "a_black_black_win": 64,
+    "a_white_draw": 53
+   }
+  },
+  {
+   "a": "BC1",
+   "b": "AWR05",
+   "counts": {
+    "a_white_black_win": 76,
+    "a_black_black_win": 73,
+    "a_black_white_win": 71,
+    "a_white_white_win": 76,
+    "a_black_draw": 55,
+    "a_white_draw": 48,
+    "a_black_unfinished": 1
+   }
+  },
+  {
+   "a": "AWR1",
+   "b": "AWR05",
+   "counts": {
+    "a_white_black_win": 62,
+    "a_black_black_win": 72,
+    "a_white_white_win": 95,
+    "a_black_white_win": 86,
+    "a_black_draw": 41,
+    "a_white_draw": 43,
+    "a_black_unfinished": 1
+   }
+  }
+ ]
+}

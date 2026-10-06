@@ -1,0 +1,38 @@
+=== VFIT start 18:23:02
+final held-out: {"eval_ce": 1.5950601162239955, "eval_value_mse": 0.8709807395935059, "eval_top1": 0.4928455544030426, "eval_n": 601584, "eval_value_explained_variance": 0.0836294142794457}
+saved experiments/offline-rl/VFIT/model_20261005191952_episodes_11130.pth
+=== VFIT done 19:19:55
+=== BC1 start 19:19:55
+final held-out: {"eval_ce": 1.547927948467186, "eval_value_mse": 0.866024374961853, "eval_top1": 0.5048488656613208, "eval_n": 601584, "eval_value_explained_variance": 0.08859707533354388}
+saved experiments/offline-rl/BC1/model_20261006065034_episodes_44526.pth
+=== BC1 done 06:50:35
+=== AWR1 start 06:50:35
+final held-out: {"eval_ce": 1.553714289551463, "eval_value_mse": 0.8659647703170776, "eval_top1": 0.5042288358732945, "eval_n": 601584, "eval_value_explained_variance": 0.08862938134613196}
+saved experiments/offline-rl/AWR1/model_20261006093703_episodes_44526.pth
+=== AWR1 done 09:37:03
+=== AWR05 start 09:37:03
+final held-out: {"eval_ce": 1.5581019607584934, "eval_value_mse": 0.8663164377212524, "eval_top1": 0.50384983643182, "eval_n": 601584, "eval_value_explained_variance": 0.08825701534472863}
+saved experiments/offline-rl/AWR05/model_20261006111500_episodes_44526.pth
+=== AWR05 done 11:15:00
+BC1   UCI_Elo 1320: +61 =21 -118  score 0.36  (246s)
+BC1   UCI_Elo 1400: +47 =17 -136  score 0.28  (521s)
+BC1 Elo estimate 1225 (95% 1188-1255, 400 games)  [below the 1320 floor: extrapolated 1225]
+AWR1   UCI_Elo 1320: +71 =26 -103  score 0.42  (246s)
+AWR1   UCI_Elo 1400: +47 =15 -138  score 0.27  (531s)
+AWR1 Elo estimate 1248 (95% 1216-1278, 400 games)  [below the 1320 floor: extrapolated 1248]
+AWR05   UCI_Elo 1320: +61 =15 -124  score 0.34  (250s)
+AWR05   UCI_Elo 1400: +58 =17 -125  score 0.33  (528s)
+AWR05 Elo estimate 1241 (95% 1208-1270, 400 games)  [below the 1320 floor: extrapolated 1241]
+  SL4 vs BC1: 0.37  (204s)
+  SL4 vs AWR1: 0.35  (410s)
+  SL4 vs AWR05: 0.35  (615s)
+  BC1 vs AWR1: 0.45  (827s)
+  BC1 vs AWR05: 0.50  (1040s)
+  AWR1 vs AWR05: 0.52  (1243s)
+              SL4        BC1       AWR1      AWR05      mean
+SL4             -       0.37       0.35       0.35     0.357
+BC1          0.63          -       0.45       0.50     0.528
+AWR1         0.65       0.55          -       0.52     0.572
+AWR05        0.65       0.50       0.48          -     0.542
+6 pairings x 400 games in 1243s
+=== all done 12:02:14

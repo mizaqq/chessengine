@@ -17,7 +17,7 @@
 
 ## 2. Experiment
 
-- [ ] 2.1 Write `experiments/offline-rl/run.sh`:
+- [x] 2.1 Write `experiments/offline-rl/run.sh`:
   - VFIT (0.25 epoch value-only, from `slhi4_256`);
   - BC1, AWR1 and AWR05 (1 epoch each from VFIT, lr 1e-4, seed 0);
   - a 400-game ladder for each;
@@ -25,7 +25,7 @@
 
   Launch it after B64L finishes, with the sandbox off. Verify that every checkpoint, `elo.json` and the matrix file
   exist.
-- [ ] 2.2 Write `experiments/offline-rl/outcome.md`:
+- [x] 2.2 Write `experiments/offline-rl/outcome.md`:
   - VFIT's explained variance;
   - the weight diagnostics per arm;
   - held-out top-1 and CE;
