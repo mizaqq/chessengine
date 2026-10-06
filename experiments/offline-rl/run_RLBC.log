@@ -1,0 +1,14 @@
+=== RLBC train start 12:02:47
+device mps
+done in 11497s; last log: {"episode": 600, "loss": 0.8861234225332737, "empty_masks": 0, "illegal_samples": 0, "white_wins": 44, "black_wins": 41, "draws": 33, "total_games": 118, "white_win_rate": 0.3728813559322034, "black_win_rate": 0.3474576271186441, "draw_rate": 0.2796610169491525, "mean_entro
+RLBC 100 EV 0.62 human_top1 0.491 prior_score 0.61 entropy 0.43 kl 0.004 gnorm 0.58
+RLBC 200 EV 0.67 human_top1 0.493 prior_score 0.51 entropy 0.41 kl 0.004 gnorm 0.59
+RLBC 300 EV 0.66 human_top1 0.492 prior_score 0.63 entropy 0.41 kl 0.005 gnorm 0.56
+RLBC 400 EV 0.68 human_top1 0.487 prior_score 0.65 entropy 0.4 kl 0.005 gnorm 0.6
+RLBC 500 EV 0.71 human_top1 0.491 prior_score 0.61 entropy 0.39 kl 0.005 gnorm 0.59
+RLBC 600 EV 0.72 human_top1 0.488 prior_score 0.64 entropy 0.39 kl 0.004 gnorm 0.63
+=== RLBC train done 15:14:30
+  UCI_Elo 1320: +80 =15 -105  score 0.44  (251s)
+  UCI_Elo 1400: +75 =15 -110  score 0.41  (523s)
+Elo estimate 1307 (95% 1274-1336, 400 games)  [below the 1320 floor: extrapolated 1307]
+=== RLBC all done 15:23:18

@@ -33,7 +33,7 @@
   - the verdict against the proposal's "AWR helps" rule.
 
   Verify every row of "How we will know it worked".
-- [ ] 2.3 Only if an AWR arm meets the rule: run the RL recipe (R0 settings, 64 boards if B64L confirms it, 600
+- [x] 2.3 Only if an AWR arm meets the rule: run the RL recipe (R0 settings, 64 boards if B64L confirms it, 600
   updates) from the best AWR arm and from BC1, and compare the ladders. Otherwise record that it was skipped and why.
 
 ## 3. Comprehension check with owner

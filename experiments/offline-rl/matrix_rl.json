@@ -1,0 +1,35 @@
+{
+ "names": [
+  "RLBC",
+  "RLAWR"
+ ],
+ "dirs": {
+  "RLBC": "experiments/offline-rl/RLBC",
+  "RLAWR": "experiments/offline-rl/RLAWR"
+ },
+ "games_per_colour": 200,
+ "seed": 67,
+ "table": {
+  "RLBC": {
+   "RLAWR": 0.51
+  },
+  "RLAWR": {
+   "RLBC": 0.49
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "RLBC",
+   "b": "RLAWR",
+   "counts": {
+    "a_white_black_win": 84,
+    "a_black_draw": 28,
+    "a_black_white_win": 84,
+    "a_white_white_win": 88,
+    "a_black_black_win": 88,
+    "a_white_draw": 28
+   }
+  }
+ ]
+}
