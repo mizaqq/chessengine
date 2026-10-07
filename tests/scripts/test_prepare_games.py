@@ -84,3 +84,26 @@ def test_iter_games_filtered_skips_sub_floor_games_without_parsing():
     games = list(iter_games_filtered(io.StringIO(pgn), 2000))
     assert [g.headers["Event"] for g in games] == ["a", "c"]
     assert games[1].end().board().fullmove_number == 3
+
+
+def test_whole_games_rows_are_consecutive_transitions():
+    """Change iql-pretraining: every ply in order, `last` on the final ply, z from the mover's side,
+    and a successor only for the same game at ply + 1."""
+    from scripts.prepare_games import has_successor
+    game = chess.pgn.read_game(io.StringIO(PGN))
+    samples, _ = sample_game(game, 3, per_game=0, rng=random.Random(0), whole=True)
+    n = len(list(game.mainline_moves()))
+    assert [s.ply for s in samples] == list(range(n))
+    assert [s.last for s in samples] == [False] * (n - 1) + [True]
+    assert samples[0].z == 1.0 and samples[1].z == -1.0          # 1-0: White's moves +1, Black's -1
+    arrays = encode(samples, whole=True, with_fen=True)
+    assert len(arrays["action"]) == n and list(arrays["ply"]) == list(range(n))
+    assert arrays["fen"][0] == chess.STARTING_FEN and arrays["uci"][0] == "e2e4"
+    nxt = has_successor(arrays["game"], arrays["ply"], arrays["last"])
+    assert nxt[:-1].all() and not nxt[-1]
+
+
+def test_successor_rule_handles_a_gap_and_a_new_game():
+    from scripts.prepare_games import has_successor
+    game = np.array([7, 7, 7, 9, 9, 9]); ply = np.array([3, 4, 5, 3, 5, 6]); last = np.array([0, 0, 1, 0, 0, 0], bool)
+    assert has_successor(game, ply, last).tolist() == [True, True, False, False, True, False]

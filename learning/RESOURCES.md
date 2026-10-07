@@ -437,6 +437,16 @@ reach for it. Prune anything that turns out shallow or wrong.
   Read 2026-10-05 (abstract). Expectile regression on V so the method "never needs to evaluate actions outside of
   the dataset, but still enables the learned policy to improve substantially over the best behavior in the data";
   the policy is extracted by advantage-weighted behaviour cloning (as in AWR). Use for: the step after AWR.
+  Read in full 2026-10-07 (§4, Algorithm 1, appendix):
+  - Expectile loss: L2^tau(u) = |tau − 1(u < 0)| u^2.
+  - V loss: E[L2^tau(Q_target(s,a) − V(s))] (eq 5). Q loss: E[(r + gamma V(s') − Q(s,a))^2] (eq 6). Both "only utilize
+    actions from the dataset".
+  - Policy: AWR with exp(beta (Q_target − V)) (eq 7). "For smaller hyperparameter values, the objective behaves
+    similarly to behavioral cloning, while for larger values, it attempts to recover the maximum of the Q-function".
+  - Two stages: fit V and Q, then extract the policy.
+  - Settings: tau 0.7 / beta 3 (MuJoCo), tau 0.9 / beta 10 (AntMaze, sparse reward); Adam 3e-4; target soft update
+    alpha 0.005; exponentiated advantages clipped at 100. Fig. 3: "Estimating a larger expectile tau is crucial" on
+    AntMaze.
 
 ## Wisdom (Communities)
 

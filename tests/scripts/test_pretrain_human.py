@@ -101,3 +101,38 @@ def test_explained_variance():
     z = torch.tensor([1.0, -1.0, 1.0, -1.0])
     assert explained_variance(z, z.clone()) == 1.0
     assert abs(explained_variance(z, torch.zeros(4))) < 1e-6
+
+
+def test_iql_weights_from_the_critic(monkeypatch):
+    import scripts.iql_critic as ic
+    adv = torch.tensor([0.2, -0.3])
+    monkeypatch.setattr(ic, "critic_qv", lambda critic, obs: (torch.zeros(2, 4674), -adv))   # Q 0, V -adv
+    probs = torch.zeros(2, 4674); probs[0, 0] = 0.5; probs[1, 1] = 0.25
+    model = FixedModel(probs, torch.zeros(2))
+    _, _, _, _, stats = loss_terms(model, None, None, torch.tensor([0, 1]), torch.zeros(2), 0.0,
+                                   critic=object(), iql_beta=3.0)
+    w = awr_weights(adv, torch.zeros(2), 1 / 3.0, 100.0)[0]
+    assert torch.allclose(w, torch.tensor([1.635, 0.365]), atol=1e-3)
+    assert stats["awr_clip_fraction"] == 0.0
+
+
+def test_iql_clip_at_100():
+    w, stats = awr_weights(torch.tensor([2.0, 0.0]), torch.zeros(2), 1 / 3.0, 100.0)
+    assert torch.allclose(w, torch.tensor([1.980, 0.020]), atol=1e-3) and stats["awr_clip_fraction"] == 0.5
+
+
+def test_iql_critic_stays_frozen(tmp_path):
+    from scripts.iql_critic import make_critic
+    model = small_model()
+    save_model(model.eval(), tmp_path, updates=0)
+    critic = make_critic(tmp_path)
+    for p in critic.parameters():
+        p.requires_grad_(False)
+    before = [p.clone() for p in critic.parameters()]
+    policy = small_model().train()
+    opt = torch.optim.Adam(policy.parameters(), lr=1e-2)
+    obs, mask, action, z = batch()
+    for _ in range(3):
+        loss, *_ = loss_terms(policy, obs, mask, action, z, 0.01, critic=critic, iql_beta=3.0)
+        opt.zero_grad(); loss.backward(); opt.step()
+    assert all(torch.equal(a, b) for a, b in zip(before, critic.parameters()))

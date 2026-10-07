@@ -13,11 +13,16 @@ V is the network's own value, no gradient through the weight). --value-only trai
 on a detached trunk with the network in eval mode, so the policy (and its BatchNorm statistics) is
 untouched. --init-from fine-tunes an existing checkpoint instead of a fresh network.
 
+IQL policy extraction (change iql-pretraining; Kostrikov et al. 2021, eq 7): with --iql-critic the advantage is
+Q(s, a) - V(s) from a frozen critic (scripts/iql_critic.py) and the weight is min(exp(beta adv), max_weight),
+normalised the same way (beta = --iql-beta, an inverse temperature).
+
 Usage: python -m scripts.pretrain_human --out experiments/human-pretraining/sl
          [--train data/games/human_train.npz] [--eval data/games/human_eval.npz]
          [--epochs 3] [--batch 256] [--lr 1e-3] [--value-weight 0.01] [--eval-every 200]
          [--max-batches N]   (smoke runs)
          [--init-from DIR] [--value-only] [--awr-beta B] [--awr-max-weight 20]
+         [--iql-critic DIR --iql-beta 3 --iql-max-weight 100]
 """
 import argparse
 import json
@@ -60,7 +65,16 @@ def awr_weights(z, value, beta, max_weight=20.0):
     return w, stats
 
 
-def loss_terms(model, obs, mask, action, z, value_weight, awr_beta=None, awr_max_weight=20.0, value_only=False):
+def critic_advantage(critic, obs, action):
+    """Q(s, a) - V(s) of the move played, from a frozen IQL critic (no gradient)."""
+    from scripts.iql_critic import critic_qv
+    with torch.no_grad():
+        q_all, v = critic_qv(critic, obs)
+        return q_all.gather(1, action[:, None]).squeeze(1) - v
+
+
+def loss_terms(model, obs, mask, action, z, value_weight, awr_beta=None, awr_max_weight=20.0, value_only=False,
+               critic=None, iql_beta=3.0, iql_max_weight=100.0):
     """Returns (loss, ce, mse, top1, stats). ce is the unweighted move cross-entropy in every mode, so
     behaviour cloning and AWR runs report the same quantity."""
     probs, value = model(obs, mask, detach_value=value_only)
@@ -72,7 +86,11 @@ def loss_terms(model, obs, mask, action, z, value_weight, awr_beta=None, awr_max
     stats = {}
     if value_only:
         return mse, ce, mse, top1, stats
-    if awr_beta is not None:
+    if critic is not None:                     # exp(beta adv) == exp((adv - 0) / (1 / beta))
+        adv = critic_advantage(critic, obs, action)
+        w, stats = awr_weights(adv, torch.zeros_like(adv), 1.0 / iql_beta, iql_max_weight)
+        move_loss = -(w * logp).mean()
+    elif awr_beta is not None:
         w, stats = awr_weights(z, value.detach(), awr_beta, awr_max_weight)
         move_loss = -(w * logp).mean()
     else:
@@ -126,6 +144,9 @@ def main():
     ap.add_argument("--value-only", action="store_true", help="train the value head alone; the policy is untouched")
     ap.add_argument("--awr-beta", type=float, default=None, help="AWR temperature; unset = behaviour cloning")
     ap.add_argument("--awr-max-weight", type=float, default=20.0, help="AWR weight clip (Peng et al. 2019: 20)")
+    ap.add_argument("--iql-critic", type=Path, default=None, help="frozen IQL critic dir (scripts/iql_critic.py)")
+    ap.add_argument("--iql-beta", type=float, default=3.0, help="IQL inverse temperature (Kostrikov et al. 2021: 3)")
+    ap.add_argument("--iql-max-weight", type=float, default=100.0, help="IQL weight clip (paper: 100)")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed); rng = np.random.default_rng(args.seed)
@@ -142,6 +163,13 @@ def main():
     else:
         model = ChessPolicyProbs(num_filters=args.num_filters, num_blocks=args.num_blocks)
     model = model.to(device)
+    critic = None
+    if args.iql_critic is not None:
+        from src.model.checkpoints import load_models as _load
+        critic = _load(args.iql_critic)[0].to(device).eval()
+        for p in critic.parameters():
+            p.requires_grad_(False)
+        print("iql critic", args.iql_critic, flush=True)
     # Value-only: eval mode keeps every BatchNorm's running statistics fixed, so the policy is bit-identical.
     model.eval() if args.value_only else model.train()
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -154,7 +182,8 @@ def main():
             obs, mask, action, z = batch_tensors(train, idx)
             loss, ce, mse, top1, stats = loss_terms(model, obs, mask, action, z, args.value_weight,
                                                    awr_beta=args.awr_beta, awr_max_weight=args.awr_max_weight,
-                                                   value_only=args.value_only)
+                                                   value_only=args.value_only, critic=critic,
+                                                   iql_beta=args.iql_beta, iql_max_weight=args.iql_max_weight)
             opt.zero_grad(); loss.backward(); opt.step()
             step += 1
             if step % args.eval_every == 0 or step == 1:

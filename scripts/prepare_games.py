@@ -12,6 +12,10 @@ rewards divided by 2). Train and held-out are split by game.
 Also writes mid-game start positions (one FEN per game at plies 20-60) for the
 `midgame_boards` option.
 
+Whole-game mode (--whole-games, change iql-pretraining): every ply of each kept game, in order, with
+`game`, `ply` and `last` arrays so consecutive rows form transitions (s, a, s') for an offline critic;
+the held-out file also stores `fen` and `uci` per row (gift diagnostic).
+
 Usage:
   python -m scripts.prepare_games [--month 2013-12] [--min-elo 1500] [--positions 315000]
                                   [--per-game 8] [--eval-frac 0.05] [--midgame 50000] [--seed 0]
@@ -50,6 +54,8 @@ class Sample:
     mover: int          # 1 white, 0 black (OpenSpiel convention)
     z: float            # outcome from the mover's side
     game_index: int
+    ply: int = 0
+    last: bool = False  # the game's final ply
 
 
 def download(month: str, dest: Path) -> Path:
@@ -130,13 +136,13 @@ def game_passes(game, min_elo: int, min_plies: int = 12) -> bool:
     return True
 
 
-def sample_game(game, game_index: int, per_game: int, rng: random.Random, min_plies: int = 12):
-    """Return (samples, midgame_fen or None) for one game."""
+def sample_game(game, game_index: int, per_game: int, rng: random.Random, min_plies: int = 12, whole: bool = False):
+    """Return (samples, midgame_fen or None) for one game. `whole` keeps every ply in order."""
     moves = list(game.mainline_moves())
     if len(moves) < min_plies:
         return [], None
     z_white = RESULT_WHITE[game.headers["Result"]]
-    picks = set(rng.sample(range(len(moves)), min(per_game, len(moves))))
+    picks = set(range(len(moves))) if whole else set(rng.sample(range(len(moves)), min(per_game, len(moves))))
     mid_ply = rng.randint(20, min(60, len(moves) - 1)) if len(moves) > 20 else None
     board = game.board()
     out, mid_fen = [], None
@@ -146,16 +152,18 @@ def sample_game(game, game_index: int, per_game: int, rng: random.Random, min_pl
         if ply in picks:
             mover = WHITE if board.turn == chess.WHITE else BLACK
             z = z_white if mover == WHITE else -z_white
-            out.append(Sample(board.fen(), move.uci(), mover, z, game_index))
+            out.append(Sample(board.fen(), move.uci(), mover, z, game_index, ply, ply == len(moves) - 1))
         board.push(move)
     return out, mid_fen
 
 
-def encode(samples, env: OpenSpielEnv | None = None):
+def encode(samples, env: OpenSpielEnv | None = None, whole: bool = False, with_fen: bool = False):
     """Encode samples with OpenSpiel. Returns dict of arrays; skips positions whose
-    move cannot be mapped to an action id."""
+    move cannot be mapped to an action id. `whole` adds game/ply/last arrays; `with_fen` adds
+    fen/uci strings."""
     env = env or OpenSpielEnv()
     obs_bits, mask_bits, actions, zs, movers, nops, kept = [], [], [], [], [], [], 0
+    games, plies, lasts, fens, ucis = [], [], [], [], []
     for s in samples:
         env.reset(s.fen)
         ids = env.actions_for_uci([s.move_uci])
@@ -174,8 +182,16 @@ def encode(samples, env: OpenSpielEnv | None = None):
         actions.append(next(iter(ids)))
         zs.append(s.z)
         movers.append(s.mover)
+        games.append(s.game_index); plies.append(s.ply); lasts.append(s.last)
+        fens.append(s.fen); ucis.append(s.move_uci)
         kept += 1
-    return {
+    extra = {}
+    if whole:
+        extra.update(game=np.array(games, dtype=np.int32), ply=np.array(plies, dtype=np.int16),
+                     last=np.array(lasts, dtype=bool))
+    if with_fen:
+        extra.update(fen=np.array(fens), uci=np.array(ucis))
+    return extra | {
         "obs": np.stack(obs_bits) if kept else np.zeros((0, 160), np.uint8),
         "nop": np.array(nops, dtype=np.float32),
         "mask": np.stack(mask_bits) if kept else np.zeros((0, 585), np.uint8),
@@ -195,7 +211,17 @@ def unpack_mask(mask_bits: np.ndarray) -> torch.Tensor:
     return torch.tensor(np.unpackbits(mask_bits, axis=1)[:, :4674], dtype=torch.float32)
 
 
-def collect(handle, min_elo, positions, per_game, eval_frac, midgame, seed, log_every=20_000, prefilter=False):
+def has_successor(game: np.ndarray, ply: np.ndarray, last: np.ndarray) -> np.ndarray:
+    """Row i's next state is row i+1 only when it is the same game at ply + 1 (whole-game data).
+    A dropped (unencodable) move leaves a gap, so the row before it has no successor."""
+    nxt = np.zeros(len(game), dtype=bool)
+    if len(game) > 1:
+        nxt[:-1] = (game[1:] == game[:-1]) & (ply[1:] == ply[:-1] + 1)
+    return nxt & ~last
+
+
+def collect(handle, min_elo, positions, per_game, eval_frac, midgame, seed, log_every=20_000, prefilter=False,
+            whole=False):
     rng = random.Random(seed)
     train, ev, mid_fens = [], [], []
     seen = kept_games = 0
@@ -206,7 +232,7 @@ def collect(handle, min_elo, positions, per_game, eval_frac, midgame, seed, log_
             print(f"  games {seen}, kept {kept_games}, positions {len(train) + len(ev)}", flush=True)
         if not game_passes(game, min_elo):
             continue
-        samples, mid = sample_game(game, kept_games, per_game, rng)
+        samples, mid = sample_game(game, kept_games, per_game, rng, whole=whole)
         if not samples:
             continue
         kept_games += 1
@@ -230,25 +256,27 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--prefix", default="human", help="output files <prefix>_train.npz / <prefix>_eval.npz")
     ap.add_argument("--midgame-out", default="midgame_starts.csv")
+    ap.add_argument("--whole-games", action="store_true", help="every ply in order with game/ply/last (offline critic)")
     ap.add_argument("--stream", action="store_true", help="read the month from the server without saving it; skips sub-floor games before parsing")
     args = ap.parse_args()
 
     if args.stream:
         handle, proc = open_pgn_stream(args.month)
         train, ev, mid_fens = collect(handle, args.min_elo, args.positions, args.per_game,
-                                      args.eval_frac, args.midgame, args.seed, prefilter=True)
+                                      args.eval_frac, args.midgame, args.seed, prefilter=True,
+                                      whole=args.whole_games)
         proc.kill()
     else:
         dump = download(args.month, RAW_DIR / f"lichess_db_standard_rated_{args.month}.pgn.zst")
         train, ev, mid_fens = collect(open_pgn(dump), args.min_elo, args.positions, args.per_game,
-                                      args.eval_frac, args.midgame, args.seed)
+                                      args.eval_frac, args.midgame, args.seed, whole=args.whole_games)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     with open(OUT_DIR / args.midgame_out, "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["fen"]); w.writerows([[f] for f in mid_fens])
     env = OpenSpielEnv()
     for name, samples in (("eval", ev), ("train", train)):
         print(f"encoding {name} ({len(samples)} positions)", flush=True)
-        arrays = encode(samples, env)
+        arrays = encode(samples, env, whole=args.whole_games, with_fen=args.whole_games and name == "eval")
         out = OUT_DIR / f"{args.prefix}_{name}.npz"
         np.savez_compressed(out, **arrays)
         print(f"  wrote {len(arrays['action'])} rows to {out}", flush=True)
