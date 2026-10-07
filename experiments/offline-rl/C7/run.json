@@ -1,0 +1,20 @@
+{
+ "config": {
+  "init_from": "experiments/offline-rl/VFIT",
+  "out": "experiments/offline-rl/C7",
+  "train": "data/games/human_whole_train.npz",
+  "tau": 0.7,
+  "epochs": 1,
+  "batch": 256,
+  "lr": 0.0003,
+  "gamma": 0.99,
+  "alpha": 0.005,
+  "log_every": 500,
+  "max_steps": null,
+  "seed": 0,
+  "device": "auto"
+ },
+ "steps": 44518,
+ "elapsed_s": 8645.290524959564,
+ "checkpoint": "experiments/offline-rl/C7/model_20261007134628_episodes_44518.pth"
+}

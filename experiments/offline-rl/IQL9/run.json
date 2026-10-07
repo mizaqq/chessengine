@@ -1,0 +1,35 @@
+{
+ "config": {
+  "train": "data/games/human_hi4_train.npz",
+  "eval": "data/games/human_hi4_eval.npz",
+  "out": "experiments/offline-rl/IQL9",
+  "epochs": 1,
+  "batch": 256,
+  "lr": 0.0001,
+  "value_weight": 0.01,
+  "eval_every": 1000,
+  "eval_limit": 4096,
+  "max_batches": null,
+  "seed": 0,
+  "num_filters": 128,
+  "num_blocks": 10,
+  "device": "auto",
+  "init_from": "experiments/offline-rl/VFIT",
+  "value_only": false,
+  "awr_beta": null,
+  "awr_max_weight": 20.0,
+  "iql_critic": "experiments/offline-rl/C9",
+  "iql_beta": 3.0,
+  "iql_max_weight": 100.0
+ },
+ "final": {
+  "eval_ce": 1.5509522831526528,
+  "eval_value_mse": 0.8657012581825256,
+  "eval_top1": 0.5054622463363387,
+  "eval_n": 601584,
+  "eval_value_explained_variance": 0.08894485112730732
+ },
+ "steps": 44526,
+ "elapsed_s": 6855.420023918152,
+ "checkpoint": "experiments/offline-rl/IQL9/model_20261007200813_episodes_44526.pth"
+}

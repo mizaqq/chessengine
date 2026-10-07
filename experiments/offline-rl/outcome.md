@@ -58,3 +58,37 @@ RLBC vs RLAWR: 0.51 over 400 games (`matrix_rl.json`).
   and none after RL. A better V (IQL) is the version of offline RL that could separate.
 - Per-update KL was 0.004-0.005, about half of the RL-from-RL runs, with rehearsal on and the 64-board batch. Both runs were
   healthy, with no alarm.
+
+# IQL (2026-10-07, change iql-pretraining)
+
+The critics were trained on whole July-2026 games: 11.4M positions, 151,576 games, 100% of non-last rows have a
+successor. 1 epoch, about 44.5k steps, about 2.3 h each. The policies are VFIT + 1 epoch on the hi4 data, as for BC1 and
+AWR1.
+
+| | V explained variance (held-out) | Gift Q−V | Safe Q−V | Gift − safe | Raw weight | Effective fraction | Ladder (95%) |
+|---|---|---|---|---|---|---|---|
+| VFIT | 0.084 | — | — | — | — | — | (prior) |
+| C7 → IQL7 (tau 0.7) | 0.071 | −0.015 | −0.009 | −0.006 | 0.98 | 0.989 | 1238 (1205-1269) |
+| C9 → IQL9 (tau 0.9) | 0.071 | −0.043 | −0.025 | −0.018 | 0.94 | 0.983 | 1222 (1187-1254) |
+| BC1 / AWR1 (reference) | 0.089 | | | | — / 1.58 | 1.0 / 0.66 | 1225 / 1248 |
+
+The gift diagnostic covers 20k held-out moves, of which 1,032 are gifts by the classifier.
+
+Matrix (400 games per pairing, seed 71, `matrix_iql.json`): IQL7 vs BC1 0.55, IQL9 vs BC1 0.54, IQL7 vs AWR1 0.48,
+IQL9 vs AWR1 0.51, IQL9 vs IQL7 0.52. This round BC1 vs AWR1 was 0.49; over 800 games AWR1 vs BC1 is 0.53.
+
+## Readings
+- **IQL does not meet the rule:** 0.48 and 0.51 vs AWR1, and ladders 1238 and 1222 against AWR1's 1248. Task 4.3 (RL from
+  IQL) is skipped.
+- **The critics learned almost nothing in one pass.**
+  - Advantages are about ±0.02, so the weights are about exp(3 × 0.02) ≈ 1. The effective fraction is 0.98-0.99, which
+    makes IQL7 and IQL9 practically behaviour cloning.
+  - Their 0.54-0.55 vs BC1 is within 2 SE, and the same round put AWR1 level with BC1.
+  - V's explained variance (0.071) is no better than VFIT's.
+  - Gifts are only marginally below safe moves (−0.006 and −0.018). The higher tau widens the gap, as the expectile
+    should.
+- **Why:** one-step TD has to carry each game's result back about 75 plies through bootstrapped targets. The paper
+  trains about 1M steps (many passes over its data); one pass leaves Q and V near their zero start (mean Q and V about
+  0.01-0.03 throughout the log). The Q loss fell (0.096 → 0.004-0.02), but mostly by predicting about 0.
+- **Process note:** the C7 diagnostic (at 13:47) already showed the under-training. The driver went on to C9 and IQL9
+  without a pause, as written; Claude had said it would check C7 at about 13:30 and did not.

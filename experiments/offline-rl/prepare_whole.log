@@ -1,0 +1,13 @@
+  games 20000, kept 19903, positions 1501673
+  games 40000, kept 39771, positions 2996571
+  games 60000, kept 59658, positions 4486629
+  games 80000, kept 79512, positions 5976927
+  games 100000, kept 99392, positions 7467006
+  games 120000, kept 119259, positions 8967840
+  games 140000, kept 139112, positions 10466845
+  games 160000, kept 158980, positions 11962067
+scanned 160508 games, kept 159487; 11396548 train / 603540 eval positions, 0 mid-game FENs
+encoding eval (603540 positions)
+  wrote 603540 rows to data/games/human_whole_eval.npz
+encoding train (11396548 positions)
+  wrote 11396548 rows to data/games/human_whole_train.npz

@@ -1,0 +1,10 @@
+{
+ "critic": "experiments/offline-rl/C7",
+ "n": 20000,
+ "v_explained_variance": 0.07130980265519826,
+ "gift_count": 1032,
+ "safe_count": 18968,
+ "gift_adv_mean": -0.015400555916130543,
+ "safe_adv_mean": -0.009020566008985043,
+ "gift_minus_safe": -0.0063799899071455
+}
