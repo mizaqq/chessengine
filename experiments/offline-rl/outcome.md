@@ -92,3 +92,28 @@ IQL9 vs AWR1 0.51, IQL9 vs IQL7 0.52. This round BC1 vs AWR1 was 0.49; over 800 
   0.01-0.03 throughout the log). The Q loss fell (0.096 → 0.004-0.02), but mostly by predicting about 0.
 - **Process note:** the C7 diagnostic (at 13:47) already showed the under-training. The driver went on to C9 and IQL9
   without a pause, as written; Claude had said it would check C7 at about 13:30 and did not.
+
+## Follow-up: is the critic under-trained? (C9X, 2026-10-08)
+
+C9X uses tau 0.9 and the VFIT start: 5 passes over the first 2.3M whole-game rows (30,523 games). That is about 45k
+steps, the same as C9, but each transition is seen 5 times. The diagnostic ran after each pass on the same 20k held-out
+moves.
+
+| Pass | V explained variance | Gift Q−V | Safe Q−V | Gift − safe |
+|---|---|---|---|---|
+| 1 | 0.009 | −0.017 | −0.013 | −0.004 |
+| 2 | 0.040 | −0.034 | −0.021 | −0.013 |
+| 3 | 0.055 | −0.043 | −0.025 | −0.017 |
+| 4 | 0.060 | −0.047 | −0.027 | −0.020 |
+| 5 | 0.063 | −0.058 | −0.031 | **−0.027** |
+| C9 (1 pass, 11.4M rows) | 0.071 | −0.043 | −0.025 | −0.018 |
+
+## Readings
+- **Under-training confirmed.** Both curves still rise at pass 5 with no plateau. Repeated passes carry the results back
+  through the games: the gift gap grows steadily and passes C9's at pass 4.
+- **The signal is still tiny for the policy step.** A gap of −0.027 at beta 3 means gifts get about exp(−0.08) ≈ 8% less
+  weight than safe moves. To steer the policy the gap would need to be several times larger, which means many more passes:
+  the paper's about 1M steps would take about 45 h here. V's explained variance (0.063, on 30k games) is still below
+  VFIT's 0.084.
+- **Verdict:** IQL learns the right thing (it ranks gifts below safe moves, more so with more training and with a higher
+  tau), but too slowly for this compute budget to change play. No policy was trained from C9X.

@@ -1,0 +1,9 @@
+=== C9X start 10:41:27
+device mps; 2300000 positions, 2299999 usable (30523 terminal)
+saved experiments/offline-rl/C9X/model_20261008131923_episodes_44925.pth
+epoch 1 {"critic":"experiments/offline-rl/C9X/epoch_1","n":20000,"v_explained_variance":0.009034238867286826,"gift_count":1032,"safe_count":18968,"gift_adv_mean":-0.016809556633234024,"safe_adv_mean":-0.012516479939222336,"gift_minus_safe":-0.004293076694011688}
+epoch 2 {"critic":"experiments/offline-rl/C9X/epoch_2","n":20000,"v_explained_variance":0.039630422566457546,"gift_count":1032,"safe_count":18968,"gift_adv_mean":-0.03394271805882454,"safe_adv_mean":-0.02111870050430298,"gift_minus_safe":-0.01282401755452156}
+epoch 3 {"critic":"experiments/offline-rl/C9X/epoch_3","n":20000,"v_explained_variance":0.054540927336104716,"gift_count":1032,"safe_count":18968,"gift_adv_mean":-0.042554549872875214,"safe_adv_mean":-0.02524561807513237,"gift_minus_safe":-0.017308931797742844}
+epoch 4 {"critic":"experiments/offline-rl/C9X/epoch_4","n":20000,"v_explained_variance":0.0595475520169787,"gift_count":1032,"safe_count":18968,"gift_adv_mean":-0.04741258546710014,"safe_adv_mean":-0.02714555896818638,"gift_minus_safe":-0.020267026498913765}
+epoch 5 {"critic":"experiments/offline-rl/C9X","n":20000,"v_explained_variance":0.06334210857608658,"gift_count":1032,"safe_count":18968,"gift_adv_mean":-0.05814182013273239,"safe_adv_mean":-0.030820056796073914,"gift_minus_safe":-0.027321763336658478}
+=== C9X all done 13:23:06

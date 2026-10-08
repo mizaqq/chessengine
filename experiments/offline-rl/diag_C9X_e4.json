@@ -1,0 +1,10 @@
+{
+ "critic": "experiments/offline-rl/C9X/epoch_4",
+ "n": 20000,
+ "v_explained_variance": 0.0595475520169787,
+ "gift_count": 1032,
+ "safe_count": 18968,
+ "gift_adv_mean": -0.04741258546710014,
+ "safe_adv_mean": -0.02714555896818638,
+ "gift_minus_safe": -0.020267026498913765
+}

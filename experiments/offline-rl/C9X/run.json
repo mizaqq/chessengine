@@ -1,0 +1,22 @@
+{
+ "config": {
+  "init_from": "experiments/offline-rl/VFIT",
+  "out": "experiments/offline-rl/C9X",
+  "train": "data/games/human_whole_train.npz",
+  "tau": 0.9,
+  "epochs": 5,
+  "batch": 256,
+  "lr": 0.0003,
+  "gamma": 0.99,
+  "alpha": 0.005,
+  "log_every": 500,
+  "max_steps": null,
+  "seed": 0,
+  "rows": 2300000,
+  "epoch_checkpoints": true,
+  "device": "auto"
+ },
+ "steps": 44925,
+ "elapsed_s": 9473.416419029236,
+ "checkpoint": "experiments/offline-rl/C9X/model_20261008131923_episodes_44925.pth"
+}
