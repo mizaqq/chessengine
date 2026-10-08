@@ -24,10 +24,10 @@
 
 ## 3. Experiment
 
-- [ ] 3.1 `experiments/vtrace/run.sh VT4`: R0 + 600, 16 boards, K = 4, `ppo_epochs` 4, `ppo_minibatches` 4, rho_bar = c_bar = 1,
+- [x] 3.1 `experiments/vtrace/run.sh VT4`: R0 + 600, 16 boards, K = 4, `ppo_epochs` 4, `ppo_minibatches` 4, rho_bar = c_bar = 1,
   lambda 0.95, rehearsal 0. Then the ladder, the gift audit and 400 games each vs B64, R0L and R0. Run it under
   `caffeinate -i` with the sandbox off. Verify all files exist.
-- [ ] 3.2 Write `experiments/vtrace/outcome.md`: the ladder, the matrix, the replay diagnostics over the run, grad norm,
+- [x] 3.2 Write `experiments/vtrace/outcome.md`: the ladder, the matrix, the replay diagnostics over the run, grad norm,
   KL, entropy, and the time per update vs B64 and R0L. Verify against "How we will know it worked".
 
 ## 4. Comprehension check with owner

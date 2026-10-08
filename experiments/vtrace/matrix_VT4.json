@@ -1,0 +1,113 @@
+{
+ "names": [
+  "VT4",
+  "B64",
+  "R0L",
+  "R0"
+ ],
+ "dirs": {
+  "VT4": "experiments/vtrace/VT4",
+  "B64": "experiments/batch/B64",
+  "R0L": "experiments/anchoring/R0L",
+  "R0": "experiments/anchoring/R0"
+ },
+ "games_per_colour": 200,
+ "seed": 73,
+ "table": {
+  "VT4": {
+   "B64": 0.39875,
+   "R0L": 0.4475,
+   "R0": 0.4725
+  },
+  "B64": {
+   "VT4": 0.6012500000000001,
+   "R0L": 0.55375,
+   "R0": 0.53
+  },
+  "R0L": {
+   "VT4": 0.5525,
+   "B64": 0.44625000000000004,
+   "R0": 0.54
+  },
+  "R0": {
+   "VT4": 0.5275000000000001,
+   "B64": 0.47,
+   "R0L": 0.45999999999999996
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "VT4",
+   "b": "B64",
+   "counts": {
+    "a_white_black_win": 99,
+    "a_black_black_win": 62,
+    "a_white_white_win": 71,
+    "a_black_draw": 23,
+    "a_black_white_win": 115,
+    "a_white_draw": 30
+   }
+  },
+  {
+   "a": "VT4",
+   "b": "R0L",
+   "counts": {
+    "a_white_black_win": 78,
+    "a_black_black_win": 63,
+    "a_black_draw": 19,
+    "a_black_white_win": 118,
+    "a_white_white_win": 91,
+    "a_white_draw": 31
+   }
+  },
+  {
+   "a": "VT4",
+   "b": "R0",
+   "counts": {
+    "a_white_white_win": 86,
+    "a_black_white_win": 96,
+    "a_white_black_win": 86,
+    "a_black_black_win": 74,
+    "a_black_draw": 30,
+    "a_white_draw": 28
+   }
+  },
+  {
+   "a": "B64",
+   "b": "R0L",
+   "counts": {
+    "a_white_black_win": 80,
+    "a_black_black_win": 97,
+    "a_white_draw": 20,
+    "a_black_white_win": 74,
+    "a_black_draw": 29,
+    "a_white_white_win": 100
+   }
+  },
+  {
+   "a": "B64",
+   "b": "R0",
+   "counts": {
+    "a_white_black_win": 74,
+    "a_black_black_win": 86,
+    "a_white_white_win": 104,
+    "a_white_draw": 22,
+    "a_black_white_win": 92,
+    "a_black_draw": 22
+   }
+  },
+  {
+   "a": "R0L",
+   "b": "R0",
+   "counts": {
+    "a_white_white_win": 102,
+    "a_black_white_win": 90,
+    "a_black_draw": 22,
+    "a_white_black_win": 68,
+    "a_black_black_win": 88,
+    "a_white_draw": 30
+   }
+  }
+ ]
+}

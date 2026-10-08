@@ -1,0 +1,29 @@
+=== VT4 train start 14:59:21
+device mps
+optimizer state restored from experiments/anchoring/R0/optimizer.pth
+done in 6527s; last log: {"episode": 600, "loss": 0.12049160152673721, "empty_masks": 0, "illegal_samples": 0, "white_wins": 12, "black_wins": 12, "draws": 8, "total_games": 32, "white_win_rate": 0.375, "black_win_rate": 0.375, "draw_rate": 0.25, "mean_entropy_raw": 0.22569146622963482, "mean_entrop
+VT4 100 rho 0.935 capped 0.195 stale 0.7498554077501446 EV 0.73 human_top1 0.39 prior_score 0.89 entropy 0.13 kl 0.016 gnorm 0.38
+VT4 200 rho 0.929 capped 0.193 stale 0.7502893518518519 EV 0.71 human_top1 0.384 prior_score 0.86 entropy 0.12 kl 0.015 gnorm 0.39
+VT4 300 rho 0.93 capped 0.193 stale 0.7504337767495662 EV 0.72 human_top1 0.388 prior_score 0.79 entropy 0.11 kl 0.016 gnorm 0.46
+VT4 400 rho 0.928 capped 0.191 stale 0.7502165752237944 EV 0.72 human_top1 0.389 prior_score 0.8 entropy 0.11 kl 0.017 gnorm 0.41
+VT4 500 rho 0.935 capped 0.181 stale 0.75 EV 0.74 human_top1 0.391 prior_score 0.82 entropy 0.1 kl 0.016 gnorm 0.4
+VT4 600 rho 0.935 capped 0.164 stale 0.7502168256721596 EV 0.7 human_top1 0.398 prior_score 0.79 entropy 0.1 kl 0.016 gnorm 0.46
+=== VT4 train done 16:48:11
+VT4              {'win': 21, 'loss': 19}  plies 1502  mate gifts/100 0.60 punished 0.8888888888888888  material gifts/100 6.66 punished 0.54  losses with punished gift 18/19  first at ply 15
+                 engine: mate gifts/100 0.80 net punished 0.9166666666666666  material gifts/100 5.13 net punished 0.6753246753246753
+  UCI_Elo 1320: +100 =26 -74  score 0.56  (266s)
+  UCI_Elo 1400: +79 =23 -98  score 0.45  (572s)
+Elo estimate 1366 (95% 1339-1395, 400 games)
+  VT4 vs B64: 0.40  (178s)
+  VT4 vs R0L: 0.45  (344s)
+  VT4 vs R0: 0.47  (515s)
+  B64 vs R0L: 0.55  (696s)
+  B64 vs R0: 0.53  (869s)
+  R0L vs R0: 0.54  (1032s)
+            VT4        B64        R0L         R0      mean
+VT4           -       0.40       0.45       0.47     0.440
+B64        0.60          -       0.55       0.53     0.562
+R0L        0.55       0.45          -       0.54     0.513
+R0         0.53       0.47       0.46          -     0.486
+6 pairings x 400 games in 1032s
+=== VT4 all done 17:15:39
