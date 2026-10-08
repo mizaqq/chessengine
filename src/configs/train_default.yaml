@@ -390,3 +390,16 @@ sil_batch: 256
 sil_loss_weight: 0.1
 sil_value_weight: 0.01
 sil_buffer: 50000
+
+# Replay with V-trace (change vtrace-replay, 2026-10-08; Espeholt et al. 2018, Hilton et al. 2021). With
+# replay_rollouts K > 1 every update trains on the newest rollout plus the K - 1 before it: the current network
+# re-evaluates the old plies, V-trace corrects advantages and value targets with capped ratios pi/mu, and the
+# PPO clip is taken around the policy at the start of the update while each ply is weighted by
+# min(vtrace_rho_bar, pi_start/mu). With every ratio 1 this is exactly GAE + today's PPO. Larger K = a bigger
+# batch from the same games, but older data. vtrace_rho_bar: the policy-gradient/TD cap (IMPALA found 1 best;
+# larger = less biased, noisier); vtrace_c_bar (<= rho_bar): the trace cap, how far corrections propagate back.
+# Pair K with ppo_epochs = 4 / K to keep each ply's total passes. Shared network only; not with exploiter/PPG (SIL is fine).
+# Log: replay_rho_mean, replay_rho_clipped, replay_stale_share.
+replay_rollouts: 1
+vtrace_rho_bar: 1.0
+vtrace_c_bar: 1.0

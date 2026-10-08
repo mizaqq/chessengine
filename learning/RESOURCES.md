@@ -448,6 +448,20 @@ reach for it. Prune anything that turns out shallow or wrong.
     alpha 0.005; exponentiated advantages clipped at 100. Fig. 3: "Estimating a larger expectile tau is crucial" on
     AntMaze.
 
+- [Paper: "IMPALA: Scalable Distributed Deep-RL with Importance Weighted Actor-Learner Architectures" — Espeholt et al. (2018)](https://arxiv.org/abs/1802.01561)
+  Read 2026-10-08 (§4 V-trace, §5.3 replay). The V-trace target is
+  v_s = V(x_s) + sum_t gamma^(t-s) (prod_{i<t} c_i) rho_t (r_t + gamma V(x_{t+1}) − V(x_t)), with
+  rho_t = min(rho_bar, pi/mu) and c_i = min(c_bar, pi/mu); with lambda, c_i = lambda min(c_bar, pi/mu) (Remark 2).
+  "In the on-policy case ... V-trace reduces to the on-policy n-steps Bellman target." The policy gradient is
+  rho_s grad log pi(a_s|x_s) (r_s + gamma v_{s+1} − V(x_s)). "rho_bar impacts the nature of the value function we
+  converge to, whereas c_bar impacts the speed". Of rho_bar in [1, 10, 100], 1 worked best. With replay (50% of each
+  batch drawn from a buffer), "V-trace is the only variant that consistently benefits from adding experience replay".
+  Use for: reusing the last few rollouts (a bigger effective batch without more games).
+- [Paper: "Batch size-invariance for policy optimization" — Hilton, Cobbe & Schulman (2021)](https://arxiv.org/abs/2110.00641)
+  Read 2026-10-08 (abstract only). It decouples "the proximal policy (which governs the magnitude of policy updates)
+  from the behavior policy (which handles off-policy corrections)", which "permits more effective utilization of
+  aged or stale training data". Use for: combining PPO's clip with replayed rollouts.
+
 ## Wisdom (Communities)
 
 <!-- Places to test understanding against practitioners. Optional. -->

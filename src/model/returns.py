@@ -116,3 +116,69 @@ def compute_gae_for_model(
         phi_next = torch.where(is_mine, phi, phi_next)
 
     return advantages, targets
+
+
+def compute_vtrace_for_model(
+    steps: list[StepRecord],
+    model_id: int,
+    bootstrap_value: torch.Tensor,
+    gamma: float,
+    lam: float,
+    final_material: torch.Tensor,
+    values: list[torch.Tensor],
+    log_ratio: list[torch.Tensor],
+    rho_bar: float = 1.0,
+    c_bar: float = 1.0,
+    shaping_scale: float = 1.0,
+) -> tuple[list[torch.Tensor], list[torch.Tensor], list[torch.Tensor]]:
+    """V-trace (Espeholt et al. 2018, eq. 1 with Remark 2's lambda) for one model's own steps of a
+    possibly stale rollout (change vtrace-replay).
+
+    The same walk as `compute_gae_for_model`, but with the current values `values[i]` instead of the
+    stored `old_value`, and the per-step log importance ratio log pi(a)/mu(a):
+        rho_t   = min(rho_bar, ratio_t),   c_t = lam * min(c_bar, ratio_t)
+        delta_t = shaped_t + gamma * V(next own position) - V(s_t)
+        d_t     = rho_t * delta_t + gamma * c_t * d_(next own step)      target v_t = V(s_t) + d_t
+        A_t     = delta_t + gamma * lam * d_(next own step)              (rho_t enters the loss, not A_t)
+    With every ratio 1, d_t and A_t are exactly GAE's advantage and v_t its target.
+
+    Returns:
+        (advantages, targets, rhos): lists of [num_envs] tensors; entries at opponent steps are 0.
+    """
+    sign = 1.0 if model_id == WHITE else -1.0
+    next_value = bootstrap_value.clone()
+    d_next = torch.zeros_like(bootstrap_value)
+    phi_next = sign * final_material.clone()
+    advantages, targets, rhos = [None] * len(steps), [None] * len(steps), [None] * len(steps)
+
+    for i in reversed(range(len(steps))):
+        step = steps[i]
+        is_mine = step.player == model_id
+        done_f = step.done.float()
+        terminal_r = step.terminal_r_white if model_id == WHITE else step.terminal_r_black
+
+        next_value = next_value * (1.0 - done_f) + terminal_r
+        d_next = d_next * (1.0 - done_f)
+        phi_next = phi_next * (1.0 - done_f)
+
+        phi = sign * step.potential_white
+        shaped = shaping_scale * (gamma * phi_next - phi)
+        if step.penalty is not None:
+            shaped = shaped + step.penalty
+        v = values[i]
+        ratio = torch.exp(log_ratio[i])
+        rho = torch.clamp(ratio, max=rho_bar)
+        c = lam * torch.clamp(ratio, max=c_bar)
+        delta = shaped + gamma * next_value - v
+        d = rho * delta + gamma * c * d_next
+        adv = delta + gamma * lam * d_next
+
+        zero = torch.zeros_like(d)
+        advantages[i] = torch.where(is_mine, adv, zero)
+        targets[i] = torch.where(is_mine, v + d, zero)
+        rhos[i] = torch.where(is_mine, rho, zero)
+        d_next = torch.where(is_mine, d, d_next)
+        next_value = torch.where(is_mine, v, next_value)
+        phi_next = torch.where(is_mine, phi, phi_next)
+
+    return advantages, targets, rhos

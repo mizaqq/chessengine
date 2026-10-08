@@ -473,13 +473,15 @@ def explained_variance(target, old_value):
     return float(1.0 - (target - old_value).var(unbiased=False) / var)
 
 
-def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None, flag="learner"):
+def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None, flag="learner", extra=None):
     """Concatenate one side's own-step tensors over the rollout; None if it never moved.
 
     `flag`: the StepRecord mask that marks whose plies these are, `learner` (the default; None
-    = every ply is the learner's) or `exploiter` (None = the exploiter never moved)."""
+    = every ply is the learner's) or `exploiter` (None = the exploiter never moved).
+    `extra`: {key: per-step list of [num_envs] tensors} gathered the same way (replay weights)."""
     keys = ("obs", "legal_mask", "action", "old_log_prob", "old_value", "entropy", "num_legal")
-    parts = {k: [] for k in keys + ("adv", "target", "is_puzzle")}
+    extra = extra or {}
+    parts = {k: [] for k in keys + ("adv", "target", "is_puzzle") + tuple(extra)}
     for i, step in enumerate(steps_data):
         is_mine = step.player == model_id
         rows = getattr(step, flag)
@@ -493,6 +495,8 @@ def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None
             parts[k].append(getattr(step, k)[is_mine])
         parts["adv"].append(advantages[i][is_mine])
         parts["target"].append(targets[i][is_mine])
+        for k, vals in extra.items():
+            parts[k].append(vals[i][is_mine])
         parts["is_puzzle"].append(
             puzzle_env_mask[is_mine] if puzzle_env_mask is not None
             else torch.zeros(int(is_mine.sum()), dtype=torch.bool)
@@ -546,15 +550,21 @@ def _minibatch_indices(n, minibatches, generator=None):
     return list(torch.tensor_split(perm, min(minibatches, n)))
 
 
-def ppo_policy_loss(new_log_prob, old_log_prob, advantages, clip_epsilon):
+def ppo_policy_loss(new_log_prob, old_log_prob, advantages, clip_epsilon, weight=None):
     """Clipped surrogate (Schulman et al. 2017, eq. 7); `clip_epsilon=None` = plain
     ratio * A, whose gradient at theta = theta_old is the REINFORCE gradient.
-    Returns (loss, ratio)."""
+    `weight` (change vtrace-replay, decoupled PPO of Hilton et al. 2021): a per-sample
+    behaviour correction rho = min(rho_bar, pi_start / mu) multiplying each term, with
+    `old_log_prob` then the proximal policy pi_start. Returns (loss, ratio)."""
     ratio = torch.exp(new_log_prob - old_log_prob)
     if clip_epsilon is None:
-        return -(ratio * advantages).mean(), ratio
-    clipped = torch.clamp(ratio, 1.0 - clip_epsilon, 1.0 + clip_epsilon)
-    return -torch.min(ratio * advantages, clipped * advantages).mean(), ratio
+        terms = ratio * advantages
+    else:
+        clipped = torch.clamp(ratio, 1.0 - clip_epsilon, 1.0 + clip_epsilon)
+        terms = torch.min(ratio * advantages, clipped * advantages)
+    if weight is not None:
+        terms = weight * terms
+    return -terms.mean(), ratio
 
 
 def prior_kl_to(probs, prior_model, obs, legal_mask):
@@ -662,7 +672,8 @@ def update_model(
             adv = batch["adv"][idx]
             if normalize_advantage:
                 adv = (adv - adv.mean()) / (adv.std(unbiased=False) + 1e-8) if len(adv) > 1 else torch.zeros_like(adv)
-            policy_loss, ratio = ppo_policy_loss(new_log_prob, batch["old_log_prob"][idx], adv, clip_epsilon)
+            policy_loss, ratio = ppo_policy_loss(new_log_prob, batch["old_log_prob"][idx], adv, clip_epsilon,
+                                                 weight=batch["is_weight"][idx] if "is_weight" in batch else None)
             from src.model.value import value_loss as _vloss
             value_loss = _vloss(value, v_logits, batch["target"][idx], model)
             norm_ent = normalized_entropy(dist.entropy(), batch["num_legal"][idx])
@@ -782,6 +793,7 @@ def run_chess_training(
     exploiter=None,
     ppg=None,
     value_warmup_updates=0,
+    replay=None,
 ):
     """Run A2C or PPO self-play.
 
@@ -858,6 +870,15 @@ def run_chess_training(
 
     if ppg is not None and not shared:
         raise ValueError("ppg needs the shared network")
+    replay_buf = None
+    if replay is not None and int(replay.get("rollouts", 1)) > 1:
+        # SIL keeps its own buffer and step after the PPO update, so it combines with replay unchanged.
+        if not shared or exploiter is not None or ppg is not None:
+            raise ValueError("replay_rollouts > 1 needs the shared network and no exploiter or PPG")
+        from src.training.replay import RolloutReplay
+        replay_buf = RolloutReplay(int(replay["rollouts"]), float(replay.get("rho_bar", 1.0)),
+                                   float(replay.get("c_bar", 1.0)))
+    replay_last = {}
     from src.training.ppg import PPGBuffer
     ppg_state = {"buffer": PPGBuffer(), "phases": 0, "last": {"ppg_value_loss": None, "ppg_policy_kl": None}}
 
@@ -982,6 +1003,12 @@ def run_chess_training(
         if shared:
             # One batch of both colours' own steps, one optimizer.
             batch = _concat_batches([g_w, g_b])
+            if replay_buf is not None:
+                # Change vtrace-replay: the newest rollout plus the K - 1 before it, re-evaluated by the
+                # current network, V-trace advantages and targets, decoupled-PPO weights.
+                replay_buf.add(steps_data, env_step, episode)
+                batch, replay_last = replay_buf.batch(white_model, gamma=gamma, lam=lam, shaping_scale=shaping_scale,
+                                                      puzzle_env_mask=puzzle_env_mask)
             updates = [update_model(white_model, optimizer_white, batch, **update_kwargs)]
             if batch is not None and bn_refresh:
                 refresh_norm_stats(white_model, batch["obs"], batch["legal_mask"])
@@ -1091,6 +1118,8 @@ def run_chess_training(
                 summary.update({f"pool_weight_{n}": w for n, w in pool.pool.weights().items()})
             if ppg is not None:
                 summary.update({"ppg_phases": ppg_state["phases"], **ppg_state["last"]})
+            if replay_buf is not None:
+                summary.update(replay_last)
             if exploiter is not None:
                 last = getattr(exploiter, "last_update", {}) or {}
                 summary.update({"exploiter_age": exploiter.age, "exploiter_resets": exploiter.resets,

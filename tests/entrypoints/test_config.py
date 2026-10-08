@@ -434,3 +434,14 @@ def test_value_learning_resolvers():
     assert value_head_config({"value_bins": 51})["value_bins"] == 51
     with pytest.raises(ValueError):
         value_head_config({"value_bins": 51, "value_min": 1.0, "value_max": 0.0})
+
+
+def test_replay_resolver():
+    from src.entrypoints.train import resolve_replay
+    assert resolve_replay({}) is None
+    assert resolve_replay({"replay_rollouts": 1}) is None
+    assert resolve_replay({"replay_rollouts": 4}) == {"rollouts": 4, "rho_bar": 1.0, "c_bar": 1.0}
+    for bad in ({"replay_rollouts": 0}, {"replay_rollouts": 4, "vtrace_c_bar": 2.0},
+                {"replay_rollouts": 4, "shared_network": False}):
+        with pytest.raises(ValueError):
+            resolve_replay(bad)

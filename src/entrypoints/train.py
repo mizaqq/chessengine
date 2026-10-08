@@ -245,6 +245,22 @@ def resolve_ppg(config: Dict[str, Any]):
     return out
 
 
+def resolve_replay(config: Dict[str, Any]):
+    """Replay of the last K rollouts with V-trace (change vtrace-replay, Espeholt et al. 2018); None when
+    `replay_rollouts` is 1 (today's on-policy PPO)."""
+    k = config.get("replay_rollouts", 1); k = 1 if k is None else int(k)
+    rho_bar, c_bar = float(config.get("vtrace_rho_bar", 1.0)), float(config.get("vtrace_c_bar", 1.0))
+    if k < 1:
+        raise ValueError(f"replay_rollouts must be >= 1, got {k}")
+    if rho_bar <= 0 or c_bar <= 0 or c_bar > rho_bar:
+        raise ValueError("vtrace_rho_bar and vtrace_c_bar must be > 0 with c_bar <= rho_bar (IMPALA: rho_bar >= c_bar)")
+    if k == 1:
+        return None
+    if not bool(config.get("shared_network", True)):
+        raise ValueError("replay_rollouts > 1 requires shared_network")
+    return {"rollouts": k, "rho_bar": rho_bar, "c_bar": c_bar}
+
+
 def value_head_config(config: Dict[str, Any]) -> Dict[str, Any]:
     """Value head settings (change value-learning): 1 bin = scalar MSE head; > 1 = HL-Gauss."""
     bins = int(config.get("value_bins", 1) or 1)
@@ -665,6 +681,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     sparring = resolve_sparring(config, num_puzzle_envs + num_finish_envs)
     exploiter_spec = resolve_exploiter(config, num_puzzle_envs + num_finish_envs)
     ppg = resolve_ppg(config)
+    replay = resolve_replay(config)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
         finish_sampler = resolve_finish_boards({**config, "finish_boards": 1}, num_puzzle_envs)[0]
@@ -781,6 +798,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             exploiter=exploiter,
             ppg=ppg,
             value_warmup_updates=int(config.get("value_warmup_updates", 0) or 0),
+            replay=replay,
         )
     finally:
         if sparring is not None:
