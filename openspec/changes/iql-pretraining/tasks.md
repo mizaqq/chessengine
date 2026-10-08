@@ -42,6 +42,11 @@
 - [x] 4.3 (Skipped 2026-10-07: IQL7 0.48 and IQL9 0.51 vs AWR1, ladders 1238/1222 < 1248; the critics stayed near zero after one pass.) Only if an IQL arm meets the rule: the RL recipe from it, as in awr-pretraining task 2.3, compared with
   RLAWR (1328). Otherwise record that it was skipped and why.
 
+- [ ] 4.4 Follow-up (2026-10-08, owner: "okay"): is the critic under-trained? Add `--rows` and `--epoch-checkpoints` to
+  `iql_critic.py` (test: a cut game's last kept row drops out). Train C9X: tau 0.9, 5 passes over the first 2.3M rows,
+  with the diagnostic after each pass. No policy. Verify that `diag_C9X_e1..e5.json` exist, and record the trend in
+  outcome.md.
+
 ## 5. Comprehension check with owner
 
 - [ ] 5.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*):

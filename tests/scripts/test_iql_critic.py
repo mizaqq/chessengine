@@ -84,3 +84,14 @@ def test_diagnose_reports_the_fields(tmp_path):
     for k in ("v_explained_variance", "gift_adv_mean", "gift_count", "safe_adv_mean", "safe_count", "gift_minus_safe"):
         assert k in res
     assert res["gift_count"] == 1 and res["safe_count"] == 2
+
+
+def test_rows_cut_drops_the_cut_games_last_kept_row(tmp_path):
+    from scripts.iql_critic import load_transitions
+    from scripts.prepare_games import Sample
+    import random
+    samples = [Sample(chess.STARTING_FEN, "e2e4", 1, 1.0, g, ply=p, last=(p == 2)) for g in (0, 1) for p in range(3)]
+    arrays = encode(samples, whole=True)
+    np.savez(tmp_path / "t.npz", **arrays)
+    d = load_transitions(tmp_path / "t.npz", rows=5)        # game 1 cut after its ply 1
+    assert d["rows"].tolist() == [0, 1, 2, 3]               # row 4 (game 1, ply 1) has no successor

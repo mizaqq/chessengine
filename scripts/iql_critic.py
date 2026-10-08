@@ -76,9 +76,11 @@ def critic_losses(online, target, obs, action, r, last, next_obs, tau, gamma):
     return q_loss, v_loss, stats
 
 
-def load_transitions(path):
+def load_transitions(path, rows=None):
+    """`rows` keeps only the first N rows (whole games stay in order; the cut game's final kept row has no
+    successor and is not last, so it drops out of the usable set)."""
     d = np.load(path)
-    data = {k: d[k] for k in ("obs", "nop", "action", "z", "game", "ply", "last")}
+    data = {k: d[k][:rows] if rows else d[k] for k in ("obs", "nop", "action", "z", "game", "ply", "last")}
     succ = has_successor(data["game"], data["ply"], data["last"])
     data["succ"] = succ
     data["rows"] = np.flatnonzero(succ | data["last"])        # rows with a usable target
@@ -109,13 +111,15 @@ def main():
     ap.add_argument("--log-every", type=int, default=500)
     ap.add_argument("--max-steps", type=int, default=None)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--rows", type=int, default=None, help="use only the first N rows (more passes on less data)")
+    ap.add_argument("--epoch-checkpoints", action="store_true", help="save the target critic after every epoch")
     ap.add_argument("--device", default="auto")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed); rng = np.random.default_rng(args.seed)
     from src.model.device import resolve_device
     device = resolve_device(args.device)
-    data = load_transitions(args.train)
+    data = load_transitions(args.train, args.rows)
     rows = data["rows"]
     print(f"device {device}; {len(data['action'])} positions, {len(rows)} usable "
           f"({int(data['last'][rows].sum())} terminal)", flush=True)
@@ -126,7 +130,9 @@ def main():
     opt = torch.optim.Adam(online.parameters(), lr=args.lr)
     args.out.mkdir(parents=True, exist_ok=True)
     log, step, t0 = [], 0, time.time()
-    for _ in range(args.epochs):
+    for epoch in range(args.epochs):
+        if args.epoch_checkpoints and epoch > 0:
+            save_model(target.eval(), args.out / f"epoch_{epoch}", updates=step)
         order = rows[rng.permutation(len(rows))]
         for start in range(0, len(order), args.batch):
             obs, action, r, last, next_obs = batch(data, order[start:start + args.batch])
