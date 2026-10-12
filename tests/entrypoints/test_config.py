@@ -445,3 +445,12 @@ def test_replay_resolver():
                 {"replay_rollouts": 4, "shared_network": False}):
         with pytest.raises(ValueError):
             resolve_replay(bad)
+
+
+def test_rnd_resolver():
+    from src.entrypoints.train import resolve_rnd
+    assert resolve_rnd({}) is None
+    assert resolve_rnd({"rnd_coef": 0.01}) == {"coef": 0.01, "fraction": 0.25, "lr": 1e-4}
+    for bad in ({"rnd_coef": -1}, {"rnd_coef": 0.01, "rnd_predictor_fraction": 0}):
+        with pytest.raises(ValueError):
+            resolve_rnd(bad)

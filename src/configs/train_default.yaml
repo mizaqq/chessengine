@@ -403,3 +403,15 @@ sil_buffer: 50000
 replay_rollouts: 1
 vtrace_rho_bar: 1.0
 vtrace_c_bar: 1.0
+
+# Novelty bonus by Random Network Distillation (change rnd-exploration, 2026-10-09; Burda et al. 2018). A frozen
+# random CNN and a trained predictor see each position (whitened, clipped to +-5); the predictor's squared error is
+# high on positions unlike those trained on. Each learner move on a non-puzzle board gains rnd_coef * that novelty
+# (normalised by a running std of discounted novelty sums) for the position it created; game-ending moves gain 0.
+# 0 = off. 0.5 is about 0.4 per game at the start (a win is +2), fading as positions become familiar: larger values make novelty compete with winning, so the
+# learner may trade material for unusual positions; tiny values change nothing. rnd_predictor_fraction: share of
+# each update's learner positions the predictor trains on (paper 0.25); higher = novelty fades faster.
+# Log: rnd_bonus_mean, rnd_reward_per_game, rnd_loss; distinct_positions is logged for every run.
+rnd_coef: 0.0
+rnd_predictor_fraction: 0.25
+rnd_lr: 0.0001

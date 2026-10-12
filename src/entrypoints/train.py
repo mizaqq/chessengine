@@ -261,6 +261,18 @@ def resolve_replay(config: Dict[str, Any]):
     return {"rollouts": k, "rho_bar": rho_bar, "c_bar": c_bar}
 
 
+def resolve_rnd(config: Dict[str, Any]):
+    """Random Network Distillation novelty bonus (change rnd-exploration, Burda et al. 2018); None when
+    `rnd_coef` is 0."""
+    coef = float(config.get("rnd_coef", 0.0) or 0.0)
+    frac, lr = float(config.get("rnd_predictor_fraction", 0.25)), float(config.get("rnd_lr", 1e-4))
+    if coef < 0 or not 0 < frac <= 1 or lr <= 0:
+        raise ValueError("rnd_coef must be >= 0, rnd_predictor_fraction in (0, 1], rnd_lr > 0")
+    if coef == 0:
+        return None
+    return {"coef": coef, "fraction": frac, "lr": lr}
+
+
 def value_head_config(config: Dict[str, Any]) -> Dict[str, Any]:
     """Value head settings (change value-learning): 1 bin = scalar MSE head; > 1 = HL-Gauss."""
     bins = int(config.get("value_bins", 1) or 1)
@@ -682,6 +694,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     exploiter_spec = resolve_exploiter(config, num_puzzle_envs + num_finish_envs)
     ppg = resolve_ppg(config)
     replay = resolve_replay(config)
+    rnd = resolve_rnd(config)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
         finish_sampler = resolve_finish_boards({**config, "finish_boards": 1}, num_puzzle_envs)[0]
@@ -799,6 +812,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             ppg=ppg,
             value_warmup_updates=int(config.get("value_warmup_updates", 0) or 0),
             replay=replay,
+            rnd=rnd,
         )
     finally:
         if sparring is not None:

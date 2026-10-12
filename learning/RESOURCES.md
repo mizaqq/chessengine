@@ -462,6 +462,16 @@ reach for it. Prune anything that turns out shallow or wrong.
   from the behavior policy (which handles off-policy corrections)", which "permits more effective utilization of
   aged or stale training data". Use for: combining PPO's clip with replayed rollouts.
 
+- [Paper: "Exploration by Random Network Distillation" — Burda, Edwards, Storkey & Klimov (2018)](https://arxiv.org/abs/1810.12894)
+  Read 2026-10-09 (§2.2-2.4, §3, Table 5). "A fixed and randomly initialized target network which sets the prediction
+  problem, and a predictor network trained on data collected by the agent"; the bonus is the predictor's MSE, which is
+  "higher for novel states". Unlike forward-dynamics curiosity, it avoids the "noisy-TV" problem, since "the target
+  network can be chosen to be deterministic and inside the model-class of the predictor". Intrinsic rewards are
+  normalised "by dividing it by a running estimate of the standard deviations of the intrinsic returns". Observations
+  are whitened and clipped to [-5, 5] for the RND networks only. Two value heads V = V_E + V_I. Table 5: extrinsic
+  coefficient 2, intrinsic 1, a predictor trained on 25% of experience, gamma_E 0.999, gamma_I 0.99, PPO lr 1e-4,
+  lambda 0.95. Use for: an exploration bonus against the entropy narrowing in self-play.
+
 ## Wisdom (Communities)
 
 <!-- Places to test understanding against practitioners. Optional. -->

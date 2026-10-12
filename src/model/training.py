@@ -794,6 +794,7 @@ def run_chess_training(
     ppg=None,
     value_warmup_updates=0,
     replay=None,
+    rnd=None,
 ):
     """Run A2C or PPO self-play.
 
@@ -879,6 +880,11 @@ def run_chess_training(
         replay_buf = RolloutReplay(int(replay["rollouts"]), float(replay.get("rho_bar", 1.0)),
                                    float(replay.get("c_bar", 1.0)))
     replay_last = {}
+    rnd_state = None
+    if rnd is not None and float(rnd.get("coef", 0)) > 0:
+        from src.training.rnd import RND
+        rnd_state = {"net": RND(lr=float(rnd.get("lr", 1e-4)), device=white_model.conv_input[0].weight.device),
+                     "coef": float(rnd["coef"]), "fraction": float(rnd.get("fraction", 0.25)), "last": {}}
     from src.training.ppg import PPGBuffer
     ppg_state = {"buffer": PPGBuffer(), "phases": 0, "last": {"ppg_value_loss": None, "ppg_policy_kl": None}}
 
@@ -968,6 +974,15 @@ def run_chess_training(
             sparring=sparring,
             exploiter=exploiter,
         )
+
+        from src.training.rnd import add_rnd_bonus, distinct_positions
+        rollout_distinct = distinct_positions(steps_data)
+        if rnd_state is not None:
+            # Change rnd-exploration: coef * novelty of the position each learner move created, added to the
+            # per-ply reward term before GAE; the predictor trains on a sample of those positions.
+            final_obs = orient(env_step.obs, env_step.current_player) if shared else env_step.obs
+            rnd_state["last"] = add_rnd_bonus(steps_data, final_obs, rnd_state["net"], rnd_state["coef"],
+                                              puzzle_env_mask, train_fraction=rnd_state["fraction"])
 
         bootstrap_white = _compute_bootstrap(
             env_step, white_model, black_model, model_id=WHITE, oriented=shared
@@ -1120,6 +1135,9 @@ def run_chess_training(
                 summary.update({"ppg_phases": ppg_state["phases"], **ppg_state["last"]})
             if replay_buf is not None:
                 summary.update(replay_last)
+            summary["distinct_positions"] = rollout_distinct
+            if rnd_state is not None:
+                summary.update(rnd_state["last"])
             if exploiter is not None:
                 last = getattr(exploiter, "last_update", {}) or {}
                 summary.update({"exploiter_age": exploiter.age, "exploiter_resets": exploiter.resets,
