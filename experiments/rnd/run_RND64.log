@@ -1,0 +1,25 @@
+=== RND64 train start 10:41:47
+device mps
+optimizer state restored from experiments/anchoring/R0/optimizer.pth
+done in 10805s; last log: {"episode": 600, "loss": 0.2083807559683919, "empty_masks": 0, "illegal_samples": 0, "white_wins": 47, "black_wins": 38, "draws": 34, "total_games": 119, "white_win_rate": 0.3949579831932773, "black_win_rate": 0.31932773109243695, "draw_rate": 0.2857142857142857, "mean_entr
+RND64 100 bonus 0.002 per_game 0.027 rnd_loss 0.00011 distinct 0.985 human_top1 0.424 prior_score 0.85 entropy 0.18 kl 0.009 gnorm 0.42
+RND64 200 bonus 0.002 per_game 0.03 rnd_loss 9e-05 distinct 0.982 human_top1 0.414 prior_score 0.81 entropy 0.18 kl 0.011 gnorm 0.41
+RND64 300 bonus 0.003 per_game 0.032 rnd_loss 9e-05 distinct 0.98 human_top1 0.418 prior_score 0.91 entropy 0.17 kl 0.011 gnorm 0.44
+RND64 400 bonus 0.003 per_game 0.032 rnd_loss 8e-05 distinct 0.965 human_top1 0.422 prior_score 0.81 entropy 0.17 kl 0.01 gnorm 0.45
+RND64 500 bonus 0.003 per_game 0.036 rnd_loss 7e-05 distinct 0.978 human_top1 0.429 prior_score 0.81 entropy 0.16 kl 0.013 gnorm 0.4
+RND64 600 bonus 0.003 per_game 0.032 rnd_loss 7e-05 distinct 0.971 human_top1 0.427 prior_score 0.84 entropy 0.15 kl 0.013 gnorm 0.43
+=== RND64 train done 13:41:58
+RND64            {'win': 22, 'draw': 5, 'loss': 13}  plies 2032  mate gifts/100 0.44 punished 0.8888888888888888  material gifts/100 5.71 punished 0.5603448275862069  losses with punished gift 13/13  first at ply 15
+                 engine: mate gifts/100 0.69 net punished 0.6428571428571429  material gifts/100 3.94 net punished 0.8
+  UCI_Elo 1320: +115 =10 -75  score 0.60  (214s)
+  UCI_Elo 1400: +92 =21 -87  score 0.51  (497s)
+Elo estimate 1400 (95% 1368-1435, 400 games)
+  RND64 vs B64: 0.43  (186s)
+  RND64 vs R0: 0.60  (361s)
+  B64 vs R0: 0.60  (537s)
+            RND64        B64         R0      mean
+RND64           -       0.43       0.60     0.516
+B64          0.57          -       0.60     0.586
+R0           0.40       0.40          -     0.398
+3 pairings x 400 games in 537s
+=== RND64 all done 14:00:12

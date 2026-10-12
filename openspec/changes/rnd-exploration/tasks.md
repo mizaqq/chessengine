@@ -21,9 +21,9 @@
 
 ## 3. Experiment
 
-- [ ] 3.1 `experiments/rnd/run.sh`: RND64 = R0 + 600, B64 layout, `rnd_coef` 0.5, then the ladder, the gift audit
+- [x] 3.1 `experiments/rnd/run.sh`: RND64 = R0 + 600, B64 layout, `rnd_coef` 0.5, then the ladder, the gift audit
   and 400 games vs B64 and R0. Run it under `caffeinate -i` with the sandbox off. Verify all files exist.
-- [ ] 3.2 Write `experiments/rnd/outcome.md`: strength, entropy and `distinct_positions` vs B64, the bonus per game,
+- [x] 3.2 Write `experiments/rnd/outcome.md`: strength, entropy and `distinct_positions` vs B64, the bonus per game,
   gifts, and the verdict.
 
 ## 4. Comprehension check with owner
