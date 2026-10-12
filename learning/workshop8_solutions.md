@@ -52,6 +52,11 @@ MY_ADV_2 = 1.88                           # rho weights the loss, not the advant
 # ply 0: delta = 0.99 * 0.1 - 0.2 = -0.101; rho = 1, c = 0.95; d = -0.101 + 0.99 * 0.95 * 0.47 = 0.341
 MY_TARGET_0 = 0.2 + 0.341                 # 0.541
 MY_TARGET_0_FRESH = 0.2 + (-0.101 + 0.99 * 0.95 * 1.88)   # 1.867
+```
+
+## diagnose
+
+```python
 MY_DATA_WAS_STALE = False                 # rho mean 0.93
 MY_STEPS_USED = 7.7
 MY_WHY_STOP = "kl_guard"                  # it fired in every update
