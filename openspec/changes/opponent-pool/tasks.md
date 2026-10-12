@@ -12,8 +12,10 @@
 ## 3. Run and record
 
 - [x] 3.1 Smoke run (4 updates) confirms pool keys in the log and step time; long run 800 updates from M34 seed 42 in the background with games, finishes, win matrix (prior, M34, new) appended; `experiments/opponent-pool/`.
-- [ ] 3.2 Read the run in the morning against the dials in proposal.md; outcome.md; RESOURCES already cites Bansal 2017; NOTES section on opponent sampling; learning record if understanding is demonstrated.
+- [x] 3.2 Read the run in the morning against the dials in proposal.md; outcome.md; RESOURCES already cites Bansal 2017; NOTES section on opponent sampling; learning record if understanding is demonstrated.
 
 ## 4. Comprehension check with owner
 
-- [ ] 4.1 Trace by hand (CLAUDE.md): given a 4-ply rollout on a pool board with the learner as black, state which plies reach the batch and what the bootstrap value is at the end; then run the test from 2.1 and compare.
+- [x] 4.1 Trace by hand (CLAUDE.md): given a 4-ply rollout on a pool board with the learner as black, state which plies reach the batch and what the bootstrap value is at the end; then run the test from 2.1 and compare.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 2 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

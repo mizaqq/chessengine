@@ -7,7 +7,9 @@
 - [x] 2.2 Config `stop_below_prior` (default 0.5) / `stop_patience` (default 2); only active when `prior_eval_games > 0`.
 
 ## 3. Experiment
-- [ ] 3.1 Driver `experiments/width/run_long256c.sh`: LONG256 + 600, lr 5e-5, target_kl 0.03, alarm on; games, finishes, audit, matrix vs LONG256. Record `experiments/width/outcome.md`.
+- [x] 3.1 Driver `experiments/width/run_long256c.sh`: LONG256 + 600, lr 5e-5, target_kl 0.03, alarm on; games, finishes, audit, matrix vs LONG256. Record `experiments/width/outcome.md`.
 
 ## 4. Comprehension
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md "Diagnose from symptoms"): given LONG256B's KL / clip / policy-loss series, say which of the two guards would have fired first and at which update, then check against the logs.
+- [x] 4.1 Comprehension check with owner (CLAUDE.md "Diagnose from symptoms"): given LONG256B's KL / clip / policy-loss series, say which of the two guards would have fired first and at which update, then check against the logs.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 2 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

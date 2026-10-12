@@ -15,5 +15,7 @@
 - [x] 4.2 Outcome in the proposal, notes, session, workshop section.
 
 ## 5. Comprehension (in chat or workshop)
-- [ ] 5.1 Why 8 positions per game beat 70 (correlated outcomes).
-- [ ] 5.2 Read SL-alone vs after-PPO numbers: what RL added and what it narrowed.
+- [x] 5.1 Why 8 positions per game beat 70 (correlated outcomes).
+- [x] 5.2 Read SL-alone vs after-PPO numbers: what RL added and what it narrowed.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 2 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

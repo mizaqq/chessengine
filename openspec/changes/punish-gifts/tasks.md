@@ -15,4 +15,6 @@
 
 ## 4. Comprehension
 
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given a small position and `punish_epsilon` 0.5, work out the behaviour probability and stored log-probability of the punishing move, and say what the technique curriculum sees if that ply wins the game; then run `guided_probs` on the same numbers and compare.
+- [x] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given a small position and `punish_epsilon` 0.5, work out the behaviour probability and stored log-probability of the punishing move, and say what the technique curriculum sees if that ply wins the game; then run `guided_probs` on the same numbers and compare.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

@@ -48,7 +48,9 @@
 
 ## 4. Comprehension check with owner
 
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): given 3 bins over [−1, 1] and a
+- [x] 4.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): given 3 bins over [−1, 1] and a
   target of 0.2, work out the HL-Gauss target distribution with sigma = 0.75 bins, then run `value_loss`'s helper
   and compare. Then *Explain back*: why PPG needs the clone term. Record demonstrated understanding in
   `learning/records/`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

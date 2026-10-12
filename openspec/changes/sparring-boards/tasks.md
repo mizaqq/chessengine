@@ -53,17 +53,19 @@
   opponent_pool_boards=5`, then SPAR vs PLAIN over 200 games. Verify that the outcome records the verdict. If
   SPAR does not meet the rule, record that PLAIN was skipped and why.
 
-- [ ] 4.2 (Skipped 2026-09-29: SPAR vs PLAIN 0.49, the condition was not met.) Only if SPAR beats PLAIN head to head: implement adaptive strength (`sparring_raise_score`,
+- [x] 4.2 (Skipped 2026-09-29: SPAR vs PLAIN 0.49, the condition was not met.) Only if SPAR beats PLAIN head to head: implement adaptive strength (`sparring_raise_score`,
   `sparring_raise_step`, `sparring_window`; off by default; `sparring_elo` in each log entry). Verify with tests
   for both spec scenarios (a raise after a full window of 0.56; no raise after 150 games at 0.70) and that the
   engine is reconfigured.
-- [ ] 4.3 (Skipped: 4.2 not done.) Only if 4.2 was done: run LONG_SPAR (SPAR + 1,500 updates, 3 sparring boards, window 200, threshold
+- [x] 4.3 (Skipped: 4.2 not done.) Only if 4.2 was done: run LONG_SPAR (SPAR + 1,500 updates, 3 sparring boards, window 200, threshold
   0.55, step 50) with the same evaluations, and compare with CONTROL600 at 2,100. Verify that the outcome lists
   every raise (update, Elo) and the ladder, head to head and gift numbers.
 
 ## 5. Comprehension check with owner
 
-- [ ] 5.1 Comprehension check with owner (CLAUDE.md task type *Review the diff*). Paste the rollout branch that
+- [x] 5.1 Comprehension check with owner (CLAUDE.md task type *Review the diff*). Paste the rollout branch that
   masks engine plies and ask what would happen if an engine ply leaked into the batch, and at which line it would
   leak. Then *Diagnose from symptoms*: given SPAR's `sparring_score` curve, the owner names what to inspect first.
   Record demonstrated understanding in `learning/records/`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 3 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

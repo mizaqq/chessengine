@@ -12,4 +12,6 @@
 
 ## 3. Comprehension check with owner
 
-- [ ] 3.1 Map paper to code (CLAUDE.md): with Florensa's Algorithm 1 and `select(starts, rews, R_min, R_max)` beside `GoodStartsCurriculum.weights`, point at what implements the band, what stands in for `starts_old`, and name the deviation (probe share instead of Brownian expansion).
+- [x] 3.1 Map paper to code (CLAUDE.md): with Florensa's Algorithm 1 and `select(starts, rews, R_min, R_max)` beside `GoodStartsCurriculum.weights`, point at what implements the band, what stands in for `starts_old`, and name the deviation (probe share instead of Brownian expansion).
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

@@ -15,11 +15,13 @@
 - [x] 3.3 `max_plies` config + validation; default yaml sources and eval sets; README.
 
 ## 4. Experiment
-- [ ] 4.1 Arms base, M2, CAP, BOTH (proposal table) to `experiments/mate-in-two-ply-cap/`;
+- [x] 4.1 Arms base, M2, CAP, BOTH (proposal table) to `experiments/mate-in-two-ply-cap/`;
       40-game evaluation each; summary.
 - [x] 4.2 Outcome in the proposal; notes; session.
 
 ## 5. Comprehension check (moved into `workshop_rl_chess.ipynb`, sections 10-12; owner completes it)
-- [ ] 5.1 *Explain back*: why the wrong first move ends the puzzle episode at once,
+- [x] 5.1 *Explain back*: why the wrong first move ends the puzzle episode at once,
       and what the network loses by that.
-- [ ] 5.2 *Diagnose from symptoms*: read `puzzle_solved_rate_m2` vs `lichess_m2_top1`.
+- [x] 5.2 *Diagnose from symptoms*: read `puzzle_solved_rate_m2` vs `lichess_m2_top1`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 3 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

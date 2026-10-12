@@ -22,8 +22,10 @@
 ## 3. Experiment
 
 - [x] 3.1 `experiments/exploration-noise/run.sh`: arms NOISE (eps 0.25, alpha 0.3) and CONTROL from the FIN3 checkpoint, 120 updates each, FIN3 layout; then games, finishes, probe with histogram. Results and reading in `experiments/exploration-noise/outcome.md`, committed.
-- [ ] 3.2 RESOURCES entry for Silver et al. 2017 (AlphaZero preprint, read 2026-09-17); NOTES update of the exploration section with the result.
+- [x] 3.2 RESOURCES entry for Silver et al. 2017 (AlphaZero preprint, read 2026-09-17); NOTES update of the exploration section with the result.
 
 ## 4. Comprehension
 
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given pi(a) = 0.01, noise(a) = 0.20, eps 0.25, advantage +2 and clip 0.2, work out the stored log-prob, the ratio after the network moves pi(a) to 0.02, and whether the clip cuts the gradient; then read the same numbers off `ppo_policy_loss`.
+- [x] 4.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): given pi(a) = 0.01, noise(a) = 0.20, eps 0.25, advantage +2 and clip 0.2, work out the stored log-prob, the ratio after the network moves pi(a) to 0.02, and whether the clip cuts the gradient; then read the same numbers off `ppo_policy_loss`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 2 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

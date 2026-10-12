@@ -10,4 +10,6 @@
 - [x] 3.1 `experiments/rehearsal/run_rehearse.sh`: arm REHEARSE (coef 0.5) from slhi2_256, 600 guarded updates, human eval on; evals, ladder (40 then 400 games if promising), 200-game matrix vs SLHI2_256 / DECAY / ZD. Record `experiments/rehearsal/outcome.md` with the owner's prediction.
 
 ## 4. Comprehension
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md "Diagnose from symptoms"): given the fixed-set table (human_top1 falling 0.48 -> 0.38 while prior_score stays > 0.5 until update 300), explain why the on-policy KL anchors could not stop it and what the rehearsal gradient does differently; then read REHEARSE's first two evaluations.
+- [x] 4.1 Comprehension check with owner (CLAUDE.md "Diagnose from symptoms"): given the fixed-set table (human_top1 falling 0.48 -> 0.38 while prior_score stays > 0.5 until update 300), explain why the on-policy KL anchors could not stop it and what the rehearsal gradient does differently; then read REHEARSE's first two evaluations.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

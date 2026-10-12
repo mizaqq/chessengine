@@ -49,10 +49,12 @@
 
 ## 5. Comprehension check with owner
 
-- [ ] 5.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*):
+- [x] 5.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*):
   - given Q_target values (+1, −1) for two equally frequent moves, find V for τ = 0.5, 0.7 and 0.9 from the expectile
     condition, then run the loss minimiser and compare;
   - compute the Q target for a mid-game move with V(s') = 0.5 and explain the sign.
 
   Then *Explain back*: why a target network, and why IQL only evaluates moves humans actually played. Record
   demonstrated understanding in `learning/records/`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

@@ -4,4 +4,6 @@
 ## 2. Runs
 - [x] 2.1 Ladder for slhi2_256, LONG256X, SL (old prior), LONG3; record `experiments/elo/outcome.md`.
 ## 3. Comprehension
-- [ ] 3.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): from one level's W/D/L compute the score and the implied Elo difference by the logistic formula, then compare with the script's fit.
+- [x] 3.1 Comprehension check with owner (CLAUDE.md "Trace by hand"): from one level's W/D/L compute the score and the implied Elo difference by the logistic formula, then compare with the script's fit.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

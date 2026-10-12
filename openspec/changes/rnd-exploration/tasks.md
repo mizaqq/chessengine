@@ -28,7 +28,9 @@
 
 ## 4. Comprehension check with owner
 
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md task type *Explain back*): why the bonus for an opening falls as
+- [x] 4.1 Comprehension check with owner (CLAUDE.md task type *Explain back*): why the bonus for an opening falls as
   self-play keeps returning to it, and why a fixed random target avoids the noisy-TV problem. Then *Trace by hand*:
   coef 0.01 with novelties (2.0, 0.5, 0 at game end) → the three bonuses. Record demonstrated understanding in
   `learning/records/`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

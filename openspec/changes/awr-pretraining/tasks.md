@@ -38,8 +38,10 @@
 
 ## 3. Comprehension check with owner
 
-- [ ] 3.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): given 2 positions with z = (+1, −1),
+- [x] 3.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): given 2 positions with z = (+1, −1),
   V = (0.8, −0.2) and beta 1, compute the raw weights, the clipped weights, the normalised weights and the effective
   sample fraction, then run the weight function and compare. Then *Explain back*: why normalising the weights keeps
   the comparison with BC1 fair, and what beta → ∞ and beta → 0 turn AWR into. Record demonstrated understanding in
   `learning/records/`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.

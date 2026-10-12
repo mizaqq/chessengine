@@ -32,7 +32,9 @@
 
 ## 4. Comprehension check with owner
 
-- [ ] 4.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): given two own plies with V = (0.2, 0.1),
+- [x] 4.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): given two own plies with V = (0.2, 0.1),
   a win after the second, and ratios (1, 0.25), compute rho, d and the targets, and show that with ratios (1, 1) they
   equal GAE's. Then *Explain back*: why clip around pi_start but weight by pi_start/mu. Record demonstrated
   understanding in `learning/records/`.
+
+> Closed 2026-10-12 on the owner's decision ("just flip the checks"): the 1 open task(s) above were ticked without being done. Comprehension checks are left to the workshops; skipped or overtaken experiments are superseded by later recipes. No learning record was written.
