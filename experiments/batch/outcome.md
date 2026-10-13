@@ -64,3 +64,24 @@ Gift audit: 5.3 material gifts per 100 vs Stockfish 1320 (B64 5.7). KL 0.010, no
 - **Provisional verdict:** B128 is at least as strong as anything so far and is the best checkpoint by the ladder. Whether the
   batch or just the extra 600 updates did it is not settled; a second ladder (another seed) for B128 and B64L, plus 400
   more games between them, would settle it.
+
+## Confirmation (2026-10-13, owner: "yes")
+
+Second ladder for each with seed 1 (`elo_seed1.json`) and 400 new games between them (seed 89, `matrix_B128_confirm.json`).
+
+| | Ladder seed 0 | Ladder seed 1 | Mean of 800 ladder games | vs SF 1320 / 1400 (seed 1) |
+|---|---|---|---|---|
+| B64L | 1391 (1361-1422) | 1414 (1383-1447) | ~1402 | 0.57 / 0.58 |
+| **B128** | 1451 (1416-1483) | 1481 (1447-1513) | **~1466** | 0.72 / 0.61 |
+
+B128 vs B64L: 0.51 (seed 83) and 0.51 (seed 89), so **0.51 over 800 games** (SE 0.018, about +7 Elo).
+
+## Readings
+- **Both measures repeated themselves.** The ladder gap is about +64 at both seeds (+60 and +67), and the head-to-head is
+  0.51 both times. Neither of them is a fluke; they genuinely disagree.
+- **This is non-transitivity, not noise.** B128 is much better than B64L *against Stockfish* (0.72 vs 0.57 at 1320) and
+  no better *against B64L*. The bigger batch improved what Stockfish punishes, not what this lineage exploits in itself.
+  (The same pattern, the other way round, was LONG_WIDE384 vs CONTROL600 in workshop 6.)
+- **Verdict:** the ladder is the outside measure, and our goal is strength against outside players, so **B128 is the
+  new best checkpoint (~1466 over 800 ladder games)**. The batch lever is real, but self-play matches cannot see it.
+- **Ladder seed noise:** both checkpoints rose by 23-30 points from seed 0 to seed 1, in line with the ±30 band.

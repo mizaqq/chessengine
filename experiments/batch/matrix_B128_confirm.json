@@ -1,0 +1,35 @@
+{
+ "names": [
+  "B64L",
+  "B128"
+ ],
+ "dirs": {
+  "B64L": "experiments/batch/B64L",
+  "B128": "experiments/batch/B128"
+ },
+ "games_per_colour": 200,
+ "seed": 89,
+ "table": {
+  "B64L": {
+   "B128": 0.49
+  },
+  "B128": {
+   "B64L": 0.51
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "B64L",
+   "b": "B128",
+   "counts": {
+    "a_white_black_win": 90,
+    "a_black_black_win": 87,
+    "a_white_white_win": 85,
+    "a_black_white_win": 90,
+    "a_black_draw": 23,
+    "a_white_draw": 25
+   }
+  }
+ ]
+}
