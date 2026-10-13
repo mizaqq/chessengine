@@ -756,7 +756,16 @@ def update_model(
                     total = total + reply_aux_coef * r_ce
             optimizer.zero_grad()
             total.backward()
-            gnorm = torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
+            if use_reply:
+                # The reply head is clipped on its own, so its large gradients do not shrink PPO's step through the
+                # shared clip; the reply loss's gradient into the trunk stays in the main clip (and grad_norm).
+                head = list(model.reply_head.parameters())
+                head_ids = {id(p) for p in head}
+                torch.nn.utils.clip_grad_norm_(head, max_norm=grad_clip)
+                gnorm = torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if id(p) not in head_ids],
+                                                       max_norm=grad_clip)
+            else:
+                gnorm = torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
             optimizer.step()
             steps += 1
             if r_ce is not None:

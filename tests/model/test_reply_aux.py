@@ -42,8 +42,8 @@ def test_old_checkpoint_loads_with_zero_head():
     old = _net().state_dict()
     m = _net(reply_head=True)
     fresh = load_matching(m, old)
-    assert set(fresh) == {"reply_head.weight", "reply_head.bias"}
-    assert m.reply_head.weight.abs().sum().item() == 0
+    assert fresh and all(k.startswith("reply_head.") for k in fresh)
+    assert m.reply_head[4].weight.abs().sum().item() == 0
     for k, v in old.items():
         torch.testing.assert_close(m.state_dict()[k], v)
 

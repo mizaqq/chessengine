@@ -28,13 +28,23 @@
 
 ## Decisions
 
-- **Head placement:**
-  - `reply_head = Linear(2048, 4674)` on the policy head's features: `policy_head[:-1](x)`, which is shared, then
-    `policy_head[-1]` for the policy and `reply_head` for the reply.
-  - This is KataGo's "new channel" of the policy head. Gradients reach the trunk and the shared 1×1 conv.
-  - Alternative: a separate conv head from the trunk. That means more parameters, and it would not share the policy
-    head's features, which are the ones the gift decision reads.
-- **Zero init:** the head starts uniform, so its first gradients move only the head. The trunk feels the auxiliary
+- **Head placement (revised 2026-10-13 after the smoke runs, owner's option 1):**
+  - `reply_head` is its own branch on the trunk: 1×1 conv to 32 channels, BatchNorm, ReLU, flatten, then
+    `Linear(2048, 4674)`. It shares only the trunk with the policy.
+  - The first version followed KataGo literally: a "new channel" on the policy head's features. The smoke runs from B64
+    showed it narrowed the policy at every weight that reached the trunk. Entropy over 15 updates went 0.146 → ~0.132 at
+    0.15, → 0.105 at 0.5 and → 0.091 at 1.5, against flat (0.150 → 0.144) at 0. At 1.5 the gradient norm also rose
+    above the clip and the KL guard fired almost every update.
+  - The hypothesis is that predicting replies enlarged the shared 32-channel features, which scaled up the policy
+    logits. A separate branch tests that.
+- **Separate gradient clip for the head (added 2026-10-13 after the smoke runs):** with its own branch the policy stayed
+  wide (entropy 0.142 → 0.142 at 1.5), but the total gradient norm was 2-3, over the clip of 1. The shared clip then
+  halved PPO's step (KL per update 0.003-0.01, against 0.012). The head's parameters are now clipped separately, and
+  `grad_norm` covers the rest, so it stays comparable with B64L.
+- **Chosen weight: `reply_aux_coef` 1.0.** A 15-update smoke from B64 gave a gradient share of 0.15-0.4, entropy
+  0.14-0.16, grad norm about 0.4, KL about 0.012, one KL stop and `reply_top1` 0.35 → 0.40, all level with the coef-0
+  control.
+- **Zero init (final layer):** the head starts uniform, so its first gradients move only the head. The trunk feels the auxiliary
   loss only as the head becomes informative. Ablating it with a fresh random head would shock the trunk at update 1.
 - **Targets:** built once per rollout. For every step t < T−1, `reply_action[t] = steps[t+1].action`,
   `reply_mask[t] = steps[t+1].legal_mask` and `reply_valid[t] = ~steps[t].done`. At t = T−1 the target is invalid.

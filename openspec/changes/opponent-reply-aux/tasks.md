@@ -19,9 +19,13 @@
 
 ## 3. Experiment
 
-- [ ] 3.1 `experiments/reply-aux/run.sh` with `SMOKE` and `AUX64`. Run `SMOKE` (5 updates from B64 at 64 boards,
+- [x] 3.1 `experiments/reply-aux/run.sh` with `SMOKE` and `AUX64`. Run `SMOKE` (5 updates from B64 at 64 boards,
   coef 0.15) and record `reply_grad_ratio`, `reply_ce`, `reply_top1` and the time per update. If the ratio is outside
   0.1-0.4, set the coefficient by proportion and repeat once.
+  Done 2026-10-13. 0.15 gave a share of about 0.02. Raising it narrowed the policy (entropy −28% at 0.5, −38% at
+  1.5; a coef-0 control stayed flat). On the owner's choice, the head moved to its own trunk branch, which kept
+  entropy flat, and got its own gradient clip, so it no longer halves PPO's step. Final: coef 1.0, share 0.15-0.4,
+  entropy, KL and grad norm level with the control. 18.6 s per update.
 - [ ] 3.2 Run `AUX64` under `caffeinate -i` with the sandbox off: training, the gift audits of AUX64 and B64L (seed 2,
   40 games per colour), ladders at seeds 0 and 1, and 400 games vs B64L and B64.
 - [ ] 3.3 Write `experiments/reply-aux/outcome.md`: gifts, strength, the head's dials and health against B64L, and the

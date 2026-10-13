@@ -9,6 +9,10 @@ exists in the rollout. The target SHALL be the action played at step t + 1 on bo
 cross-entropy SHALL be taken over that step's legal-move mask. The prediction SHALL use the learner's observation at
 step t (before its move). Rows without a target SHALL contribute nothing.
 
+With the reply loss on, the reply head's gradient SHALL be clipped on its own (at the same `grad_clip`), and the
+global clip and the logged `grad_norm` SHALL cover every other parameter, so the head's own gradients do not shrink
+the PPO step.
+
 #### Scenario: Which plies get a target
 - **WHEN** a 3-step rollout on one board has the learner at steps 0 and 2, the opponent playing action 7 at step 1,
   and the game not ending

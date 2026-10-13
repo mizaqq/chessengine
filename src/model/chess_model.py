@@ -44,8 +44,7 @@ class ChessPolicy(nn.Module):
         # obs shape: (Batch, 111, 8, 8)
         x = self.conv_input(obs)
         x = self.res_tower(x)
-        features = self.policy_head[:-1](x)
-        logits = self.policy_head[-1](features)
+        logits = self.policy_head(x)
 
         if mask is not None:
             # Illegal move masking: Set logits of illegal moves to a very low value
@@ -96,12 +95,19 @@ class ChessPolicyProbs(nn.Module):
             # Saved with the weights so a binned checkpoint reloads with its own range and smoothing.
             self.register_buffer("value_range", torch.tensor([self.value_min, self.value_max, self.value_sigma_ratio]))
         if reply_head:
-            # Change opponent-reply-aux (KataGo, Wu 2019 §3.4): a second output on the policy head's features that
-            # predicts the opponent's next move from the current position; trained as an auxiliary target, never
-            # used for play. Zero-initialised, so it starts uniform and its first gradients move only itself.
-            self.reply_head = nn.Linear(32 * 8 * 8, 4674)
-            nn.init.zeros_(self.reply_head.weight)
-            nn.init.zeros_(self.reply_head.bias)
+            # Change opponent-reply-aux (KataGo, Wu 2019 §3.4): a separate head on the trunk that predicts the
+            # opponent's next move from the current position; an auxiliary target, never used for play. It has its
+            # own 1x1 conv rather than sharing the policy head's features: sharing them sharpened the policy at every
+            # useful weight (smoke runs, 2026-10-13). The last layer is zero-initialised, so it starts uniform.
+            self.reply_head = nn.Sequential(
+                nn.Conv2d(num_filters, 32, kernel_size=1),
+                nn.BatchNorm2d(32),
+                nn.ReLU(),
+                nn.Flatten(),
+                nn.Linear(32 * 8 * 8, 4674),
+            )
+            nn.init.zeros_(self.reply_head[4].weight)
+            nn.init.zeros_(self.reply_head[4].bias)
 
     def forward(self, obs, mask=None, detach_value=False, return_value_logits=False, return_reply_logits=False):
         """Runs on the device the weights live on and returns on the caller's device,
@@ -115,8 +121,7 @@ class ChessPolicyProbs(nn.Module):
         dev = self.conv_input[0].weight.device
         x = self.conv_input(obs.to(dev))
         x = self.res_tower(x)
-        features = self.policy_head[:-1](x)
-        logits = self.policy_head[-1](features)
+        logits = self.policy_head(x)
         if mask is not None:
             logits = torch.where(mask.to(dev).bool(), logits, torch.tensor(-1e9, device=dev))
         probs = F.softmax(logits, dim=-1)
@@ -129,5 +134,5 @@ class ChessPolicyProbs(nn.Module):
         if return_value_logits:
             out = out + (v_out.to(out_device),)
         if return_reply_logits:
-            out = out + (self.reply_head(features).to(out_device),)
+            out = out + (self.reply_head(x).to(out_device),)
         return out

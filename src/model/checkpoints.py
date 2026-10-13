@@ -51,7 +51,7 @@ def architecture_of(state_dict) -> dict:
         if "value_range" in state_dict:
             vmin, vmax, ratio = (float(x) for x in state_dict["value_range"])
             out.update(value_min=vmin, value_max=vmax, value_sigma_ratio=ratio)
-    if "reply_head.weight" in state_dict:
+    if any(k.startswith("reply_head.") for k in state_dict):
         out["reply_head"] = True                  # opponent-reply head (change opponent-reply-aux)
     return out
 

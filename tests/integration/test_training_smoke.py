@@ -107,7 +107,7 @@ def test_training_smoke_reply_aux_logs_and_resumes_optimizer(tmp_path, capsys):
     assert "optimizer state restored" in capsys.readouterr().out
     model, opt = result["model"], result["optimizer"]
     assert hasattr(model, "reply_head") and len(opt.param_groups) == 2
-    assert model.reply_head.weight.abs().sum().item() > 0
+    assert model.reply_head[4].weight.abs().sum().item() > 0
     entry = result["logs"][-1]
     assert isinstance(entry["reply_ce"], float) and isinstance(entry["reply_top1"], float)
     assert isinstance(entry["reply_grad_ratio"], float)
