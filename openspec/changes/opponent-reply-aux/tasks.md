@@ -26,9 +26,9 @@
   1.5; a coef-0 control stayed flat). On the owner's choice, the head moved to its own trunk branch, which kept
   entropy flat, and got its own gradient clip, so it no longer halves PPO's step. Final: coef 1.0, share 0.15-0.4,
   entropy, KL and grad norm level with the control. 18.6 s per update.
-- [ ] 3.2 Run `AUX64` under `caffeinate -i` with the sandbox off: training, the gift audits of AUX64 and B64L (seed 2,
+- [x] 3.2 Run `AUX64` under `caffeinate -i` with the sandbox off: training, the gift audits of AUX64 and B64L (seed 2,
   40 games per colour), ladders at seeds 0 and 1, and 400 games vs B64L and B64.
-- [ ] 3.3 Write `experiments/reply-aux/outcome.md`: gifts, strength, the head's dials and health against B64L, and the
+- [x] 3.3 Write `experiments/reply-aux/outcome.md`: gifts, strength, the head's dials and health against B64L, and the
   verdict.
 
 ## 4. Comprehension check with owner
