@@ -111,3 +111,13 @@ def test_training_smoke_reply_aux_logs_and_resumes_optimizer(tmp_path, capsys):
     entry = result["logs"][-1]
     assert isinstance(entry["reply_ce"], float) and isinstance(entry["reply_top1"], float)
     assert isinstance(entry["reply_grad_ratio"], float)
+
+
+def test_training_smoke_mmd_logs_magnet_kl():
+    """Change mmd-magnet: the magnet KL is logged and grows from 0 as the learner moves away from its start."""
+    result = run_training_from_config({"num_envs": 2, "steps_per_update": 3, "seed": 6, "env_type": "sync",
+                                       "algorithm": "ppo", "ppo_epochs": 1, "ppo_minibatches": 1, "log_interval": 1,
+                                       "num_filters": 8, "num_blocks": 1, "max_updates": 3, "mmd_alpha": 0.05})
+    kls = [e["magnet_kl"] for e in result["logs"]]
+    assert all(isinstance(k, float) and k >= 0 for k in kls)
+    assert kls[0] < 1e-6 < kls[-1]

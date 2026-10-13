@@ -460,7 +460,7 @@ _EMPTY_STATS = {
 _EMPTY_UPDATE = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0,
                  "clip_fraction": None, "approx_kl": None, "optimizer_steps": 0, "sample_count": 0, "kl_stop": 0.0,
                  "prior_kl": None, "rehearsal_ce": None, "grad_norm": None,
-                 "reply_ce": None, "reply_top1": None, "reply_grad_ratio": None}
+                 "reply_ce": None, "reply_top1": None, "reply_grad_ratio": None, "magnet_kl": None}
 
 
 def explained_variance(target, old_value):
@@ -599,6 +599,14 @@ def prior_kl_to(probs, prior_model, obs, legal_mask):
     return terms.sum(dim=1).mean()
 
 
+@torch.no_grad()
+def magnet_step(magnet, learner, rate):
+    """Change mmd-magnet: move every magnet parameter `rate` of the way toward the learner's (Polyak averaging), so the
+    magnet trails the learner by about 1 / rate updates. Buffers (frozen BatchNorm statistics) are left as they are."""
+    for pm, pl in zip(magnet.parameters(), learner.parameters()):
+        pm.mul_(1.0 - rate).add_(pl.detach().to(pm.device), alpha=rate)
+
+
 def _forward_values(model, obs, mask, detach_value=False, reply=False):
     """(probs, value, value_logits, reply_logits) for the update. The project network supports the value
     options (change value-learning) and the reply head (change opponent-reply-aux); plain test modules
@@ -634,9 +642,13 @@ def update_model(
     normalize_advantage=False, value_coef=1.0, entropy_coef=0.01, grad_clip=1.0,
     generator=None, target_kl=None, prior_model=None, prior_kl_coef=0.0,
     rehearsal=None, rehearsal_coef=0.0, rehearsal_batch=256,
-    detach_value=False, value_only=False, reply_aux_coef=0.0,
+    detach_value=False, value_only=False, reply_aux_coef=0.0, magnet_model=None, magnet_coef=0.0,
 ):
     """Turn one gathered batch into `epochs * minibatches` optimizer steps.
+
+    `magnet_model` / `magnet_coef` (change mmd-magnet; Magnetic Mirror Descent, Sokota et al. 2023 eq. 10): every
+    minibatch adds `magnet_coef * mean KL(pi_theta || pi_magnet)` over legal moves, where the magnet is a slowly
+    trailing copy of the learner (see `magnet_step`). The unweighted KL is returned as `magnet_kl`.
 
     `reply_aux_coef` (change opponent-reply-aux; KataGo, Wu 2019 §3.4): with a reply head and the batch's
     `reply_*` targets, every minibatch adds `reply_aux_coef * CE(opponent's next move)` over the rows that have
@@ -680,7 +692,8 @@ def update_model(
         return dict(_EMPTY_UPDATE)
     n = batch["obs"].shape[0]
     sums = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0, "clip_fraction": 0.0, "approx_kl": 0.0,
-            "prior_kl": 0.0, "rehearsal_ce": 0.0, "grad_norm": 0.0, "reply_ce": 0.0, "reply_top1": 0.0}
+            "prior_kl": 0.0, "rehearsal_ce": 0.0, "grad_norm": 0.0, "reply_ce": 0.0, "reply_top1": 0.0,
+            "magnet_kl": 0.0}
     steps = 0
     reply_steps = 0
     reply_grad_ratio = None
@@ -736,6 +749,11 @@ def update_model(
                 prior_kl = prior_kl_to(probs, prior_model, batch["obs"][idx], batch["legal_mask"][idx])
                 if prior_kl_coef > 0:
                     total = total + prior_kl_coef * prior_kl
+            magnet_kl = None
+            if magnet_model is not None:
+                magnet_kl = prior_kl_to(probs, magnet_model, batch["obs"][idx], batch["legal_mask"][idx])
+                if magnet_coef > 0:
+                    total = total + magnet_coef * magnet_kl
             reh_ce = None
             if rehearsal is not None:
                 from src.training.rehearsal import human_ce
@@ -780,6 +798,8 @@ def update_model(
                     sums["prior_kl"] += prior_kl.item()
                 if reh_ce is not None:
                     sums["rehearsal_ce"] += reh_ce.item()
+                if magnet_kl is not None:
+                    sums["magnet_kl"] += magnet_kl.item()
                 sums["value_loss"] += value_loss.item()
                 # Diagnostics over clean samples only: on noisy boards the stored
                 # log-prob is the behaviour mixture's, so ratio and KL there measure
@@ -802,6 +822,8 @@ def update_model(
         out["prior_kl"] = None
     if rehearsal is None or steps == 0:
         out["rehearsal_ce"] = None
+    if magnet_model is None or steps == 0:
+        out["magnet_kl"] = None
     out["optimizer_steps"] = steps
     out["sample_count"] = n
     out["kl_stop"] = kl_stop
@@ -873,6 +895,7 @@ def run_chess_training(
     replay=None,
     rnd=None,
     reply_aux_coef=0.0,
+    mmd=None,
 ):
     """Run A2C or PPO self-play.
 
@@ -963,6 +986,15 @@ def run_chess_training(
         from src.training.rnd import RND
         rnd_state = {"net": RND(lr=float(rnd.get("lr", 1e-4)), device=white_model.conv_input[0].weight.device),
                      "coef": float(rnd["coef"]), "fraction": float(rnd.get("fraction", 0.25)), "last": {}}
+    magnet = None
+    if mmd is not None and float(mmd.get("alpha", 0)) > 0:
+        # Change mmd-magnet: a frozen copy of the learner that trails it by Polyak steps after every update.
+        import copy as _copy
+        magnet = _copy.deepcopy(white_model)
+        magnet.eval()
+        for p in magnet.parameters():
+            p.requires_grad_(False)
+    magnet_last = {}
     from src.training.ppg import PPGBuffer
     ppg_state = {"buffer": PPGBuffer(), "phases": 0, "last": {"ppg_value_loss": None, "ppg_policy_kl": None}}
 
@@ -1085,6 +1117,8 @@ def run_chess_training(
         if reply_aux_coef > 0:
             update_kwargs["reply_aux_coef"] = float(reply_aux_coef)
         warming = episode <= int(value_warmup_updates or 0)
+        if magnet is not None and not warming:
+            update_kwargs.update(magnet_model=magnet, magnet_coef=float(mmd["alpha"]))
         if ppg is not None:
             update_kwargs["detach_value"] = True
         if warming:
@@ -1132,6 +1166,9 @@ def run_chess_training(
                 updates.append(update_model(model, opt, g, **update_kwargs))
                 if g is not None and bn_refresh:
                     refresh_norm_stats(model, g["obs"], g["legal_mask"])
+        if magnet is not None:
+            magnet_step(magnet, white_model, float(mmd["rate"]))
+            magnet_last = {"magnet_kl": _sample_weighted(updates, "magnet_kl")}
         result_w, result_b = _side_stats(g_w), _side_stats(g_b)
 
         total_loss = sum(u["total_loss"] for u in updates)
@@ -1221,6 +1258,8 @@ def run_chess_training(
             summary["distinct_positions"] = rollout_distinct
             if rnd_state is not None:
                 summary.update(rnd_state["last"])
+            if magnet is not None:
+                summary.update(magnet_last)
             if reply_aux_coef > 0 and updates:
                 summary.update({k: updates[0].get(k) for k in ("reply_ce", "reply_top1", "reply_grad_ratio")})
             if exploiter is not None:

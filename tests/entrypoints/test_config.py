@@ -464,3 +464,12 @@ def test_reply_aux_resolver():
                 {"reply_aux_coef": 0.15, "replay_rollouts": 4}):
         with pytest.raises(ValueError):
             resolve_reply_aux(bad)
+
+
+def test_mmd_resolver():
+    from src.entrypoints.train import resolve_mmd
+    assert resolve_mmd({}) is None
+    assert resolve_mmd({"mmd_alpha": 0.05}) == {"alpha": 0.05, "rate": 0.02}
+    for bad in ({"mmd_alpha": -1}, {"mmd_alpha": 0.05, "mmd_magnet_rate": 0}, {"mmd_alpha": 0.05, "shared_network": False}):
+        with pytest.raises(ValueError):
+            resolve_mmd(bad)

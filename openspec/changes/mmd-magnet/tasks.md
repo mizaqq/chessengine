@@ -1,12 +1,12 @@
 ## 1. Magnet
 
-- [ ] 1.1 `update_model(magnet_model=None, magnet_coef=0.0)`: add `magnet_coef × prior_kl_to(..., magnet_model, ...)` to
+- [x] 1.1 `update_model(magnet_model=None, magnet_coef=0.0)`: add `magnet_coef × prior_kl_to(..., magnet_model, ...)` to
   each minibatch's loss and return `magnet_kl`. Verify with tests: the spec's two-move row gives KL 0.193 and added loss
   0.0096; the magnet equal to the learner gives 0; coef 0 leaves the update bit-identical.
-- [ ] 1.2 `run_chess_training(mmd=None)`: the magnet copy at the start, the Polyak step after each update, and
+- [x] 1.2 `run_chess_training(mmd=None)`: the magnet copy at the start, the Polyak step after each update, and
   `magnet_kl` in the logs. Verify with tests: the spec's parameter step (1.0 → 1.02 at rate 0.02), and the magnet
   getting no gradient.
-- [ ] 1.3 `mmd_alpha` and `mmd_magnet_rate` in `train.py` and `train_default.yaml` (off by default, commented,
+- [x] 1.3 `mmd_alpha` and `mmd_magnet_rate` in `train.py` and `train_default.yaml` (off by default, commented,
   validated, shared network only). Verify with a config test, an integration smoke and the full suite.
 
 ## 2. Experiment

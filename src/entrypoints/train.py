@@ -273,6 +273,19 @@ def resolve_rnd(config: Dict[str, Any]):
     return {"coef": coef, "fraction": frac, "lr": lr}
 
 
+def resolve_mmd(config: Dict[str, Any]):
+    """Moving-magnet regulariser (change mmd-magnet, Sokota et al. 2023); None when `mmd_alpha` is 0."""
+    alpha = float(config.get("mmd_alpha", 0.0) or 0.0)
+    rate = float(config.get("mmd_magnet_rate", 0.02))
+    if alpha < 0 or not 0 < rate <= 1:
+        raise ValueError("mmd_alpha must be >= 0 and mmd_magnet_rate in (0, 1]")
+    if alpha == 0:
+        return None
+    if not bool(config.get("shared_network", True)):
+        raise ValueError("mmd_alpha > 0 requires shared_network")
+    return {"alpha": alpha, "rate": rate}
+
+
 def resolve_reply_aux(config: Dict[str, Any]) -> float:
     """Opponent-reply auxiliary loss weight (change opponent-reply-aux, KataGo Wu 2019 §3.4); 0 = off, no head."""
     coef = float(config.get("reply_aux_coef", 0.0) or 0.0)
@@ -708,6 +721,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     replay = resolve_replay(config)
     rnd = resolve_rnd(config)
     reply_aux_coef = resolve_reply_aux(config)
+    mmd = resolve_mmd(config)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
         finish_sampler = resolve_finish_boards({**config, "finish_boards": 1}, num_puzzle_envs)[0]
@@ -843,6 +857,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             replay=replay,
             rnd=rnd,
             reply_aux_coef=reply_aux_coef,
+            mmd=mmd,
         )
     finally:
         if sparring is not None:

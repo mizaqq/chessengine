@@ -424,3 +424,12 @@ rnd_lr: 0.0001
 # auxiliary gradient should be 10-40% of the main terms' (logged as reply_grad_ratio). Also logged: reply_ce,
 # reply_top1. 0 = off (no head). Needs the shared network and no replay.
 reply_aux_coef: 0.0
+
+# Moving-magnet regulariser (change mmd-magnet, 2026-10-13; Magnetic Mirror Descent, Sokota et al. 2023 eq. 10 and
+# App. H.5). With mmd_alpha > 0 a frozen copy of the learner (the magnet) trails it: after every update each magnet
+# weight moves mmd_magnet_rate of the way toward the learner's (0.02 = a trail of ~50 updates). Every PPO minibatch adds
+# mmd_alpha * KL(pi || magnet) over legal moves, a pull toward where the policy recently was, meant to damp self-play
+# cycling. Large alpha holds the learner near the magnet (slow, smooth); a rate near 0 makes it a fixed anchor (the
+# start); rate 1 makes the term 0. Logged as magnet_kl. 0 = off (no magnet). Shared network only.
+mmd_alpha: 0.0
+mmd_magnet_rate: 0.02
