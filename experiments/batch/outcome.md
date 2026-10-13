@@ -36,3 +36,31 @@ Against Stockfish 1320 and 1400, B64 scored 0.56 at both levels. Gift audit: 5.7
 **Reading:** the bigger batch lifted the plateau from ~1360 (16 boards) to ~1400 (64 boards). More updates at 64 boards
 add nothing, just as more updates at 16 boards added nothing. That fits the batch, i.e. the gradient noise, setting the
 level where training stalls. The direct test is to double the batch again (B128).
+
+## B128: B64 + 600 at 128 boards (2026-10-12, owner: "we can continue")
+
+~8k plies per update; every board role ×2 of B64's layout. Driver `run_b128.sh`.
+
+| Arm | Updates from R0 | Ladder (95%) | vs SF 1320 / 1400 | Grad norm | Entropy | human_top1 | Time per update |
+|---|---|---|---|---|---|---|---|
+| B64 | 600 | 1401 (1371-1433) | 0.56 / 0.555 | 0.43 | 0.15 | 0.418 | 16.8 s |
+| B64L | 1200 | 1391 (1361-1422) | — | 0.43 | 0.14 | 0.413 | 28.0 s |
+| **B128** | 1200 | **1451 (1416-1483)** | 0.68 / 0.57 | 0.34 | 0.13 | 0.412 | 33.2 s |
+
+Matrix (400 games per pairing, seed 83, `matrix_B128.json`): B128 vs B64 **0.58**, B128 vs B64L **0.51**, B64L vs B64 0.56.
+Gift audit: 5.3 material gifts per 100 vs Stockfish 1320 (B64 5.7). KL 0.010, no KL stops, no alarm.
+
+## Readings
+- **A new best on the ladder: 1451**, +50 over B64. The CIs barely overlap. The gain shows at both levels, larger at 1320.
+- **The rule is met against B64** (0.58 ≥ 0.54) but **not against the same-length control**: B128 vs B64L is 0.51. B64L
+  also had 1,200 updates from R0, with half B128's plies per update.
+- **B64L was not as flat as it looked.** It scored 0.56 vs B64 here and 0.52 in its own round: 0.54 over 800 games. Its ladder
+  (1391) said flat; the matches say a small gain.
+- **The ladder and the matches disagree** on B128 vs B64L: +60 on the ladder, even head to head. That is the same kind of
+  disagreement seen before (workshop 4: non-transitivity). Either one could be the noisy one.
+- **Gradient noise is no longer most of the gradient.** Doubling the batch took the grad norm from 0.43 to 0.34, a factor
+  0.80. Pure noise would give 1/√2 = 0.71 (0.30). Some of what remains is signal, so further doubling should pay less.
+- **Cost:** 33 s per update (2× B64), 5.5 h of training.
+- **Provisional verdict:** B128 is at least as strong as anything so far and is the best checkpoint by the ladder. Whether the
+  batch or just the extra 600 updates did it is not settled; a second ladder (another seed) for B128 and B64L, plus 400
+  more games between them, would settle it.
