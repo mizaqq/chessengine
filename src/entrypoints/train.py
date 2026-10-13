@@ -273,6 +273,18 @@ def resolve_rnd(config: Dict[str, Any]):
     return {"coef": coef, "fraction": frac, "lr": lr}
 
 
+def resolve_reply_aux(config: Dict[str, Any]) -> float:
+    """Opponent-reply auxiliary loss weight (change opponent-reply-aux, KataGo Wu 2019 §3.4); 0 = off, no head."""
+    coef = float(config.get("reply_aux_coef", 0.0) or 0.0)
+    if coef < 0:
+        raise ValueError(f"reply_aux_coef must be >= 0, got {coef}")
+    if coef > 0 and not bool(config.get("shared_network", True)):
+        raise ValueError("reply_aux_coef > 0 requires shared_network")
+    if coef > 0 and int(config.get("replay_rollouts", 1) or 1) > 1:
+        raise ValueError("reply_aux_coef > 0 does not support replay_rollouts > 1 (replayed batches carry no reply targets)")
+    return coef
+
+
 def value_head_config(config: Dict[str, Any]) -> Dict[str, Any]:
     """Value head settings (change value-learning): 1 bin = scalar MSE head; > 1 = HL-Gauss."""
     bins = int(config.get("value_bins", 1) or 1)
@@ -695,6 +707,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
     ppg = resolve_ppg(config)
     replay = resolve_replay(config)
     rnd = resolve_rnd(config)
+    reply_aux_coef = resolve_reply_aux(config)
     sil = resolve_sil(config)
     if any(e["finish_boards"] > 0 for e in layout_schedule) and finish_sampler is None:
         finish_sampler = resolve_finish_boards({**config, "finish_boards": 1}, num_puzzle_envs)[0]
@@ -739,6 +752,12 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
                 **value_head_config(config)}
         white_model = ChessPolicyProbs(**arch)
         black_model = None if shared else ChessPolicyProbs(**arch)
+    if reply_aux_coef > 0 and not hasattr(white_model, "reply_head"):
+        # Change opponent-reply-aux: the same network plus a zero-initialised reply head.
+        from src.model.checkpoints import architecture_of, load_matching
+        with_head = ChessPolicyProbs(**{**architecture_of(white_model.state_dict()), "reply_head": True})
+        fresh_params |= set(load_matching(with_head, white_model.state_dict()))
+        white_model = with_head
     device = resolve_device(config.get("device", "auto"))
     white_model.to(device)
     if black_model is not None:
@@ -755,14 +774,22 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
         exploiter = ExploiterBoards(exploiter_spec["board_ids"], white_model, lr=lr, window=exploiter_spec["window"],
                                     reset_score=exploiter_spec["reset_score"], timeout=exploiter_spec["timeout"],
                                     seed=exploiter_spec["seed"])
-    optimizer_white = torch.optim.Adam(white_model.parameters(), lr=lr)
+    # A reply head gets its own Adam group, added after the restore below, so B64-style optimizer state (one group
+    # without the head) still loads.
+    reply_params = list(white_model.reply_head.parameters()) if hasattr(white_model, "reply_head") else []
+    _reply_ids = {id(p) for p in reply_params}
+    optimizer_white = torch.optim.Adam([p for p in white_model.parameters() if id(p) not in _reply_ids], lr=lr)
     # Continuations (change ppo-guards follow-up): restore the Adam moments when the start
     # checkpoint carries them and `resume_optimizer` is not false; a fresh Adam takes its
     # largest-possible per-parameter steps first, which a sharp policy may not survive.
     opt_path = Path(str(init_from)) / "optimizer.pth" if init_from else None
     if opt_path is not None and opt_path.exists() and config.get("resume_optimizer", True) and shared:
         try:
-            optimizer_white.load_state_dict(torch.load(opt_path, map_location="cpu"))
+            saved_opt = torch.load(opt_path, map_location="cpu")
+            if reply_params and len(saved_opt["param_groups"]) == 2:      # saved by a run that had the head
+                optimizer_white.add_param_group({"params": reply_params})
+                reply_params = []
+            optimizer_white.load_state_dict(saved_opt)
             for group in optimizer_white.param_groups:
                 group["lr"] = lr
             # Re-initialised tensors (a new value head) start with fresh Adam moments; the rest keep theirs.
@@ -772,6 +799,8 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             print("optimizer state restored from", opt_path)
         except Exception as ex:                       # architecture or param-count mismatch
             print("optimizer state not restored:", ex)
+    if reply_params:
+        optimizer_white.add_param_group({"params": reply_params, "lr": lr})
     # Shared: one network for both colours, observations oriented to the mover.
     optimizer_black = None if shared else torch.optim.Adam(black_model.parameters(), lr=lr)
     if eval_fn is not None:
@@ -813,6 +842,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             value_warmup_updates=int(config.get("value_warmup_updates", 0) or 0),
             replay=replay,
             rnd=rnd,
+            reply_aux_coef=reply_aux_coef,
         )
     finally:
         if sparring is not None:

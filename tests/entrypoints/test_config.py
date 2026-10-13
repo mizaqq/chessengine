@@ -454,3 +454,13 @@ def test_rnd_resolver():
     for bad in ({"rnd_coef": -1}, {"rnd_coef": 0.01, "rnd_predictor_fraction": 0}):
         with pytest.raises(ValueError):
             resolve_rnd(bad)
+
+
+def test_reply_aux_resolver():
+    from src.entrypoints.train import resolve_reply_aux
+    assert resolve_reply_aux({}) == 0.0
+    assert resolve_reply_aux({"reply_aux_coef": 0.15}) == 0.15
+    for bad in ({"reply_aux_coef": -0.1}, {"reply_aux_coef": 0.15, "shared_network": False},
+                {"reply_aux_coef": 0.15, "replay_rollouts": 4}):
+        with pytest.raises(ValueError):
+            resolve_reply_aux(bad)

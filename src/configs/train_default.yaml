@@ -415,3 +415,12 @@ vtrace_c_bar: 1.0
 rnd_coef: 0.0
 rnd_predictor_fraction: 0.25
 rnd_lr: 0.0001
+
+# Opponent-reply auxiliary head (change opponent-reply-aux, 2026-10-13; KataGo, Wu 2019 §3.4). With
+# reply_aux_coef > 0 the network gets a second, zero-initialised output on the policy head's features that predicts
+# the opponent's next move from the learner's own position (before its move); the update adds
+# reply_aux_coef * CE(actual next move) over learner plies whose game continues in the rollout. Never used for play.
+# Too large and it brakes the policy like rehearsal 0.5 did; too small and the trunk is untouched. KataGo's rule: the
+# auxiliary gradient should be 10-40% of the main terms' (logged as reply_grad_ratio). Also logged: reply_ce,
+# reply_top1. 0 = off (no head). Needs the shared network and no replay.
+reply_aux_coef: 0.0

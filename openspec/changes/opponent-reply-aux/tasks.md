@@ -1,6 +1,6 @@
 ## 1. Network
 
-- [ ] 1.1 `ChessPolicyProbs(reply_head=False)`: the zero-initialised `reply_head` on the policy head's features, and a
+- [x] 1.1 `ChessPolicyProbs(reply_head=False)`: the zero-initialised `reply_head` on the policy head's features, and a
   forward option `return_reply_logits` that also returns the reply logits. Verify with tests:
   - a fresh head gives a uniform masked softmax;
   - the policy and value outputs are unchanged by the head;
@@ -9,12 +9,12 @@
 
 ## 2. Targets, loss and config
 
-- [ ] 2.1 Reply targets per rollout (`reply_action`, `reply_mask`, `reply_valid`), gathered via `_gather_side(extra=)`.
+- [x] 2.1 Reply targets per rollout (`reply_action`, `reply_mask`, `reply_valid`), gathered via `_gather_side(extra=)`.
   Verify the spec's 3-step scenario and the game-end scenario with a test.
-- [ ] 2.2 The auxiliary CE in `update_model`, plus `reply_ce`, `reply_top1` and `reply_grad_ratio` (first minibatch,
+- [x] 2.2 The auxiliary CE in `update_model`, plus `reply_ce`, `reply_top1` and `reply_grad_ratio` (first minibatch,
   trunk parameters). Verify with tests: a fresh head with 20 legal moves at coef 0.15 adds 0.449; coef 0 leaves the
   update bit-identical.
-- [ ] 2.3 `reply_aux_coef` in `train.py` and `train_default.yaml` (default 0, commented), building the head when > 0.
+- [x] 2.3 `reply_aux_coef` in `train.py` and `train_default.yaml` (default 0, commented), building the head when > 0.
   Verify with a config test and the full suite.
 
 ## 3. Experiment

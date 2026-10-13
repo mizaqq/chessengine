@@ -93,3 +93,21 @@ def test_continuation_restores_optimizer_state_when_present(tmp_path, capsys):
     result2 = run_training_from_config(config)
     steps2 = [float(st["step"]) for st in result2["optimizer"].state_dict()["state"].values()]
     assert max(steps2) == 1
+
+
+def test_training_smoke_reply_aux_logs_and_resumes_optimizer(tmp_path, capsys):
+    """Change opponent-reply-aux: the head is added to a checkpoint without one, the saved one-group Adam state still
+    restores, the reply head trains in its own group, and the three reply fields are logged."""
+    base = {"num_envs": 2, "steps_per_update": 3, "seed": 5, "env_type": "sync", "algorithm": "ppo",
+            "ppo_epochs": 1, "ppo_minibatches": 1, "log_interval": 1, "num_filters": 8, "num_blocks": 1}
+    first = run_training_from_config({**base, "max_updates": 1})
+    torch.save(first["model"].state_dict(), tmp_path / "model_1_episodes_1.pth")
+    torch.save(first["optimizer"].state_dict(), tmp_path / "optimizer.pth")
+    result = run_training_from_config({**base, "max_updates": 2, "init_from": str(tmp_path), "reply_aux_coef": 0.15})
+    assert "optimizer state restored" in capsys.readouterr().out
+    model, opt = result["model"], result["optimizer"]
+    assert hasattr(model, "reply_head") and len(opt.param_groups) == 2
+    assert model.reply_head.weight.abs().sum().item() > 0
+    entry = result["logs"][-1]
+    assert isinstance(entry["reply_ce"], float) and isinstance(entry["reply_top1"], float)
+    assert isinstance(entry["reply_grad_ratio"], float)

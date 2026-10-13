@@ -44,7 +44,8 @@ class ChessPolicy(nn.Module):
         # obs shape: (Batch, 111, 8, 8)
         x = self.conv_input(obs)
         x = self.res_tower(x)
-        logits = self.policy_head(x)
+        features = self.policy_head[:-1](x)
+        logits = self.policy_head[-1](features)
 
         if mask is not None:
             # Illegal move masking: Set logits of illegal moves to a very low value
@@ -58,7 +59,7 @@ class ChessPolicy(nn.Module):
 
 class ChessPolicyProbs(nn.Module):
     def __init__(self, num_filters=128, num_blocks=10, value_bins=1, value_min=-2.2, value_max=2.2,
-                 value_sigma_ratio=0.75):
+                 value_sigma_ratio=0.75, reply_head=False):
         super().__init__()
         self.num_filters, self.num_blocks = int(num_filters), int(num_blocks)
         # Value head output (change value-learning): 1 = scalar V (MSE); m > 1 = logits over m bins
@@ -94,19 +95,28 @@ class ChessPolicyProbs(nn.Module):
                                  persistent=False)
             # Saved with the weights so a binned checkpoint reloads with its own range and smoothing.
             self.register_buffer("value_range", torch.tensor([self.value_min, self.value_max, self.value_sigma_ratio]))
+        if reply_head:
+            # Change opponent-reply-aux (KataGo, Wu 2019 §3.4): a second output on the policy head's features that
+            # predicts the opponent's next move from the current position; trained as an auxiliary target, never
+            # used for play. Zero-initialised, so it starts uniform and its first gradients move only itself.
+            self.reply_head = nn.Linear(32 * 8 * 8, 4674)
+            nn.init.zeros_(self.reply_head.weight)
+            nn.init.zeros_(self.reply_head.bias)
 
-    def forward(self, obs, mask=None, detach_value=False, return_value_logits=False):
+    def forward(self, obs, mask=None, detach_value=False, return_value_logits=False, return_reply_logits=False):
         """Runs on the device the weights live on and returns on the caller's device,
         so environments, rollouts and losses stay device-agnostic (src/model/device.py).
 
         `detach_value` (PPG policy phase): the value head reads a detached trunk, so the value
         loss trains the value head only. `return_value_logits`: also return the value head's raw
-        output (the bin logits; the scalar itself for 1 bin)."""
+        output (the bin logits; the scalar itself for 1 bin). `return_reply_logits`: also return the reply
+        head's raw logits, last (change opponent-reply-aux; needs a network built with `reply_head=True`)."""
         out_device = obs.device
         dev = self.conv_input[0].weight.device
         x = self.conv_input(obs.to(dev))
         x = self.res_tower(x)
-        logits = self.policy_head(x)
+        features = self.policy_head[:-1](x)
+        logits = self.policy_head[-1](features)
         if mask is not None:
             logits = torch.where(mask.to(dev).bool(), logits, torch.tensor(-1e9, device=dev))
         probs = F.softmax(logits, dim=-1)
@@ -115,6 +125,9 @@ class ChessPolicyProbs(nn.Module):
             value = (F.softmax(v_out, dim=-1) * self.value_centres).sum(-1, keepdim=True)
         else:
             value = v_out
+        out = (probs.to(out_device), value.to(out_device))
         if return_value_logits:
-            return probs.to(out_device), value.to(out_device), v_out.to(out_device)
-        return probs.to(out_device), value.to(out_device)
+            out = out + (v_out.to(out_device),)
+        if return_reply_logits:
+            out = out + (self.reply_head(features).to(out_device),)
+        return out

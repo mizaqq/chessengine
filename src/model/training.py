@@ -459,7 +459,8 @@ _EMPTY_STATS = {
 
 _EMPTY_UPDATE = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0,
                  "clip_fraction": None, "approx_kl": None, "optimizer_steps": 0, "sample_count": 0, "kl_stop": 0.0,
-                 "prior_kl": None, "rehearsal_ce": None, "grad_norm": None}
+                 "prior_kl": None, "rehearsal_ce": None, "grad_norm": None,
+                 "reply_ce": None, "reply_top1": None, "reply_grad_ratio": None}
 
 
 def explained_variance(target, old_value):
@@ -471,6 +472,25 @@ def explained_variance(target, old_value):
     if float(var) < 1e-12:
         return None
     return float(1.0 - (target - old_value).var(unbiased=False) / var)
+
+
+def reply_targets(steps_data):
+    """Per-step opponent-reply targets (change opponent-reply-aux), as `extra=` lists for `_gather_side`.
+
+    The ply at step t on a board is paired with the action played at step t + 1 on that board (by whoever moved) and
+    that step's legal-move mask. It is valid when the game did not end at step t and step t + 1 is in the rollout."""
+    out = {"reply_action": [], "reply_mask": [], "reply_valid": []}
+    for t, step in enumerate(steps_data):
+        if t + 1 < len(steps_data):
+            nxt = steps_data[t + 1]
+            out["reply_action"].append(nxt.action)
+            out["reply_mask"].append(nxt.legal_mask.bool())
+            out["reply_valid"].append(~step.done.bool())
+        else:
+            out["reply_action"].append(torch.zeros_like(step.action))
+            out["reply_mask"].append(torch.zeros_like(step.legal_mask, dtype=torch.bool))
+            out["reply_valid"].append(torch.zeros_like(step.done, dtype=torch.bool))
+    return out
 
 
 def _gather_side(steps_data, advantages, targets, model_id, puzzle_env_mask=None, flag="learner", extra=None):
@@ -579,14 +599,34 @@ def prior_kl_to(probs, prior_model, obs, legal_mask):
     return terms.sum(dim=1).mean()
 
 
-def _forward_values(model, obs, mask, detach_value=False):
-    """(probs, value, value_logits) for the update. The project network supports the value
-    options (change value-learning); plain test modules return (probs, value) and no logits."""
+def _forward_values(model, obs, mask, detach_value=False, reply=False):
+    """(probs, value, value_logits, reply_logits) for the update. The project network supports the value
+    options (change value-learning) and the reply head (change opponent-reply-aux); plain test modules
+    return (probs, value) and no logits."""
     from src.model.chess_model import ChessPolicyProbs
     if isinstance(model, ChessPolicyProbs):
-        return model(obs, mask, detach_value=detach_value, return_value_logits=True)
+        if reply:
+            return model(obs, mask, detach_value=detach_value, return_value_logits=True, return_reply_logits=True)
+        return (*model(obs, mask, detach_value=detach_value, return_value_logits=True), None)
     probs, value = model(obs, mask)
-    return probs, value, None
+    return probs, value, None, None
+
+
+def reply_loss(reply_logits, reply_action, reply_mask, reply_valid):
+    """(mean cross-entropy over valid rows, top-1 share) of the reply head; (None, None) without valid rows."""
+    if not reply_valid.any():
+        return None, None
+    logits = torch.where(reply_mask[reply_valid], reply_logits[reply_valid], torch.tensor(-1e9))
+    logp = torch.log_softmax(logits, dim=-1)
+    target = reply_action[reply_valid]
+    ce = -logp.gather(1, target[:, None]).squeeze(1).mean()
+    top1 = (logits.argmax(-1) == target).float().mean()
+    return ce, top1
+
+
+def _trunk_grad_norm(loss, params):
+    grads = torch.autograd.grad(loss, params, retain_graph=True, allow_unused=True)
+    return torch.sqrt(sum((g * g).sum() for g in grads if g is not None))
 
 
 def update_model(
@@ -594,9 +634,14 @@ def update_model(
     normalize_advantage=False, value_coef=1.0, entropy_coef=0.01, grad_clip=1.0,
     generator=None, target_kl=None, prior_model=None, prior_kl_coef=0.0,
     rehearsal=None, rehearsal_coef=0.0, rehearsal_batch=256,
-    detach_value=False, value_only=False,
+    detach_value=False, value_only=False, reply_aux_coef=0.0,
 ):
     """Turn one gathered batch into `epochs * minibatches` optimizer steps.
+
+    `reply_aux_coef` (change opponent-reply-aux; KataGo, Wu 2019 §3.4): with a reply head and the batch's
+    `reply_*` targets, every minibatch adds `reply_aux_coef * CE(opponent's next move)` over the rows that have
+    a reply. Reported as `reply_ce`, `reply_top1` and, on the first minibatch, `reply_grad_ratio`: the trunk
+    gradient norm of the weighted reply term over that of the rest of the loss.
 
     Value loss (change value-learning): MSE for a scalar head, HL-Gauss cross-entropy for a
     binned one (src/model/value.py). `detach_value` (PPG policy phase): the value loss reaches
@@ -635,8 +680,11 @@ def update_model(
         return dict(_EMPTY_UPDATE)
     n = batch["obs"].shape[0]
     sums = {"total_loss": 0.0, "policy_loss": 0.0, "value_loss": 0.0, "clip_fraction": 0.0, "approx_kl": 0.0,
-            "prior_kl": 0.0, "rehearsal_ce": 0.0, "grad_norm": 0.0}
+            "prior_kl": 0.0, "rehearsal_ce": 0.0, "grad_norm": 0.0, "reply_ce": 0.0, "reply_top1": 0.0}
     steps = 0
+    reply_steps = 0
+    reply_grad_ratio = None
+    use_reply = reply_aux_coef > 0 and "reply_action" in batch and hasattr(model, "reply_head")
     kl_stop = 0.0
     clean_all = ~batch["noisy"] if "noisy" in batch else torch.ones(n, dtype=torch.bool)
     if not clean_all.any():
@@ -654,8 +702,9 @@ def update_model(
                 kl_stop = 1.0
                 break
         for idx in _minibatch_indices(n, minibatches, generator):
-            probs, value, v_logits = _forward_values(model, batch["obs"][idx], batch["legal_mask"][idx],
-                                                     detach_value=detach_value or value_only)
+            probs, value, v_logits, r_logits = _forward_values(model, batch["obs"][idx], batch["legal_mask"][idx],
+                                                               detach_value=detach_value or value_only,
+                                                               reply=use_reply and not value_only)
             if value_only:
                 from src.model.value import value_loss as _vloss
                 vl = _vloss(value, v_logits, batch["target"][idx], model)
@@ -693,11 +742,27 @@ def update_model(
                 reh_ce, _ = human_ce(model, *rehearsal.sample(rehearsal_batch))
                 if rehearsal_coef > 0:
                     total = total + rehearsal_coef * reh_ce
+            r_ce = r_top1 = None
+            if use_reply:
+                r_ce, r_top1 = reply_loss(r_logits, batch["reply_action"][idx], batch["reply_mask"][idx],
+                                          batch["reply_valid"][idx])
+                if r_ce is not None:
+                    if reply_grad_ratio is None:
+                        trunk = [p for n_, p in model.named_parameters()
+                                 if n_.startswith(("conv_input.", "res_tower."))]
+                        aux_norm = _trunk_grad_norm(reply_aux_coef * r_ce, trunk)
+                        main_norm = _trunk_grad_norm(total, trunk)
+                        reply_grad_ratio = float(aux_norm / main_norm) if float(main_norm) > 0 else None
+                    total = total + reply_aux_coef * r_ce
             optimizer.zero_grad()
             total.backward()
             gnorm = torch.nn.utils.clip_grad_norm_(list(model.parameters()), max_norm=grad_clip)
             optimizer.step()
             steps += 1
+            if r_ce is not None:
+                reply_steps += 1
+                sums["reply_ce"] += r_ce.item()
+                sums["reply_top1"] += r_top1.item()
             sums["grad_norm"] += float(gnorm)          # pre-clip total gradient norm (instability dial)
             with torch.no_grad():
                 sums["total_loss"] += total.item()
@@ -717,6 +782,9 @@ def update_model(
                     sums["clip_fraction"] += ((ratio[clean] - 1.0).abs() > clip_epsilon).float().mean().item()
                 sums["approx_kl"] += (batch["old_log_prob"][idx][clean] - new_log_prob[clean]).mean().item()
     out = {k: (v / steps if steps else 0.0) for k, v in sums.items()}
+    for k in ("reply_ce", "reply_top1"):
+        out[k] = sums[k] / reply_steps if reply_steps else None
+    out["reply_grad_ratio"] = reply_grad_ratio
     if clip_epsilon is None or steps == 0:
         out["clip_fraction"] = None if clip_epsilon is None else out["clip_fraction"]
     if steps == 0:
@@ -795,6 +863,7 @@ def run_chess_training(
     value_warmup_updates=0,
     replay=None,
     rnd=None,
+    reply_aux_coef=0.0,
 ):
     """Run A2C or PPO self-play.
 
@@ -999,9 +1068,13 @@ def run_chess_training(
             steps_data, model_id=BLACK, bootstrap_value=bootstrap_black, gamma=gamma, lam=lam,
             final_material=env_step.material, shaping_scale=shaping_scale,
         )
-        g_w = _gather_side(steps_data, adv_w, tgt_w, WHITE, puzzle_env_mask)
-        g_b = _gather_side(steps_data, adv_b, tgt_b, BLACK, puzzle_env_mask)
+        # Change opponent-reply-aux: each learner ply's target is the next ply's action on its board.
+        reply_extra = reply_targets(steps_data) if reply_aux_coef > 0 else None
+        g_w = _gather_side(steps_data, adv_w, tgt_w, WHITE, puzzle_env_mask, extra=reply_extra)
+        g_b = _gather_side(steps_data, adv_b, tgt_b, BLACK, puzzle_env_mask, extra=reply_extra)
         update_kwargs = dict(algo, entropy_coef=entropy_coef, grad_clip=grad_clip, target_kl=target_kl)
+        if reply_aux_coef > 0:
+            update_kwargs["reply_aux_coef"] = float(reply_aux_coef)
         warming = episode <= int(value_warmup_updates or 0)
         if ppg is not None:
             update_kwargs["detach_value"] = True
@@ -1106,7 +1179,8 @@ def run_chess_training(
         if episode % lr_decay_interval == 0:
             for opt in [optimizer_white, optimizer_black]:
                 if opt is not None:
-                    opt.param_groups[0]["lr"] = max(min_lr, opt.param_groups[0]["lr"] * lr_decay_factor)
+                    for group in opt.param_groups:      # every group (a reply head has its own)
+                        group["lr"] = max(min_lr, group["lr"] * lr_decay_factor)
 
         eval_due = eval_fn is not None and (
             episode % eval_interval == 0 or episode == episodes
@@ -1138,6 +1212,8 @@ def run_chess_training(
             summary["distinct_positions"] = rollout_distinct
             if rnd_state is not None:
                 summary.update(rnd_state["last"])
+            if reply_aux_coef > 0 and updates:
+                summary.update({k: updates[0].get(k) for k in ("reply_ce", "reply_top1", "reply_grad_ratio")})
             if exploiter is not None:
                 last = getattr(exploiter, "last_update", {}) or {}
                 summary.update({"exploiter_age": exploiter.age, "exploiter_resets": exploiter.resets,
