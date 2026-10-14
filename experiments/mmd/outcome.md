@@ -47,3 +47,34 @@ A fresh copy of each target trained 200 updates on 64 boards, all against the fr
   half-widths. It is consistent across both measures, but a second seed would make it solid.
 - **Verdict:** adopted provisionally; confirm with a second seed. Gifts are unchanged (5.15 vs 5.19). Best by ladder is
   still B128 (~1466), but MMD64 reached ~1447 at half B128's batch.
+
+## Confirmation: second training seed (2026-10-14, owner: "1")
+
+MMD64S2 is MMD64's recipe with training seed 43 instead of 42. Driver arm `MMD64S2`.
+
+| Arm | Ladder seed 0 | Ladder seed 1 | Mean |
+|---|---|---|---|
+| B64L | 1391 | 1414 | ~1402 |
+| MMD64 | 1439 | 1455 | ~1447 |
+| **MMD64S2** | 1423 (1391-1456) | 1470 (1435-1507) | **~1447** |
+
+Matrix (400 games per pairing, seed 103, `matrix_MMD64S2.json`): MMD64S2 vs B64L 0.52, MMD64S2 vs MMD64 0.51, **MMD64 vs
+B64L 0.45**. In seed 101 the last pairing was 0.55. The raw counts differ (MMD64 won 195 then 156 games), so this is not
+a bookkeeping error.
+
+Training dials matched MMD64: `magnet_kl` 0.04-0.06 and flat, entropy 0.146 → 0.136, KL about 0.012, human_top1 about
+0.425.
+
+## Readings
+- **The ladder gain repeats exactly.** Both MMD seeds average ~1447, and all four MMD ladders (1423-1470) lie above both
+  of B64L's (1391, 1414). With a ladder SD of about 20 per measurement, +45 is about 2.5 SE.
+- **The head-to-head gain does not.** MMD vs B64L across the three matches is 0.55, 0.45 and 0.52, which pools to about
+  0.505 over 1,200 games: even. This is the B128 pattern again. The gain shows against Stockfish and not against the
+  lineage's own sibling.
+- **A 400-game match is noisier than its standard error says.** The same pairing went 0.55 and then 0.45 under two
+  seeds, about 3.7 binomial SE apart (earlier: PLAIN4 vs PLAIN2 0.53 / 0.45 / 0.45). Likely causes are correlated games
+  (shared openings and sampling paths). In practice the head-to-head band at 400 games is about ±0.05, and claims need
+  800+ games pooled over several seeds.
+- **Verdict:** MMD (α 0.05, magnet rate 0.02) is confirmed on the outside measure. It is adopted for the recipe on the
+  ladder's evidence, with the caveat that it is not visible in self-play matches and not less exploitable. The next
+  test is whether it stacks with the batch: MMD at 128 boards against B128 (~1466).

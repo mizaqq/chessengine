@@ -1,0 +1,33 @@
+=== MMD64S2 train start 13:41:55 alpha 0.05 seed 43
+device mps
+optimizer state restored from experiments/batch/B64/optimizer.pth
+done in 16804s; last log: {"episode": 600, "loss": 0.18664163537323475, "empty_masks": 0, "illegal_samples": 0, "white_wins": 40, "black_wins": 35, "draws": 34, "total_games": 109, "white_win_rate": 0.3669724770642202, "black_win_rate": 0.3211009174311927, "draw_rate": 0.3119266055045872, "mean_entr
+time per update 28.0
+MMD64S2 50 magnet_kl 0.057 entropy 0.146 kl 0.0112 kl_stop 0.0 gnorm 0.42 pool 0.803 human_top1 0.416 prior_score 0.81
+MMD64S2 100 magnet_kl 0.0494 entropy 0.143 kl 0.0124 kl_stop 0.0 gnorm 0.4 pool 0.696 human_top1 0.421 prior_score 0.87
+MMD64S2 150 magnet_kl 0.0515 entropy 0.145 kl 0.0121 kl_stop 0.2 gnorm 0.43 pool 0.629 human_top1 0.426 prior_score 0.84
+MMD64S2 200 magnet_kl 0.0492 entropy 0.148 kl 0.0129 kl_stop 0.1 gnorm 0.4 pool 0.592 human_top1 0.414 prior_score 0.82
+MMD64S2 250 magnet_kl 0.0483 entropy 0.138 kl 0.0124 kl_stop 0.0 gnorm 0.44 pool 0.554 human_top1 0.423 prior_score 0.89
+MMD64S2 300 magnet_kl 0.0468 entropy 0.138 kl 0.0126 kl_stop 0.3 gnorm 0.46 pool 0.566 human_top1 0.422 prior_score 0.86
+MMD64S2 350 magnet_kl 0.0514 entropy 0.14 kl 0.0122 kl_stop 0.2 gnorm 0.43 pool 0.564 human_top1 0.429 prior_score 0.88
+MMD64S2 400 magnet_kl 0.0524 entropy 0.141 kl 0.0117 kl_stop 0.0 gnorm 0.42 pool 0.582 human_top1 0.428 prior_score 0.87
+MMD64S2 450 magnet_kl 0.0475 entropy 0.138 kl 0.0128 kl_stop 0.2 gnorm 0.4 pool 0.617 human_top1 0.426 prior_score 0.89
+MMD64S2 500 magnet_kl 0.0541 entropy 0.14 kl 0.0123 kl_stop 0.1 gnorm 0.45 pool 0.559 human_top1 0.422 prior_score 0.89
+MMD64S2 550 magnet_kl 0.0472 entropy 0.133 kl 0.0125 kl_stop 0.1 gnorm 0.43 pool 0.538 human_top1 0.422 prior_score 0.89
+MMD64S2 600 magnet_kl 0.0413 entropy 0.136 kl 0.0113 kl_stop 0.0 gnorm 0.47 pool 0.533 human_top1 0.429 prior_score 0.89
+=== MMD64S2 train done 18:22:01
+  UCI_Elo 1320: +112 =28 -60  score 0.63  (247s)
+  UCI_Elo 1400: +101 =17 -82  score 0.55  (515s)
+Elo estimate 1423 (95% 1391-1456, 400 games)
+  UCI_Elo 1320: +122 =21 -57  score 0.66  (242s)
+  UCI_Elo 1400: +118 =20 -62  score 0.64  (523s)
+Elo estimate 1470 (95% 1435-1507, 400 games)
+  B64L vs MMD64: 0.55  (179s)
+  B64L vs MMD64S2: 0.48  (353s)
+  MMD64 vs MMD64S2: 0.51  (538s)
+               B64L      MMD64    MMD64S2      mean
+B64L              -       0.55       0.48     0.515
+MMD64          0.45          -       0.51     0.481
+MMD64S2        0.52       0.49          -     0.504
+3 pairings x 400 games in 538s
+=== MMD64S2 all done 18:48:27
