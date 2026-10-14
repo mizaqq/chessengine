@@ -4,6 +4,8 @@
 #                               magnet_kl). Compare: coef-0 smoke from B64 had entropy 0.150 -> 0.144, no KL stops.
 #   ./run.sh MMD64              B64 + 600 at 64 boards with the magnet; gift audit (seed 2, 40/colour), ladders seeds
 #                               0 and 1, 400 games vs B64L and B64.
+#   ./run.sh MMD64S2            confirmation (owner 2026-10-14: "1"): MMD64 with training seed 43 instead of the default
+#                               42; ladders at seeds 0 and 1, 400 games vs B64L and MMD64.
 #   ./run.sh EXPLOIT NAME DIR   a fresh copy of DIR trains 200 updates on 64 boards, all against frozen DIR (no
 #                               snapshots); its pool_score over the last 50 updates measures DIR's exploitability.
 # Control: B64L (B64 + 600 at 64 boards; ladder 1391 / 1414). "Worked": ladder mean > B64L + 30 with h2h >= 0.50, or
@@ -46,6 +48,16 @@ elif [[ $ARM == EXPLOIT ]]; then
   show $OUT EXPLOIT
   $PY -c "import json; L=[x['pool_score'] for x in json.load(open('$OUT/run.json'))['logs'] if x.get('pool_score') is not None]; print('EXPLOIT $NAME pool_score last 50 updates', round(sum(L[-5:])/len(L[-5:]),3), 'first 50', round(sum(L[:5])/len(L[:5]),3))"
   echo "=== EXPLOIT $NAME done $(date +%H:%M:%S)"; exit 0
+elif [[ $ARM == MMD64S2 ]]; then
+  OUT=$D/MMD64S2; mkdir -p $OUT
+  echo "=== MMD64S2 train start $(date +%H:%M:%S) alpha $MMD_ALPHA seed 43"
+  $PY -m scripts.run_experiment --out $OUT --set init_from=$START opponent_prior=$PRIOR ${=RECIPE} ${=LAYOUT} max_updates=600 mmd_alpha=$MMD_ALPHA seed=43 2>&1 | grep -E "^device|done in|Traceback|Error|below|optimizer" | cut -c1-300 || true
+  show $OUT MMD64S2
+  echo "=== MMD64S2 train done $(date +%H:%M:%S)"
+  OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --seed 0 --out $OUT/elo.json 2>&1 | grep -E "^Elo|UCI"
+  OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --seed 1 --out $OUT/elo_seed1.json 2>&1 | grep -E "^Elo|UCI"
+  $PY -m scripts.eval_matrix B64L=experiments/batch/B64L MMD64=$D/MMD64 MMD64S2=$OUT --games 200 --seed 103 --workers 1 --out $D/matrix_MMD64S2.json 2>&1 | grep -v OMP
+  echo "=== MMD64S2 all done $(date +%H:%M:%S)"; exit 0
 elif [[ $ARM != MMD64 ]]; then echo "unknown arm $ARM"; exit 1; fi
 OUT=$D/MMD64; mkdir -p $OUT
 echo "=== MMD64 train start $(date +%H:%M:%S) alpha $MMD_ALPHA"
