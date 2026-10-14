@@ -17,11 +17,11 @@
   Done 2026-10-13. At α 0.05 over 15 updates: entropy 0.150 → 0.142 (control 0.150 → 0.144), no KL stops, grad norm
   about 0.4, `magnet_kl` 0.007 → 0.04. Kept 0.05. The term is small (α·KL ≈ 0.002 against a loss of about 0.2), so a
   null result would point first at α. The magnet adds about 30-50% per update in an isolated timing test.
-- [ ] 2.2 Run `MMD64` under `caffeinate -i` with the sandbox off: training, the gift audit (seed 2, 40 per colour),
+- [x] 2.2 Run `MMD64` under `caffeinate -i` with the sandbox off: training, the gift audit (seed 2, 40 per colour),
   ladders at seeds 0 and 1, and 400 games vs B64L and B64.
-- [ ] 2.3 Run `EXPLOIT` against MMD64 and against B64L (200 updates each), and record the mean `pool_score` over the
+- [x] 2.3 Run `EXPLOIT` against MMD64 and against B64L (200 updates each), and record the mean `pool_score` over the
   last 50 updates.
-- [ ] 2.4 Write `experiments/mmd/outcome.md`: strength, exploitability, the magnet's dials and health against B64L, and
+- [x] 2.4 Write `experiments/mmd/outcome.md`: strength, exploitability, the magnet's dials and health against B64L, and
   the verdict.
 
 ## 3. Comprehension check with owner

@@ -1,0 +1,35 @@
+=== MMD64 train start 08:00:18 alpha 0.05
+device mps
+optimizer state restored from experiments/batch/B64/optimizer.pth
+done in 14745s; last log: {"episode": 600, "loss": 0.17695756629109383, "empty_masks": 0, "illegal_samples": 0, "white_wins": 25, "black_wins": 36, "draws": 43, "total_games": 104, "white_win_rate": 0.2403846153846154, "black_win_rate": 0.34615384615384615, "draw_rate": 0.41346153846153844, "mean_en
+time per update 24.6
+MMD64 50 magnet_kl 0.049 entropy 0.146 kl 0.0129 kl_stop 0.1 gnorm 0.42 pool 0.781 human_top1 0.413 prior_score 0.88
+MMD64 100 magnet_kl 0.0517 entropy 0.141 kl 0.0124 kl_stop 0.1 gnorm 0.43 pool 0.654 human_top1 0.415 prior_score 0.84
+MMD64 150 magnet_kl 0.0486 entropy 0.146 kl 0.0118 kl_stop 0.2 gnorm 0.47 pool 0.662 human_top1 0.418 prior_score 0.89
+MMD64 200 magnet_kl 0.0524 entropy 0.148 kl 0.0133 kl_stop 0.0 gnorm 0.43 pool 0.593 human_top1 0.42 prior_score 0.86
+MMD64 250 magnet_kl 0.0545 entropy 0.144 kl 0.0119 kl_stop 0.1 gnorm 0.42 pool 0.509 human_top1 0.413 prior_score 0.85
+MMD64 300 magnet_kl 0.0533 entropy 0.142 kl 0.0129 kl_stop 0.0 gnorm 0.4 pool 0.489 human_top1 0.419 prior_score 0.89
+MMD64 350 magnet_kl 0.0457 entropy 0.143 kl 0.0124 kl_stop 0.1 gnorm 0.43 pool 0.465 human_top1 0.414 prior_score 0.86
+MMD64 400 magnet_kl 0.0456 entropy 0.132 kl 0.0135 kl_stop 0.0 gnorm 0.43 pool 0.535 human_top1 0.414 prior_score 0.89
+MMD64 450 magnet_kl 0.0575 entropy 0.132 kl 0.0131 kl_stop 0.1 gnorm 0.44 pool 0.577 human_top1 0.411 prior_score 0.92
+MMD64 500 magnet_kl 0.0467 entropy 0.133 kl 0.0125 kl_stop 0.1 gnorm 0.4 pool 0.556 human_top1 0.417 prior_score 0.89
+MMD64 550 magnet_kl 0.0437 entropy 0.13 kl 0.0145 kl_stop 0.1 gnorm 0.43 pool 0.599 human_top1 0.414 prior_score 0.9
+MMD64 600 magnet_kl 0.0492 entropy 0.131 kl 0.0134 kl_stop 0.1 gnorm 0.41 pool 0.558 human_top1 0.42 prior_score 0.84
+=== MMD64 train done 12:06:08
+MMD64            {'loss': 23, 'draw': 7, 'win': 50}  plies 4042  mate gifts/100 0.35 punished 0.9285714285714286  material gifts/100 5.15 punished 0.6153846153846154  losses with punished gift 23/23  first at ply 20
+                 engine: mate gifts/100 0.65 net punished 0.6538461538461539  material gifts/100 4.67 net punished 0.7819148936170213
+  UCI_Elo 1320: +125 =19 -56  score 0.67  (227s)
+  UCI_Elo 1400: +99 =21 -80  score 0.55  (515s)
+Elo estimate 1439 (95% 1406-1471, 400 games)
+  UCI_Elo 1320: +119 =22 -59  score 0.65  (241s)
+  UCI_Elo 1400: +114 =17 -69  score 0.61  (509s)
+Elo estimate 1455 (95% 1422-1486, 400 games)
+  B64 vs B64L: 0.47  (189s)
+  B64 vs MMD64: 0.43  (382s)
+  B64L vs MMD64: 0.45  (568s)
+              B64       B64L      MMD64      mean
+B64             -       0.47       0.43     0.453
+B64L         0.53          -       0.45     0.491
+MMD64        0.56       0.55          -     0.556
+3 pairings x 400 games in 568s
+=== MMD64 all done 12:34:33
