@@ -11,9 +11,12 @@
 
 ## 2. Experiment
 
-- [ ] 2.1 `experiments/mmd/run.sh` with `SMOKE [alpha]`, `MMD64` and `EXPLOIT <name> <dir>`. Run `SMOKE` (15 updates from
+- [x] 2.1 `experiments/mmd/run.sh` with `SMOKE [alpha]`, `MMD64` and `EXPLOIT <name> <dir>`. Run `SMOKE` (15 updates from
   B64 at α 0.05), and read entropy, KL stops and `magnet_kl` against the coef-0 smoke (entropy 0.150 → 0.144, no KL
   stops). Halve α once if needed.
+  Done 2026-10-13. At α 0.05 over 15 updates: entropy 0.150 → 0.142 (control 0.150 → 0.144), no KL stops, grad norm
+  about 0.4, `magnet_kl` 0.007 → 0.04. Kept 0.05. The term is small (α·KL ≈ 0.002 against a loss of about 0.2), so a
+  null result would point first at α. The magnet adds about 30-50% per update in an isolated timing test.
 - [ ] 2.2 Run `MMD64` under `caffeinate -i` with the sandbox off: training, the gift audit (seed 2, 40 per colour),
   ladders at seeds 0 and 1, and 400 games vs B64L and B64.
 - [ ] 2.3 Run `EXPLOIT` against MMD64 and against B64L (200 updates each), and record the mean `pool_score` over the
