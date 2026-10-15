@@ -78,3 +78,32 @@ Training dials matched MMD64: `magnet_kl` 0.04-0.06 and flat, entropy 0.146 → 
 - **Verdict:** MMD (α 0.05, magnet rate 0.02) is confirmed on the outside measure. It is adopted for the recipe on the
   ladder's evidence, with the caveat that it is not visible in self-play matches and not less exploitable. The next
   test is whether it stacks with the batch: MMD at 128 boards against B128 (~1466).
+
+## Does MMD stack with the batch? MMD128 (2026-10-16, owner: "1")
+
+MMD128 = B64 + 600 updates at 128 boards (B128's layout) with the magnet (α 0.05, rate 0.02). Control: B128.
+
+| Arm | Ladder seed 0 | Ladder seed 1 | Mean | Grad norm | KL per update | Entropy (end) |
+|---|---|---|---|---|---|---|
+| B128 | 1451 | 1481 | ~1466 | 0.34 | 0.0096 | 0.13 |
+| MMD64 | 1439 | 1455 | ~1447 | 0.42 | 0.013 | 0.131 |
+| **MMD128** | 1444 (1410-1476) | 1399 (1368-1432) | **~1422** | 0.33 | 0.0089 | 0.128 |
+
+Matrix (400 games per pairing, seed 107, `matrix_MMD128.json`): MMD128 vs B128 **0.46**, MMD128 vs MMD64 0.53, B128 vs
+MMD64 0.52.
+
+## Readings
+- **It does not stack; it subtracts.** MMD128 ladders about 44 below B128 and scores 0.46 against it. It is not above
+  MMD64 either (0.53 head to head, a ladder about 25 lower).
+- **This fits "the magnet and the batch do the same job".**
+  - At 128 boards the gradient is already smooth (grad norm 0.33).
+  - The magnet then only slows the step: KL per update was 0.0089, the lowest of any run, with no KL stops.
+  - At 64 boards the same pull helped (+45 over B64L), and that is where the gradient is noisier.
+  - Both are ways to average out update noise. Once one has done it, the other adds only drag.
+- **Ladder noise is larger than one CI suggests.** MMD128's two ladders differ by 45 points, and MMD64S2's by 47. Across
+  the recent checkpoints, two seeds differ by 16-47 points, so a single ladder reading is good to about ±30.
+- **Cost:** 98.9 s per update, about 3× B128's. Some of that is the magnet's extra forward pass at 8k plies per update,
+  and probably machine load; it was not investigated. Training took 16.5 h.
+- **Verdict for the change:** MMD helps at 64 boards (confirmed on two seeds, ladder only) and not at 128. It stays
+  available (`mmd_alpha`), but **it is not part of the default recipe**. The default remains the bigger batch, and B128
+  (~1466) stays the best checkpoint.

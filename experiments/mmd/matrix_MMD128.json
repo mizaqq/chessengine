@@ -1,0 +1,67 @@
+{
+ "names": [
+  "B128",
+  "MMD64",
+  "MMD128"
+ ],
+ "dirs": {
+  "B128": "experiments/batch/B128",
+  "MMD64": "experiments/mmd/MMD64",
+  "MMD128": "experiments/mmd/MMD128"
+ },
+ "games_per_colour": 200,
+ "seed": 107,
+ "table": {
+  "B128": {
+   "MMD64": 0.51875,
+   "MMD128": 0.535
+  },
+  "MMD64": {
+   "B128": 0.48124999999999996,
+   "MMD128": 0.465
+  },
+  "MMD128": {
+   "B128": 0.46499999999999997,
+   "MMD64": 0.5349999999999999
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "B128",
+   "b": "MMD64",
+   "counts": {
+    "a_white_white_win": 95,
+    "a_black_black_win": 85,
+    "a_white_black_win": 81,
+    "a_black_draw": 31,
+    "a_black_white_win": 84,
+    "a_white_draw": 24
+   }
+  },
+  {
+   "a": "B128",
+   "b": "MMD128",
+   "counts": {
+    "a_white_white_win": 108,
+    "a_black_white_win": 97,
+    "a_white_black_win": 62,
+    "a_black_draw": 24,
+    "a_black_black_win": 79,
+    "a_white_draw": 30
+   }
+  },
+  {
+   "a": "MMD64",
+   "b": "MMD128",
+   "counts": {
+    "a_white_white_win": 64,
+    "a_black_white_win": 86,
+    "a_black_black_win": 79,
+    "a_black_draw": 35,
+    "a_white_black_win": 85,
+    "a_white_draw": 51
+   }
+  }
+ ]
+}
