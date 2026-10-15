@@ -6,6 +6,9 @@
 #                               0 and 1, 400 games vs B64L and B64.
 #   ./run.sh MMD64S2            confirmation (owner 2026-10-14: "1"): MMD64 with training seed 43 instead of the default
 #                               42; ladders at seeds 0 and 1, 400 games vs B64L and MMD64.
+#   ./run.sh MMD128             does MMD stack with the batch? (owner 2026-10-15: "1"): B64 + 600 at 128 boards with the
+#                               magnet (B128's layout); ladders at seeds 0 and 1, 400 games vs B128 and MMD64.
+#                               Control: B128 (ladder 1451 / 1481). Stacks if the ladder mean is > B128's (~1466) + 30.
 #   ./run.sh EXPLOIT NAME DIR   a fresh copy of DIR trains 200 updates on 64 boards, all against frozen DIR (no
 #                               snapshots); its pool_score over the last 50 updates measures DIR's exploitability.
 # Control: B64L (B64 + 600 at 64 boards; ladder 1391 / 1414). "Worked": ladder mean > B64L + 30 with h2h >= 0.50, or
@@ -58,6 +61,17 @@ elif [[ $ARM == MMD64S2 ]]; then
   OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --seed 1 --out $OUT/elo_seed1.json 2>&1 | grep -E "^Elo|UCI"
   $PY -m scripts.eval_matrix B64L=experiments/batch/B64L MMD64=$D/MMD64 MMD64S2=$OUT --games 200 --seed 103 --workers 1 --out $D/matrix_MMD64S2.json 2>&1 | grep -v OMP
   echo "=== MMD64S2 all done $(date +%H:%M:%S)"; exit 0
+elif [[ $ARM == MMD128 ]]; then
+  OUT=$D/MMD128; mkdir -p $OUT
+  L128="num_envs=128 puzzle_boards=24 finish_boards=32 midgame_boards=40 opponent_pool_boards=40"
+  echo "=== MMD128 train start $(date +%H:%M:%S) alpha $MMD_ALPHA"
+  $PY -m scripts.run_experiment --out $OUT --set init_from=$START opponent_prior=$PRIOR ${=RECIPE} ${=L128} max_updates=600 mmd_alpha=$MMD_ALPHA 2>&1 | grep -E "^device|done in|Traceback|Error|below|optimizer" | cut -c1-300 || true
+  show $OUT MMD128
+  echo "=== MMD128 train done $(date +%H:%M:%S)"
+  OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --seed 0 --out $OUT/elo.json 2>&1 | grep -E "^Elo|UCI"
+  OMP_NUM_THREADS=4 $PY -m scripts.eval_elo $OUT --elos 1320 1400 --games 100 --movetime 0.02 --seed 1 --out $OUT/elo_seed1.json 2>&1 | grep -E "^Elo|UCI"
+  $PY -m scripts.eval_matrix B128=experiments/batch/B128 MMD64=$D/MMD64 MMD128=$OUT --games 200 --seed 107 --workers 1 --out $D/matrix_MMD128.json 2>&1 | grep -v OMP
+  echo "=== MMD128 all done $(date +%H:%M:%S)"; exit 0
 elif [[ $ARM != MMD64 ]]; then echo "unknown arm $ARM"; exit 1; fi
 OUT=$D/MMD64; mkdir -p $OUT
 echo "=== MMD64 train start $(date +%H:%M:%S) alpha $MMD_ALPHA"
