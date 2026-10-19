@@ -72,7 +72,7 @@ Training dials matched MMD64: `magnet_kl` 0.04-0.06 and flat, entropy 0.146 → 
   0.505 over 1,200 games: even. This is the B128 pattern again. The gain shows against Stockfish and not against the
   lineage's own sibling.
 - **A 400-game match is noisier than its standard error says.** The same pairing went 0.55 and then 0.45 under two
-  seeds, about 3.7 binomial SE apart (earlier: PLAIN4 vs PLAIN2 0.53 / 0.45 / 0.45). Likely causes are correlated games
+  seeds, 2.6 SE of a difference of two independent matches apart (earlier: PLAIN4 vs PLAIN2 0.53 / 0.45 / 0.45). Likely causes are correlated games
   (shared openings and sampling paths). In practice the head-to-head band at 400 games is about ±0.05, and claims need
   800+ games pooled over several seeds.
 - **Verdict:** MMD (α 0.05, magnet rate 0.02) is confirmed on the outside measure. It is adopted for the recipe on the
