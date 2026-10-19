@@ -18,6 +18,6 @@
 ## 3. Comprehension check with owner
 
 - [ ] 3.1 Comprehension check with owner (CLAUDE.md task type *Trace by hand*): with scores (0.42, 0.55, 0.48, 0.50) and
-  `min_gap` 0.05, who copies whom, and the four possible values of a copied lr of 1e-4 under two perturbation rounds.
+  `min_gap` 0.05, who copies whom, and the possible values of a copied lr of 1e-4 after two perturbation rounds (0.64e-4, 0.96e-4 or 1.44e-4).
   Then *Explain back*: why a population of 4 with a ±0.05 fitness makes PBT greedy on noise. Record demonstrated
   understanding in `learning/records/`.
