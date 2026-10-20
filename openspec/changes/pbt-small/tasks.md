@@ -1,15 +1,16 @@
 ## 1. Orchestrator
 
-- [ ] 1.1 `scripts/pbt.py`: functions `exploit(scores, min_gap)` → (loser, winner) or None; `explore(settings, rng)`;
+- [x] 1.1 `scripts/pbt.py`: functions `exploit(scores, min_gap)` → (loser, winner) or None; `explore(settings, rng)`;
   `initial_settings(n, seed)`; and the round loop (segments by `run_experiment`, fitness by `eval_matrix` vs the
   reference) with `--control` (no exploit/explore) and `pbt_log.json`. Verify with tests: the spec's copy and no-copy
   scenarios, the perturbation factors, and reproducible starting settings.
-- [ ] 1.2 A dry run with `--segment-updates 2 --rounds 2 --games 4` at 16 boards on the GPU. Verify the directories, the
-  log, and that a copy carries the weights (a forced copy with `--min-gap -1`).
+- [x] 1.2 A dry run with `--segment-updates 2 --rounds 2 --games 4` at 16 boards on the GPU. Verify the directories, the
+  log, and that a copy carries the weights (a forced copy with `--min-gap -1`). Done 2026-10-20: member 1 copied member
+  2 in round 1, its round-2 segment started from `m2/r01`, and its settings were member 2's × (0.8, 0.8, 1.2).
 
 ## 2. Experiment
 
-- [ ] 2.1 `experiments/pbt/run.sh` with `PBT`, `CONTROL` and `FINAL`. Run PBT then CONTROL under `caffeinate -i` with
+- [x] 2.1 `experiments/pbt/run.sh` with `PBT`, `CONTROL` and `FINAL`. Run PBT then CONTROL under `caffeinate -i` with
   the sandbox off.
 - [ ] 2.2 `FINAL`: ladders (seeds 0 and 1) for each arm's best, and 400 games between them.
 - [ ] 2.3 Write `experiments/pbt/outcome.md`: strength, the settings' trajectories, copy and swap counts, and the
