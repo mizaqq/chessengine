@@ -85,3 +85,26 @@ B128 vs B64L: 0.51 (seed 83) and 0.51 (seed 89), so **0.51 over 800 games** (SE 
 - **Verdict:** the ladder is the outside measure, and our goal is strength against outside players, so **B128 is the
   new best checkpoint (~1466 over 800 ladder games)**. The batch lever is real, but self-play matches cannot see it.
 - **Ladder seed noise:** both checkpoints rose by 23-30 points from seed 0 to seed 1, in line with the ±30 band.
+
+## B128LR5: B128's recipe at lr 5e-5 (2026-10-22, owner: "yes")
+
+This tests what the small PBT population drifted to (`experiments/pbt/outcome.md`): B64 + 600 at 128 boards with
+learning_rate = min_lr = 5e-5 instead of 1e-4. Three ladder seeds each.
+
+| Arm | Ladder seed 0 | seed 1 | seed 2 | Mean | KL per update | Entropy (end) | Grad norm |
+|---|---|---|---|---|---|---|---|
+| B128 (lr 1e-4) | 1451 | 1481 | 1495 | **~1476** | 0.0096 | 0.130 | 0.34 |
+| B128LR5 (lr 5e-5) | 1395 | 1420 | 1426 | ~1414 | 0.0043 | 0.126 | 0.33 |
+
+Head to head: B128LR5 vs B128 0.51 over 400 games (seed 113, `matrix_B128LR5.json`).
+
+## Readings
+- **A lower learning rate does not help at 128 boards.** The ladder is about 60 lower at every seed. The head to head is
+  even, which is the familiar non-transitive pattern, so the ladder is the verdict.
+- **It simply moved less.** KL per update was 0.0043, less than half of B128's, while the grad norm and entropy were
+  about the same. 600 smaller steps travel less far.
+- **This completes the pattern.** A bigger batch, the MMD magnet and a lower learning rate are three ways to reduce
+  update noise. Each helps where the gradient is noisy (16 or 64 boards), and each drags once the gradient is smooth
+  (128 boards, grad norm about 0.33). PBT found the lower lr at 16 boards, where it is the right answer, and that answer
+  does not carry over to a different batch size.
+- **B128's third ladder seed (1495)** puts its mean at ~1476. It is still the best checkpoint.

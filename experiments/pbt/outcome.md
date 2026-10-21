@@ -41,3 +41,7 @@ plateau was about 1360 (R0L 1359).
   was not investigated (machine load or sleep). The final evaluation took 0.65 h.
 - **Verdict:** a provisional positive, and its likely mechanism is a lower learning rate. PBT itself stays a tool (`scripts/pbt.py`), not part
   of the recipe. The next test is the learning rate directly.
+
+**Follow-up (2026-10-22):** B128's recipe at lr 5e-5 (B128LR5) laddered ~1414 against B128's ~1476 (three seeds each).
+The lower lr found at 16 boards does not transfer to 128 boards, where the gradient is already smooth. See
+`experiments/batch/outcome.md`.

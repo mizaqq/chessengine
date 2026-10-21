@@ -1,0 +1,35 @@
+{
+ "names": [
+  "B128",
+  "B128LR5"
+ ],
+ "dirs": {
+  "B128": "experiments/batch/B128",
+  "B128LR5": "experiments/batch/B128LR5"
+ },
+ "games_per_colour": 200,
+ "seed": 113,
+ "table": {
+  "B128": {
+   "B128LR5": 0.49375
+  },
+  "B128LR5": {
+   "B128": 0.50625
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "B128",
+   "b": "B128LR5",
+   "counts": {
+    "a_white_draw": 34,
+    "a_black_black_win": 94,
+    "a_white_white_win": 74,
+    "a_black_white_win": 81,
+    "a_white_black_win": 92,
+    "a_black_draw": 25
+   }
+  }
+ ]
+}

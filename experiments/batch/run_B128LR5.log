@@ -1,0 +1,33 @@
+=== B128LR5 train start 12:14:33
+device mps
+optimizer state restored from experiments/batch/B64/optimizer.pth
+done in 20902s; last log: {"episode": 600, "loss": 0.17316286824643612, "empty_masks": 0, "illegal_samples": 0, "white_wins": 41, "black_wins": 71, "draws": 96, "total_games": 208, "white_win_rate": 0.1971153846153846, "black_win_rate": 0.34134615384615385, "draw_rate": 0.46153846153846156, "mean_en
+B128LR5 50 EV 0.78 human_top1 0.417 human_kl 0.831 prior_score 0.86 pool 0.82 entropy 0.15 kl 0.003 gnorm 0.34 games 221
+B128LR5 100 EV 0.78 human_top1 0.422 human_kl 0.818 prior_score 0.79 pool 0.65 entropy 0.15 kl 0.004 gnorm 0.32 games 238
+B128LR5 150 EV 0.78 human_top1 0.415 human_kl 0.852 prior_score 0.93 pool 0.61 entropy 0.14 kl 0.004 gnorm 0.34 games 236
+B128LR5 200 EV 0.78 human_top1 0.408 human_kl 0.869 prior_score 0.9 pool 0.53 entropy 0.14 kl 0.004 gnorm 0.33 games 224
+B128LR5 250 EV 0.79 human_top1 0.413 human_kl 0.864 prior_score 0.86 pool 0.56 entropy 0.14 kl 0.004 gnorm 0.33 games 228
+B128LR5 300 EV 0.78 human_top1 0.412 human_kl 0.883 prior_score 0.9 pool 0.58 entropy 0.13 kl 0.004 gnorm 0.35 games 239
+B128LR5 350 EV 0.78 human_top1 0.406 human_kl 0.885 prior_score 0.86 pool 0.58 entropy 0.14 kl 0.004 gnorm 0.34 games 212
+B128LR5 400 EV 0.78 human_top1 0.409 human_kl 0.878 prior_score 0.88 pool 0.58 entropy 0.13 kl 0.004 gnorm 0.34 games 208
+B128LR5 450 EV 0.79 human_top1 0.408 human_kl 0.899 prior_score 0.81 pool 0.55 entropy 0.13 kl 0.004 gnorm 0.33 games 214
+B128LR5 500 EV 0.79 human_top1 0.409 human_kl 0.9 prior_score 0.92 pool 0.53 entropy 0.13 kl 0.005 gnorm 0.32 games 225
+B128LR5 550 EV 0.79 human_top1 0.403 human_kl 0.92 prior_score 0.86 pool 0.55 entropy 0.12 kl 0.004 gnorm 0.33 games 207
+B128LR5 600 EV 0.8 human_top1 0.407 human_kl 0.913 prior_score 0.88 pool 0.55 entropy 0.13 kl 0.004 gnorm 0.33 games 208
+=== B128LR5 train done 18:03:02
+  UCI_Elo 1320: +98 =19 -83  score 0.54  (240s)
+  UCI_Elo 1400: +100 =25 -75  score 0.56  (538s)
+Elo estimate 1395 (95% 1366-1427, 400 games)
+  UCI_Elo 1320: +110 =23 -67  score 0.61  (222s)
+  UCI_Elo 1400: +104 =17 -79  score 0.56  (487s)
+Elo estimate 1420 (95% 1390-1453, 400 games)
+  UCI_Elo 1320: +121 =23 -56  score 0.66  (240s)
+  UCI_Elo 1400: +95 =19 -86  score 0.52  (522s)
+Elo estimate 1426 (95% 1393-1458, 400 games)
+Elo estimate 1495 (95% 1460-1528, 400 games)
+  B128 vs B128LR5: 0.49  (185s)
+               B128    B128LR5      mean
+B128              -       0.49     0.494
+B128LR5        0.51          -     0.506
+1 pairings x 400 games in 185s
+=== B128LR5 all done 18:40:28
