@@ -1,0 +1,14 @@
+=== PBT start 08:56:49
+round 1: scores [0.44, 0.463, 0.475, 0.445] copies []
+round 2: scores [0.425, 0.542, 0.493, 0.505] copies [{'loser': 0, 'winner': 1, 'gap': 0.11749999999999994, 'new_settings': {'learning_rate': 5.727213956920912e-05, 'entropy_coef': 0.007789076389154895, 'mmd_alpha': 0.026910480110032345}}]
+round 3: scores [0.505, 0.478, 0.493, 0.478] copies []
+round 4: scores [0.5, 0.498, 0.458, 0.435] copies [{'loser': 3, 'winner': 0, 'gap': 0.06499999999999995, 'new_settings': {'learning_rate': 4.58177116553673e-05, 'entropy_coef': 0.009346891666985874, 'mmd_alpha': 0.021528384088025876}}]
+round 5: scores [0.522, 0.508, 0.518, 0.475] copies []
+round 6: scores [0.493, 0.48, 0.485, 0.483] copies []
+round 7: scores [0.475, 0.512, 0.463, 0.505] copies []
+round 8: scores [0.55, 0.5, 0.502, 0.488] copies [{'loser': 3, 'winner': 0, 'gap': 0.0625, 'new_settings': {'learning_rate': 4.58177116553673e-05, 'entropy_coef': 0.009346891666985874, 'mmd_alpha': 0.032292576132038814}}]
+round 9: scores [0.47, 0.51, 0.498, 0.565] copies [{'loser': 0, 'winner': 3, 'gap': 0.09499999999999997, 'new_settings': {'learning_rate': 5.498125398644075e-05, 'entropy_coef': 0.011216270000383048, 'mmd_alpha': 0.03875109135844657}}]
+round 10: scores [0.502, 0.473, 0.478, 0.545] copies [{'loser': 1, 'winner': 3, 'gap': 0.0724999999999999, 'new_settings': {'learning_rate': 3.665416932429384e-05, 'entropy_coef': 0.011216270000383048, 'mmd_alpha': 0.03875109135844657}}]
+round 11: scores [0.537, 0.493, 0.465, 0.508] copies [{'loser': 2, 'winner': 0, 'gap': 0.07250000000000001, 'new_settings': {'learning_rate': 6.59775047837289e-05, 'entropy_coef': 0.013459524000459657, 'mmd_alpha': 0.046501309630135886}}]
+round 12: scores [0.522, 0.522, 0.518, 0.468] copies None
+=== PBT done 13:52:02

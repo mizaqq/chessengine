@@ -12,8 +12,8 @@
 
 - [x] 2.1 `experiments/pbt/run.sh` with `PBT`, `CONTROL` and `FINAL`. Run PBT then CONTROL under `caffeinate -i` with
   the sandbox off.
-- [ ] 2.2 `FINAL`: ladders (seeds 0 and 1) for each arm's best, and 400 games between them.
-- [ ] 2.3 Write `experiments/pbt/outcome.md`: strength, the settings' trajectories, copy and swap counts, and the
+- [x] 2.2 `FINAL`: ladders (seeds 0 and 1) for each arm's best, and 400 games between them.
+- [x] 2.3 Write `experiments/pbt/outcome.md`: strength, the settings' trajectories, copy and swap counts, and the
   verdict.
 
 ## 3. Comprehension check with owner

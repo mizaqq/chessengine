@@ -1,0 +1,11 @@
+best PBT experiments/pbt/PBT/m0/r12  best CONTROL experiments/pbt/CONTROL/m0/r12
+Elo estimate 1410 (95% 1379-1444, 400 games)
+Elo estimate 1447 (95% 1414-1481, 400 games)
+Elo estimate 1377 (95% 1346-1409, 400 games)
+Elo estimate 1402 (95% 1373-1436, 400 games)
+  PBT vs CONTROL: 0.55  (196s)
+                PBT    CONTROL      mean
+PBT               -       0.55     0.554
+CONTROL        0.45          -     0.446
+1 pairings x 400 games in 196s
+=== FINAL done 10:41:18

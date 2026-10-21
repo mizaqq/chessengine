@@ -1,0 +1,35 @@
+{
+ "names": [
+  "PBT",
+  "CONTROL"
+ ],
+ "dirs": {
+  "PBT": "experiments/pbt/PBT/m0/r12",
+  "CONTROL": "experiments/pbt/CONTROL/m0/r12"
+ },
+ "games_per_colour": 200,
+ "seed": 109,
+ "table": {
+  "PBT": {
+   "CONTROL": 0.55375
+  },
+  "CONTROL": {
+   "PBT": 0.44625000000000004
+  }
+ },
+ "start_file": null,
+ "counts": [
+  {
+   "a": "PBT",
+   "b": "CONTROL",
+   "counts": {
+    "a_white_black_win": 76,
+    "a_black_black_win": 96,
+    "a_black_draw": 31,
+    "a_white_white_win": 96,
+    "a_black_white_win": 73,
+    "a_white_draw": 28
+   }
+  }
+ ]
+}

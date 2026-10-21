@@ -1,0 +1,622 @@
+{
+ "arm": "pbt",
+ "args": {
+  "out": "experiments/pbt/PBT",
+  "start": "experiments/anchoring/R0",
+  "reference": "experiments/anchoring/R0L",
+  "prior": "experiments/human-pretraining/slhi4_256",
+  "members": "4",
+  "rounds": "12",
+  "segment_updates": "50",
+  "games": "100",
+  "min_gap": "0.05",
+  "seed": "0",
+  "control": "False",
+  "set": "['target_kl=0.02', 'rehearsal_coef=0', 'bn_refresh=false', 'gae_lambda=0.95', 'human_eval_positions=6000', 'guide_epsilon=0.25', 'technique_curriculum=levels', 'finish_source=mixed', 'finish_depth_start=20', 'finish_depth_max=20', 'opponent_pool_sampling=uniform', 'opponent_pool_size=4', 'num_envs=16', 'puzzle_boards=3', 'finish_boards=4', 'midgame_boards=5', 'opponent_pool_boards=5']"
+ },
+ "members": [
+  {
+   "dir": "experiments/pbt/PBT/m0/r12",
+   "settings": {
+    "learning_rate": 5.498125398644075e-05,
+    "entropy_coef": 0.011216270000383048,
+    "mmd_alpha": 0.03875109135844657
+   }
+  },
+  {
+   "dir": "experiments/pbt/PBT/m1/r12",
+   "settings": {
+    "learning_rate": 3.665416932429384e-05,
+    "entropy_coef": 0.011216270000383048,
+    "mmd_alpha": 0.03875109135844657
+   }
+  },
+  {
+   "dir": "experiments/pbt/PBT/m2/r12",
+   "settings": {
+    "learning_rate": 6.59775047837289e-05,
+    "entropy_coef": 0.013459524000459657,
+    "mmd_alpha": 0.046501309630135886
+   }
+  },
+  {
+   "dir": "experiments/pbt/PBT/m3/r12",
+   "settings": {
+    "learning_rate": 4.58177116553673e-05,
+    "entropy_coef": 0.009346891666985874,
+    "mmd_alpha": 0.032292576132038814
+   }
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r01",
+     "settings": {
+      "learning_rate": 0.0001611991015593347,
+      "entropy_coef": 0.017182076869549725,
+      "mmd_alpha": 0.035251389644795836
+     },
+     "score": 0.43999999999999995
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r01",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.4625
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r01",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.475
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r01",
+     "settings": {
+      "learning_rate": 0.00011225378406526346,
+      "entropy_coef": 0.024279186990125073,
+      "mmd_alpha": 0.045353701547470024
+     },
+     "score": 0.44499999999999995
+    }
+   ],
+   "copies": []
+  },
+  {
+   "round": 2,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r02",
+     "settings": {
+      "learning_rate": 0.0001611991015593347,
+      "entropy_coef": 0.017182076869549725,
+      "mmd_alpha": 0.035251389644795836
+     },
+     "score": 0.42500000000000004
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r02",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.5425
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r02",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.49250000000000005
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r02",
+     "settings": {
+      "learning_rate": 0.00011225378406526346,
+      "entropy_coef": 0.024279186990125073,
+      "mmd_alpha": 0.045353701547470024
+     },
+     "score": 0.505
+    }
+   ],
+   "copies": [
+    {
+     "loser": 0,
+     "winner": 1,
+     "gap": 0.11749999999999994,
+     "new_settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r03",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.505
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r03",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.47750000000000004
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r03",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.49250000000000005
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r03",
+     "settings": {
+      "learning_rate": 0.00011225378406526346,
+      "entropy_coef": 0.024279186990125073,
+      "mmd_alpha": 0.045353701547470024
+     },
+     "score": 0.47750000000000004
+    }
+   ],
+   "copies": []
+  },
+  {
+   "round": 4,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r04",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.5
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r04",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.49750000000000005
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r04",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.4575
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r04",
+     "settings": {
+      "learning_rate": 0.00011225378406526346,
+      "entropy_coef": 0.024279186990125073,
+      "mmd_alpha": 0.045353701547470024
+     },
+     "score": 0.43500000000000005
+    }
+   ],
+   "copies": [
+    {
+     "loser": 3,
+     "winner": 0,
+     "gap": 0.06499999999999995,
+     "new_settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.021528384088025876
+     }
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r05",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.5225
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r05",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.5075000000000001
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r05",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.5175000000000001
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r05",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.021528384088025876
+     },
+     "score": 0.475
+    }
+   ],
+   "copies": []
+  },
+  {
+   "round": 6,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r06",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.49250000000000005
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r06",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.48
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r06",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.485
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r06",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.021528384088025876
+     },
+     "score": 0.48250000000000004
+    }
+   ],
+   "copies": []
+  },
+  {
+   "round": 7,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r07",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.475
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r07",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.5125
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r07",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.4625
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r07",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.021528384088025876
+     },
+     "score": 0.505
+    }
+   ],
+   "copies": []
+  },
+  {
+   "round": 8,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r08",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.55
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r08",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.5
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r08",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.5025
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r08",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.021528384088025876
+     },
+     "score": 0.48750000000000004
+    }
+   ],
+   "copies": [
+    {
+     "loser": 3,
+     "winner": 0,
+     "gap": 0.0625,
+     "new_settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.032292576132038814
+     }
+    }
+   ]
+  },
+  {
+   "round": 9,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r09",
+     "settings": {
+      "learning_rate": 5.727213956920912e-05,
+      "entropy_coef": 0.007789076389154895,
+      "mmd_alpha": 0.026910480110032345
+     },
+     "score": 0.47
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r09",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.51
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r09",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.49750000000000005
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r09",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.032292576132038814
+     },
+     "score": 0.565
+    }
+   ],
+   "copies": [
+    {
+     "loser": 0,
+     "winner": 3,
+     "gap": 0.09499999999999997,
+     "new_settings": {
+      "learning_rate": 5.498125398644075e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     }
+    }
+   ]
+  },
+  {
+   "round": 10,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r10",
+     "settings": {
+      "learning_rate": 5.498125398644075e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     },
+     "score": 0.5025
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r10",
+     "settings": {
+      "learning_rate": 7.15901744615114e-05,
+      "entropy_coef": 0.009736345486443618,
+      "mmd_alpha": 0.03363810013754043
+     },
+     "score": 0.47250000000000003
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r10",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.47750000000000004
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r10",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.032292576132038814
+     },
+     "score": 0.5449999999999999
+    }
+   ],
+   "copies": [
+    {
+     "loser": 1,
+     "winner": 3,
+     "gap": 0.0724999999999999,
+     "new_settings": {
+      "learning_rate": 3.665416932429384e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     }
+    }
+   ]
+  },
+  {
+   "round": 11,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r11",
+     "settings": {
+      "learning_rate": 5.498125398644075e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     },
+     "score": 0.5375
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r11",
+     "settings": {
+      "learning_rate": 3.665416932429384e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     },
+     "score": 0.49250000000000005
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r11",
+     "settings": {
+      "learning_rate": 0.000148205314072853,
+      "entropy_coef": 0.00603162011387141,
+      "mmd_alpha": 0.041693363607051226
+     },
+     "score": 0.46499999999999997
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r11",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.032292576132038814
+     },
+     "score": 0.5075000000000001
+    }
+   ],
+   "copies": [
+    {
+     "loser": 2,
+     "winner": 0,
+     "gap": 0.07250000000000001,
+     "new_settings": {
+      "learning_rate": 6.59775047837289e-05,
+      "entropy_coef": 0.013459524000459657,
+      "mmd_alpha": 0.046501309630135886
+     }
+    }
+   ]
+  },
+  {
+   "round": 12,
+   "members": [
+    {
+     "dir": "experiments/pbt/PBT/m0/r12",
+     "settings": {
+      "learning_rate": 5.498125398644075e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     },
+     "score": 0.5225
+    },
+    {
+     "dir": "experiments/pbt/PBT/m1/r12",
+     "settings": {
+      "learning_rate": 3.665416932429384e-05,
+      "entropy_coef": 0.011216270000383048,
+      "mmd_alpha": 0.03875109135844657
+     },
+     "score": 0.5225
+    },
+    {
+     "dir": "experiments/pbt/PBT/m2/r12",
+     "settings": {
+      "learning_rate": 6.59775047837289e-05,
+      "entropy_coef": 0.013459524000459657,
+      "mmd_alpha": 0.046501309630135886
+     },
+     "score": 0.5175000000000001
+    },
+    {
+     "dir": "experiments/pbt/PBT/m3/r12",
+     "settings": {
+      "learning_rate": 4.58177116553673e-05,
+      "entropy_coef": 0.009346891666985874,
+      "mmd_alpha": 0.032292576132038814
+     },
+     "score": 0.4675
+    }
+   ]
+  }
+ ]
+}
