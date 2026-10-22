@@ -22,3 +22,13 @@ of 0 SHALL disable the pool and leave training unchanged.
 #### Scenario: win rate update
 - **WHEN** the learner's smoothed win rate against the prior is 0.5 and it loses a pool game against the prior
 - **THEN** the smoothed win rate becomes 0.9 x 0.5 + 0.1 x 0 = 0.45
+
+#### Scenario: assignment on reset
+- **WHEN** a pool board's game ends
+- **THEN** a new opponent and a new learner colour are drawn for the next game on that
+  board, and other boards are unaffected
+
+#### Scenario: pool off
+- **WHEN** `opponent_pool_boards` is 0
+- **THEN** no snapshot is taken, no prior is loaded, and all plies enter the batch as
+  today

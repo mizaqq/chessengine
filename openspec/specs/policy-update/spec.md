@@ -20,10 +20,15 @@ accepted values.
 - **THEN** training refuses to start and the error lists `a2c` and `ppo`
 
 ### Requirement: Rollout stores what re-evaluation needs
-For every step and environment, the rollout SHALL retain the observation, legal
-action mask, sampled action, the acting model's log-probability of that action and
-its value estimate at collection time, none of them connected to a computation
-graph. Collection SHALL NOT perform gradient computation.
+For every step the rollout SHALL store the observation as the acting model saw it,
+the legal mask, the action, the log-probability of the action under the
+distribution it was drawn from (the network's policy, or the behaviour mixture on
+boards with exploration noise), and the value at collection, without an autograd
+graph. The update SHALL re-run the network on the stored observations.
+
+#### Scenario: noisy board
+- **WHEN** a move on a noisy board is drawn from `b = 0.75 * pi + 0.25 * noise` and pi(a) = 0.01, noise(a) = 0.20
+- **THEN** the stored log-probability is log(0.0575), not log(0.01)
 
 #### Scenario: stored values are detached
 - **WHEN** a rollout of any length is collected
@@ -296,3 +301,64 @@ With replay on, each update SHALL log:
 #### Scenario: Logged fields
 - **WHEN** an update with K = 4 runs
 - **THEN** the log contains `replay_rho_mean`, `replay_rho_clipped` and `replay_stale_share`
+
+### Requirement: Prior-KL penalty
+When `prior_kl_coef` is greater than 0 and a frozen prior network is supplied, every minibatch
+step of the policy update SHALL add `prior_kl_coef * mean_i KL(pi_theta(.|s_i) || pi_prior(.|s_i))`
+to the loss, where both distributions are the masked softmax over the legal moves of `s_i` and
+the mean runs over the minibatch. The prior SHALL receive no gradient. The update summary SHALL
+report `mean_prior_kl` (the unweighted mean KL over the update's minibatches) whenever a prior is
+supplied, including when `prior_kl_coef` is 0. `prior_kl_coef` SHALL be a non-negative number
+(default 0).
+
+#### Scenario: penalty pulls toward the prior
+- **WHEN** a position has three legal moves, the policy gives them (0.7, 0.2, 0.1), the prior gives (0.2, 0.7, 0.1), `prior_kl_coef` is 0.1 and every advantage is 0
+- **THEN** the minibatch loss includes 0.1 x 0.7 ln(0.7/0.2) + 0.2 ln(0.2/0.7) + 0.1 ln(0.1/0.1) = 0.1 x 0.6264 = 0.0626 (plus the unchanged value and entropy terms), and one optimizer step raises the policy's probability of the second move
+
+#### Scenario: coefficient zero
+- **WHEN** `prior_kl_coef` is 0 and a prior is supplied
+- **THEN** the loss is unchanged and `mean_prior_kl` is still reported
+
+#### Scenario: no prior
+- **WHEN** no prior network is supplied
+- **THEN** the update is unchanged and `mean_prior_kl` is null
+
+### Requirement: Exploration noise on curriculum boards
+When `explore_epsilon` > 0, moves on the selected boards (`explore_boards`:
+`puzzle` = puzzle boards, `curriculum` = puzzle and finishing boards, `all` = every board) SHALL be drawn
+from `(1 - explore_epsilon) * pi + explore_epsilon * Dir(explore_alpha)`, where
+the Dirichlet sample is over the legal moves only. The network's probabilities,
+logged entropy and evaluation SHALL be unaffected. `explore_epsilon` SHALL be in
+[0, 1), `explore_alpha` > 0. The update summary SHALL report the share of
+noisy-board moves whose network probability was below 0.05.
+
+#### Scenario: off by default
+- **WHEN** `explore_epsilon` is absent or 0
+- **THEN** moves are drawn from pi and stored log-probabilities equal log pi(a)
+
+#### Scenario: only legal moves receive noise
+- **WHEN** a position has 3 legal moves out of 4674 actions
+- **THEN** the behaviour distribution is zero on the other 4671 actions and sums to 1
+
+#### Scenario: opening boards untouched
+- **WHEN** `explore_boards` is `curriculum` and a board starts from the opening
+- **THEN** that board's moves are drawn from pi
+
+### Requirement: Label-guided exploration on curriculum boards
+When `guide_epsilon` > 0, moves on the selected boards SHALL be drawn from
+`(1 - guide_epsilon) * pi + guide_epsilon * uniform(demonstration)` whenever a
+demonstration exists for the position, and from `pi` otherwise. The
+demonstration SHALL be: on puzzle boards the puzzle's key moves (or the rules
+mating moves), on finishing boards the human's next move while the game still
+follows the human line, and on any board the rules mating moves when the side to
+move has one. The stored log-probability SHALL be the mixture's. `guide_epsilon`
+and `explore_epsilon` SHALL NOT both be positive. The summary SHALL report the
+share of guided moves that were the demonstrated move.
+
+#### Scenario: finishing board follows the line, then deviates
+- **WHEN** a finishing board starts 4 plies before a human mate and the first two plies follow the human moves, then the defender deviates
+- **THEN** the demonstration for plies one and two is the human's move, and afterwards it is empty unless a mate in one exists
+
+#### Scenario: puzzle with one mating move
+- **WHEN** guide_epsilon = 0.5, the network gives the mate 0.1 and there are 20 legal moves
+- **THEN** the behaviour probability of the mate is 0.55 and the stored log-probability is log(0.55)

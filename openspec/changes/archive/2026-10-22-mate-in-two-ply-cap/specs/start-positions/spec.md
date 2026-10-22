@@ -1,12 +1,25 @@
 ## MODIFIED Requirements
 
-### Requirement: Puzzle episodes end after the mover's decision
-A puzzle board SHALL start from the sampled puzzle position and end after the
-side to move at the start (the mover) has made `mate_in` moves, or earlier when
-the game ends. For `mate_in > 1`, the mover's first move SHALL be one of the
-puzzle's key moves; any other first move SHALL end the episode immediately with
-the result `puzzle_miss`. A non-terminal end SHALL report `puzzle_miss`; a mate by
-the mover SHALL report the normal win result.
+### Requirement: One-move puzzle episodes
+A puzzle board SHALL start from the sampled puzzle position and end after the side to move at the start (the mover) has
+made `mate_in` moves, or earlier when the game ends. For `mate_in` 1 this is the mover's first move. For `mate_in > 1`
+the mover's first move SHALL be one of the puzzle's key moves; any other first move SHALL end the episode immediately.
+If the episode ends without the game ending, the result SHALL be `puzzle_miss`: the mover SHALL receive
+`puzzle_miss_reward` (default 0) as terminal reward and the other side 0. A mate by the mover SHALL report the normal
+win result. The board SHALL then reset to a new puzzle.
+
+#### Scenario: mate found
+- **WHEN** white plays Ra8# on a mate-in-one puzzle board
+- **THEN** the board reports done with result `white_win` and white's terminal reward is the win reward
+
+#### Scenario: mate missed
+- **WHEN** white plays a non-mating move on a mate-in-one puzzle board
+- **THEN** the board reports done with result `puzzle_miss`, white's terminal reward is `puzzle_miss_reward`, black's
+  is 0, and the next position is a new puzzle
+
+#### Scenario: opening board is unaffected
+- **WHEN** a non-puzzle board plays a non-mating move
+- **THEN** the game continues as before
 
 #### Scenario: mate in two solved
 - **WHEN** the mover plays the key move, the opponent replies, and the mover mates
@@ -19,6 +32,8 @@ the mover SHALL report the normal win result.
 #### Scenario: right first move, mate missed
 - **WHEN** the mover plays the key move, the opponent replies, and the mover does not mate
 - **THEN** the episode ends after three plies with `puzzle_miss`
+
+## ADDED Requirements
 
 ### Requirement: Puzzle records carry depth and key moves
 A puzzle SHALL carry `mate_in` (1 or 2) and `key_moves` (UCI). Files with the

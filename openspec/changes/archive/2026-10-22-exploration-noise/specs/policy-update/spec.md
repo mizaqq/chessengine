@@ -11,6 +11,11 @@ graph. The update SHALL re-run the network on the stored observations.
 - **WHEN** a move on a noisy board is drawn from `b = 0.75 * pi + 0.25 * noise` and pi(a) = 0.01, noise(a) = 0.20
 - **THEN** the stored log-probability is log(0.0575), not log(0.01)
 
+#### Scenario: stored values are detached
+- **WHEN** a rollout of any length is collected
+- **THEN** no stored tensor requires grad and the acting model's parameters have no
+  accumulated gradient afterwards
+
 ## ADDED Requirements
 
 ### Requirement: Exploration noise on curriculum boards
