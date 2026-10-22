@@ -266,6 +266,9 @@ def main():
                                       args.eval_frac, args.midgame, args.seed, prefilter=True,
                                       whole=args.whole_games)
         proc.kill()
+        if not train and not ev:
+            # A failed stream (curl -s exits quietly) reads as an empty month; fail instead of writing empty files.
+            raise SystemExit(f"stream of {args.month} yielded no games (curl exit {proc.poll()}); not writing output")
     else:
         dump = download(args.month, RAW_DIR / f"lichess_db_standard_rated_{args.month}.pgn.zst")
         train, ev, mid_fens = collect(open_pgn(dump), args.min_elo, args.positions, args.per_game,
