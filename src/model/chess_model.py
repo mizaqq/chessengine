@@ -5,13 +5,24 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 
+def make_norm(channels, norm="batch"):
+    """BatchNorm (default) or GroupNorm with min(32, channels) groups (change groupnorm-prior; Wu & He 2018).
+    GroupNorm normalises within each position, so an output never depends on the rest of the batch, and train and
+    eval mode are the same."""
+    if norm == "group":
+        return nn.GroupNorm(min(32, channels), channels)
+    if norm != "batch":
+        raise ValueError(f"norm must be 'batch' or 'group', got {norm!r}")
+    return nn.BatchNorm2d(channels)
+
+
 class ResBlock(nn.Module):
-    def __init__(self, num_filters):
+    def __init__(self, num_filters, norm="batch"):
         super(ResBlock, self).__init__()
         self.conv1 = nn.Conv2d(num_filters, num_filters, kernel_size=3, padding=1)
-        self.bn1 = nn.BatchNorm2d(num_filters)
+        self.bn1 = make_norm(num_filters, norm)
         self.conv2 = nn.Conv2d(num_filters, num_filters, kernel_size=3, padding=1)
-        self.bn2 = nn.BatchNorm2d(num_filters)
+        self.bn2 = make_norm(num_filters, norm)
 
     def forward(self, x):
         residual = x  # Save the input
@@ -58,8 +69,9 @@ class ChessPolicy(nn.Module):
 
 class ChessPolicyProbs(nn.Module):
     def __init__(self, num_filters=128, num_blocks=10, value_bins=1, value_min=-2.2, value_max=2.2,
-                 value_sigma_ratio=0.75, reply_head=False):
+                 value_sigma_ratio=0.75, reply_head=False, norm="batch"):
         super().__init__()
+        self.norm = norm
         self.num_filters, self.num_blocks = int(num_filters), int(num_blocks)
         # Value head output (change value-learning): 1 = scalar V (MSE); m > 1 = logits over m bins
         # on [value_min, value_max], V = expected bin centre, trained with HL-Gauss (src/model/value.py).
@@ -70,18 +82,18 @@ class ChessPolicyProbs(nn.Module):
             nn.Conv2d(20, num_filters, kernel_size=3, padding=1),
             nn.ReLU(),
         )
-        self.res_tower = nn.Sequential(*[ResBlock(num_filters) for _ in range(num_blocks)])
+        self.res_tower = nn.Sequential(*[ResBlock(num_filters, norm) for _ in range(num_blocks)])
 
         self.policy_head = nn.Sequential(
             nn.Conv2d(num_filters, 32, kernel_size=1),  # 1x1 conv to reduce depth
-            nn.BatchNorm2d(32),
+            make_norm(32, norm),
             nn.ReLU(),
             nn.Flatten(),
             nn.Linear(32 * 8 * 8, 4674),
         )
         self.value_head = nn.Sequential(
             nn.Conv2d(num_filters, 1, kernel_size=1),  # reduce to 1 channel
-            nn.BatchNorm2d(1),
+            make_norm(1, norm),
             nn.ReLU(),
             nn.Flatten(),
             nn.Linear(1 * 8 * 8, 128),
@@ -101,7 +113,7 @@ class ChessPolicyProbs(nn.Module):
             # useful weight (smoke runs, 2026-10-13). The last layer is zero-initialised, so it starts uniform.
             self.reply_head = nn.Sequential(
                 nn.Conv2d(num_filters, 32, kernel_size=1),
-                nn.BatchNorm2d(32),
+                make_norm(32, norm),
                 nn.ReLU(),
                 nn.Flatten(),
                 nn.Linear(32 * 8 * 8, 4674),

@@ -121,3 +121,13 @@ def test_training_smoke_mmd_logs_magnet_kl():
     kls = [e["magnet_kl"] for e in result["logs"]]
     assert all(isinstance(k, float) and k >= 0 for k in kls)
     assert kls[0] < 1e-6 < kls[-1]
+
+
+def test_training_smoke_groupnorm_network():
+    """Change groupnorm-prior: a network built with norm group trains end to end without NaNs."""
+    result = run_training_from_config({"num_envs": 2, "steps_per_update": 3, "seed": 7, "env_type": "sync",
+                                       "algorithm": "ppo", "ppo_epochs": 1, "ppo_minibatches": 1, "log_interval": 1,
+                                       "num_filters": 32, "num_blocks": 1, "max_updates": 2, "norm": "group"})
+    assert result["model"].norm == "group"
+    for loss in result["losses"]:
+        assert not torch.isnan(torch.tensor(loss))

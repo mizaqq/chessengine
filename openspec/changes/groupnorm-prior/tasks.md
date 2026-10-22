@@ -1,6 +1,6 @@
 ## 1. Network
 
-- [ ] 1.1 `ChessPolicyProbs(norm="batch"|"group")`, and `architecture_of` reading the norm from the checkpoint. Verify
+- [x] 1.1 `ChessPolicyProbs(norm="batch"|"group")`, and `architecture_of` reading the norm from the checkpoint. Verify
   the three spec scenarios with tests (batch independence in both modes, old checkpoints unchanged, group counts), and
   that a GroupNorm network trains through `run_training_from_config` (integration smoke).
 

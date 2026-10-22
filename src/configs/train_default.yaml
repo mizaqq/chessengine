@@ -433,3 +433,9 @@ reply_aux_coef: 0.0
 # start); rate 1 makes the term 0. Logged as magnet_kl. 0 = off (no magnet). Shared network only.
 mmd_alpha: 0.0
 mmd_magnet_rate: 0.02
+
+# Normalisation layers of a network built from scratch (change groupnorm-prior, 2026-10-22): batch = BatchNorm (every
+# checkpoint before GN44), group = GroupNorm(min(32, channels)), which normalises within each position, so outputs
+# never depend on the batch and train/eval mode are identical. Checkpoints carry their own norm (read off the weights),
+# so this key only matters without init_from.
+norm: batch

@@ -51,6 +51,8 @@ def architecture_of(state_dict) -> dict:
         if "value_range" in state_dict:
             vmin, vmax, ratio = (float(x) for x in state_dict["value_range"])
             out.update(value_min=vmin, value_max=vmax, value_sigma_ratio=ratio)
+    if "res_tower.0.bn1.weight" in state_dict and "res_tower.0.bn1.running_mean" not in state_dict:
+        out["norm"] = "group"                     # GroupNorm saves no running statistics (change groupnorm-prior)
     if any(k.startswith("reply_head.") for k in state_dict):
         out["reply_head"] = True                  # opponent-reply head (change opponent-reply-aux)
     return out

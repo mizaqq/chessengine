@@ -751,7 +751,8 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
             if not shared:
                 raise ValueError("value_bins change on init_from needs the shared network")
             from src.model.checkpoints import load_matching
-            white_model = ChessPolicyProbs(num_filters=w0.num_filters, num_blocks=w0.num_blocks, **vh)
+            white_model = ChessPolicyProbs(num_filters=w0.num_filters, num_blocks=w0.num_blocks,
+                                           norm=getattr(w0, "norm", "batch"), **vh)
             fresh = load_matching(white_model, w0.state_dict())
             fresh_params = set(fresh)
             if int(getattr(w0, "value_bins", 1)) == 1:
@@ -763,7 +764,7 @@ def run_training_from_config(config: Dict[str, Any]) -> Dict[str, Any]:
         print("initialised from", paths)
     else:
         arch = {"num_filters": int(config.get("num_filters", 128)), "num_blocks": int(config.get("num_blocks", 10)),
-                **value_head_config(config)}
+                "norm": str(config.get("norm", "batch")), **value_head_config(config)}
         white_model = ChessPolicyProbs(**arch)
         black_model = None if shared else ChessPolicyProbs(**arch)
     if reply_aux_coef > 0 and not hasattr(white_model, "reply_head"):
