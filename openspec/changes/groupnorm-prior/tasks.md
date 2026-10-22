@@ -6,13 +6,13 @@
 
 ## 2. Pretraining
 
-- [ ] 2.1 `pretrain_human.py`: several `--train` files trained shard-wise, `--lr-schedule constant|cosine`, `--min-lr`
+- [x] 2.1 `pretrain_human.py`: several `--train` files trained shard-wise, `--lr-schedule constant|cosine`, `--min-lr`
   and `--norm`. Verify the spec scenarios with tests (every row once in 5 batches; the schedule values), and the full
   suite.
 
 ## 3. Data, prior and RL
 
-- [ ] 3.1 `experiments/gn-prior/run.sh` with `DATA` (stream 2026-05..08 at 11M positions each, plus 2026-09 for
+- [x] 3.1 `experiments/gn-prior/run.sh` with `DATA` (stream 2026-05..08 at 11M positions each, plus 2026-09 for
   evaluation), `PRIOR` (GN44: 2 epochs, cosine 1e-3 → 1e-5, then held-out top-1 and CE on the September eval for GN44,
   slhi4_256 and BC1, and ladders at seeds 0, 1 and 2 for GN44 plus seeds 1 and 2 for BC1), `SMOKE` (5 RL updates from
   GN44 at 128 boards: the first-step ratio and the time per update) and `RL` (GN128 + three ladder seeds + 400 games vs

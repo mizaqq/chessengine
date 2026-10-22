@@ -26,6 +26,7 @@ Usage: python -m scripts.pretrain_human --out experiments/human-pretraining/sl
 """
 import argparse
 import json
+import math
 import time
 from pathlib import Path
 
@@ -40,6 +41,28 @@ from src.model.checkpoints import save_model
 def load(path):
     d = np.load(path)
     return {k: d[k] for k in ("obs", "nop", "mask", "action", "z")}
+
+
+def shard_rows(path):
+    """Row count of a prepared .npz without loading the big arrays."""
+    with np.load(path) as d:
+        return int(d["action"].shape[0])
+
+
+def epoch_batches(shard_sizes, batch, rng):
+    """One epoch over several shards (change groupnorm-prior): yields (shard, row indices). Shards come in a random
+    order (none drawn for a single shard, so one-file runs keep their old order), each shard's rows in a random order,
+    and a shard's last partial batch is kept. Every row of every shard appears exactly once."""
+    order = rng.permutation(len(shard_sizes)) if len(shard_sizes) > 1 else [0]
+    for sh in order:
+        perm = rng.permutation(shard_sizes[sh])
+        for start in range(0, shard_sizes[sh], batch):
+            yield int(sh), perm[start:start + batch]
+
+
+def cosine_lr(step, total, lr, min_lr):
+    """min_lr + (lr - min_lr) * (1 + cos(pi * step / total)) / 2 (Loshchilov & Hutter 2017, without restarts)."""
+    return min_lr + (lr - min_lr) * (1 + math.cos(math.pi * min(step, total) / total)) / 2
 
 
 def batch_tensors(data, idx):
@@ -126,12 +149,16 @@ def evaluate(model, data, batch=512, limit=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--train", default="data/games/human_train.npz")
+    ap.add_argument("--train", nargs="+", default=["data/games/human_train.npz"],
+                    help="one or more prepared .npz files; several are trained shard by shard, one in memory at a time")
     ap.add_argument("--eval", default="data/games/human_eval.npz")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--lr-schedule", choices=("constant", "cosine"), default="constant")
+    ap.add_argument("--min-lr", type=float, default=1e-5, help="end of the cosine schedule")
+    ap.add_argument("--norm", choices=("batch", "group"), default="batch", help="normalisation of a fresh network")
     ap.add_argument("--value-weight", type=float, default=0.01)
     ap.add_argument("--eval-every", type=int, default=200)
     ap.add_argument("--eval-limit", type=int, default=None, help="held-out positions per interim eval")
@@ -150,9 +177,13 @@ def main():
     args = ap.parse_args()
 
     torch.manual_seed(args.seed); rng = np.random.default_rng(args.seed)
-    train, ev = load(args.train), load(args.eval)
-    n = len(train["action"])
-    print(f"train {n} positions, eval {len(ev['action'])}", flush=True)
+    ev = load(args.eval)
+    sizes = [shard_rows(p) for p in args.train]
+    n = sum(sizes)
+    total_steps = args.epochs * sum(math.ceil(k / args.batch) for k in sizes)
+    if args.max_batches:
+        total_steps = min(total_steps, args.max_batches)
+    print(f"train {n} positions in {len(sizes)} shard(s), eval {len(ev['action'])}, {total_steps} steps", flush=True)
     from src.model.device import resolve_device
     device = resolve_device(args.device)
     print("device", device, flush=True)
@@ -161,7 +192,7 @@ def main():
         model = load_models(args.init_from)[0]
         print("init from", args.init_from, flush=True)
     else:
-        model = ChessPolicyProbs(num_filters=args.num_filters, num_blocks=args.num_blocks)
+        model = ChessPolicyProbs(num_filters=args.num_filters, num_blocks=args.num_blocks, norm=args.norm)
     model = model.to(device)
     critic = None
     if args.iql_critic is not None:
@@ -175,10 +206,15 @@ def main():
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     args.out.mkdir(parents=True, exist_ok=True)
     log, step, t0 = [], 0, time.time()
+    loaded, train = None, None
     for epoch in range(args.epochs):
-        order = rng.permutation(n)
-        for start in range(0, n, args.batch):
-            idx = order[start:start + args.batch]
+        for shard, idx in epoch_batches(sizes, args.batch, rng):
+            if shard != loaded:
+                train = None                          # free the previous shard before loading the next
+                train, loaded = load(args.train[shard]), shard
+            if args.lr_schedule == "cosine":
+                for group in opt.param_groups:
+                    group["lr"] = cosine_lr(step, total_steps, args.lr, args.min_lr)
             obs, mask, action, z = batch_tensors(train, idx)
             loss, ce, mse, top1, stats = loss_terms(model, obs, mask, action, z, args.value_weight,
                                                    awr_beta=args.awr_beta, awr_max_weight=args.awr_max_weight,
@@ -187,7 +223,7 @@ def main():
             opt.zero_grad(); loss.backward(); opt.step()
             step += 1
             if step % args.eval_every == 0 or step == 1:
-                entry = {"step": step, "epoch": epoch, "train_ce": ce.item(), "train_top1": top1.item(),
+                entry = {"step": step, "epoch": epoch, "lr": opt.param_groups[0]["lr"], "train_ce": ce.item(), "train_top1": top1.item(),
                          "train_value_mse": mse.item(), **stats, "elapsed_s": time.time() - t0,
                          **evaluate(model, ev, limit=args.eval_limit)}
                 log.append(entry)
