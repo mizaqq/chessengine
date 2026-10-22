@@ -77,22 +77,55 @@ both sides sampling from the learner, and SHALL report `technique_rate_<label>` 
 - **WHEN** the evaluation runs at update 50 and at update 100
 - **THEN** the start positions for each label are identical
 
-### Requirement: Technique level curriculum
-Each material set SHALL keep a current level starting at `technique_level_start`.
-Only clean episodes, in which the demonstrator's move was never played, SHALL count
-toward the window. When the success rate over the last `technique_window` clean boards
-of that set is at least `technique_advance_rate`, the level SHALL rise by one up to 3
-and the window SHALL reset. Levels SHALL never fall. The summary SHALL report
-`technique_level_<set>`.
+### Requirement: Good-starts curriculum
+When the curriculum mode is `good_starts`, every generated start SHALL be assigned a
+bucket from board geometry: the weak king's distance to the nearest edge (0, 1, 2 or 3),
+the distance between the kings (2, 3, or 4 and more) and the nearest strong piece's
+distance to the weak king (1-2, 3-4, or 5 and more). For each material set and bucket
+the sampler SHALL keep the clean success rate over the last `technique_bucket_window`
+clean episodes. A bucket with fewer results than the window SHALL count as unknown.
+Starts SHALL be drawn from buckets in proportion to a weight: for unknown buckets a
+prior by the weak king's edge distance (1, 0.5, 0.25, 0.1 for distance 0, 1, 2, 3) when
+`technique_warm_start` is on, else 1; 1 for buckets whose rate lies within
+[`technique_r_min`, `technique_r_max`];
+`technique_replay_share` for buckets above `technique_r_max`; `technique_probe_share`
+for buckets below `technique_r_min`. The drawn bucket's geometry SHALL be honoured by
+the generator. Held-out evaluation SHALL keep unconstrained placement.
 
-#### Scenario: advance
-- **WHEN** set `Q` is at level 0, the window is 40 and 28 of the last 40 clean boards were won
-- **THEN** `Q` moves to level 1 and the next window starts empty
+#### Scenario: band selects the learnable starts
+- **WHEN** set `Q` has bucket A at rate 0.95, bucket B at rate 0.5, bucket C at rate 0.02
+  and bucket D unknown, with replay share 0.2, probe share 0.1 and warm start off
+- **THEN** the draw weights are A 0.2, B 1, C 0.1, D 1
+
+#### Scenario: warm start begins near the goal
+- **WHEN** no bucket is known yet and warm start is on
+- **THEN** an unknown bucket with the weak king on an edge weighs 1 and one with the
+  weak king three squares from every edge weighs 0.1
+
+#### Scenario: geometry honoured
+- **WHEN** the drawn bucket is (edge distance 0, king distance 2, piece distance 1-2)
+- **THEN** the generated position has the weak king on an edge square, the strong king
+  exactly two squares away and the nearest strong piece within two squares of the weak king
 
 #### Scenario: teacher-made wins do not count
-- **WHEN** a `Q` board is won after the demonstrator's mating move was played in that episode
-- **THEN** the episode is not added to the window and the level is unchanged
+- **WHEN** a `Q` board is won after the demonstrator fired in that episode
+- **THEN** no bucket's window is updated
 
-#### Scenario: held-out unaffected
-- **WHEN** the periodic technique evaluation runs while `Q` is at level 1
-- **THEN** its positions are level-3 positions, as before
+### Requirement: Curriculum state persists with the checkpoint
+Saving a checkpoint SHALL also write the curriculum state (per set and bucket, the
+recent clean results) next to it, and `init_from` SHALL reload that state when present so
+a continued run resumes where the curriculum stood. A checkpoint without the state file
+SHALL start the curriculum fresh.
+
+#### Scenario: resume
+- **WHEN** a run ends with bucket B of `Q` at rate 0.5 over a full window and a new run
+  starts from that checkpoint
+- **THEN** the new run's first summary reports the same bucket rate before any new result
+
+### Requirement: Curriculum dials
+The summary SHALL report per set `technique_good_buckets_<set>` (buckets in the band),
+`technique_graduated_<set>` (buckets above the band) and `technique_known_buckets_<set>`.
+
+#### Scenario: counts
+- **WHEN** set `Q` has 36 buckets of which 6 are known, 4 in the band and 2 above it
+- **THEN** the summary shows known 6, good 4, graduated 2

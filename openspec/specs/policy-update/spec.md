@@ -139,3 +139,160 @@ ppo). It SHALL reject `clip_epsilon` <= 0, `ppo_epochs` < 1, or `ppo_minibatches
 - **WHEN** a model has fewer own steps than `ppo_minibatches`
 - **THEN** the update uses as many minibatches as there are samples, each of size 1,
   and does not fail
+
+### Requirement: Punishing one-ply gifts
+When `punish_epsilon` > 0, on the boards selected by `punish_boards` (`puzzle`,
+`curriculum`, `all`; default `all`) a learner ply whose position has a punishing
+move and no label demonstration SHALL be drawn from
+`(1 - punish_epsilon) * pi + punish_epsilon * uniform(punishing moves)`, sampled by
+component, with the mixture's log-probability stored. The punishing moves are the rules
+mates in one when any exist; otherwise the legal captures whose captured value minus the value of the
+capturing piece when the destination square can be recaptured (pawn 1, knight 3,
+bishop 3, rook 5, queen 9) is at least `punish_threshold` (default 3). Boards with a
+label demonstration (puzzle key move, human line) SHALL keep `guide_epsilon`.
+Pool-opponent plies SHALL be unaffected. `punish_epsilon` SHALL be in [0, 1);
+`punish_threshold` SHALL be a positive integer. A ply played by the punisher SHALL
+mark the episode as teacher-touched for the technique and finishing curricula. The
+update summary SHALL report the number of learner plies with a punishing move on a
+punish board and how many were played by the punisher.
+
+#### Scenario: hung queen taken with probability punish_epsilon
+- **WHEN** `punish_epsilon` = 0.5, the opponent has just left a queen attackable by a knight with no recapture, the network gives the capture 0.02 and there is no other punishing move
+- **THEN** the behaviour probability of the capture is 0.51 and the stored log-probability is log(0.51)
+
+#### Scenario: recapture cancels the gift
+- **WHEN** a bishop can take a knight but a rook recaptures on that square
+- **THEN** the net gain is 0 and the capture is not a punishing move
+
+#### Scenario: label demonstration wins
+- **WHEN** a finishing board still follows the human line and the human's next move is not a capture
+- **THEN** the demonstration is the human's move under `guide_epsilon`, not a punishing move under `punish_epsilon`
+
+#### Scenario: mate before material
+- **WHEN** the side to move has both a mate in one and a free rook to take
+- **THEN** the punishing moves are the mating moves only
+
+#### Scenario: off by default
+- **WHEN** `punish_epsilon` is absent or 0
+- **THEN** behaviour is that of label-guided exploration alone and the summary reports no punish counts
+
+### Requirement: Target-KL early stopping
+When `target_kl` is set, before every pass over the batch after the first, the update SHALL
+compute the mean approximate KL `mean(old_log_prob - new_log_prob)` over the whole batch's
+clean samples (samples whose stored log-probability is the network's, not a behaviour
+mixture's). If it exceeds `1.5 * target_kl`, no further passes SHALL be taken in this update.
+The update summary SHALL report `mean_kl_stop` (1 for an update cut short, else 0, averaged)
+and `mean_optimizer_steps`. `target_kl` SHALL be a positive number or null (off; default 0.02).
+
+#### Scenario: guard fires
+- **WHEN** ppo_epochs 4, ppo_minibatches 4, target_kl 0.02, and the whole-batch KL before pass 3 is 0.035
+- **THEN** exactly 8 optimizer steps are taken (two passes) and kl_stop is 1
+
+#### Scenario: guard silent
+- **WHEN** the whole-batch KL before every pass stays at or below 0.03
+- **THEN** all 16 steps are taken and kl_stop is 0
+
+### Requirement: Training stop on prior alarm
+When a prior match is evaluated and `stop_below_prior` is set, training SHALL stop once
+`prior_score` has been below `stop_below_prior` at `stop_patience` consecutive evaluations.
+On stopping, the models SHALL be restored to their weights at the most recent evaluation whose
+`prior_score` was at or above the threshold (or the initial weights if none), and the log
+SHALL record `alarm_stop` with the update number. Defaults: 0.5 and 2.
+
+#### Scenario: alarm trips
+- **WHEN** prior_score is 0.6, 0.35, 0.38 at evaluations 50, 150, 250
+- **THEN** training stops after update 250 with the weights from update 50
+
+#### Scenario: single dip
+- **WHEN** prior_score is 0.6, 0.35, 0.55
+- **THEN** training continues
+
+### Requirement: Rehearsal loss on human positions
+When `rehearsal_coef` is greater than 0 and a rehearsal sampler is supplied, every minibatch step
+of the policy update SHALL draw `rehearsal_batch` human positions (observation, legal mask, human
+move) from the rehearsal set and add `rehearsal_coef * mean(-log pi_theta(human move | position))`
+to the loss, with `pi_theta` the masked softmax over legal moves. The update summary SHALL report
+`mean_rehearsal_ce` (the unweighted mean cross-entropy) whenever a sampler is supplied.
+`rehearsal_coef` SHALL be a non-negative number (default 0).
+
+#### Scenario: one human position
+- **WHEN** a human position has three legal moves, the policy gives them (0.7, 0.2, 0.1), the human played the second, and `rehearsal_coef` is 0.5
+- **THEN** the minibatch loss gains 0.5 x (-ln 0.2) = 0.805 and one optimizer step raises the probability of the second move
+
+#### Scenario: coefficient zero
+- **WHEN** `rehearsal_coef` is 0
+- **THEN** the loss and the optimizer steps are unchanged and `mean_rehearsal_ce` is null
+
+### Requirement: Replay of recent rollouts
+With `replay_rollouts` K > 1 and the shared network, the update SHALL train on the newest rollout plus up to K − 1
+previous rollouts, each kept with:
+- its steps, including the behaviour log-probability mu(a) recorded at collection;
+- the position after its last step, for bootstrapping.
+
+Before the update, the current network SHALL re-evaluate every replayed learner ply (log pi(a) and V) and every
+rollout's bootstrap. With K = 1 the system SHALL behave exactly as without this option.
+
+#### Scenario: Buffer of four
+- **WHEN** K = 4 and 6 updates have run
+- **THEN** update 6 trains on the rollouts of updates 3, 4, 5 and 6, and `replay_stale_share` is 0.75 when all four
+  have the same number of learner plies
+
+#### Scenario: Off by default
+- **WHEN** K = 1
+- **THEN** advantages, targets and the update equal those of today's PPO for the same rollout and network
+
+### Requirement: V-trace advantages and targets
+For one side's own plies, walked backwards like GAE (opponent plies pass through, and a game's end cuts the chain with
+its terminal reward), the system SHALL compute, with V the current value and ratio_t = pi(a_t)/mu(a_t):
+- rho_t = min(rho_bar, ratio_t) and c_t = lambda·min(c_bar, ratio_t);
+- delta_t = rho_t·(r_t + gamma·V(next own position) − V(s_t));
+- the target correction d_t = delta_t + gamma·c_t·d_(next own ply), with target v_t = V(s_t) + d_t;
+- the advantage A_t = (r_t + gamma·V(next own position) − V(s_t)) + gamma·lambda·d_(next own ply).
+
+When every ratio is 1, A_t and v_t SHALL equal the GAE advantage and target.
+
+#### Scenario: On-policy equals GAE
+- **WHEN** one side has two own plies with V = (0.2, 0.1) and no shaping, the game ends after the second with reward
+  +2 (folded in as gamma·2, as GAE does), gamma = 0.99, lambda = 0.95, and both ratios are 1
+- **THEN**:
+  - delta = (0.99·0.1 − 0.2, 0.99·2 − 0.1) = (−0.101, 1.88);
+  - d = (−0.101 + 0.99·0.95·1.88, 1.88) = (1.667, 1.88);
+  - the targets are (1.867, 1.98);
+  - the advantages equal GAE's, (1.667, 1.88).
+
+#### Scenario: A move the policy now dislikes is down-weighted
+- **WHEN** the same plies have ratios (1, 0.25)
+- **THEN**:
+  - rho_2 = 0.25 and d_2 = 0.25·1.88 = 0.47;
+  - d_1 = −0.101 + 0.99·0.95·0.47 = 0.341;
+  - the targets are (0.541, 0.57);
+  - A = (0.341, 1.88). The second ply's 0.25 weight enters the loss through rho, not the advantage.
+
+#### Scenario: Ratios are capped at one
+- **WHEN** a ratio is 3 with rho_bar = c_bar = 1
+- **THEN** rho = 1 and c = lambda
+
+### Requirement: Decoupled clipped surrogate
+With replay on, each sample's policy loss SHALL be −rho_s·min(r_s·A_s, clip(r_s, 1 − eps, 1 + eps)·A_s), where:
+- r_s = pi_theta(a_s)/pi_start(a_s), with pi_start the policy at the start of this update;
+- rho_s = min(rho_bar, pi_start(a_s)/mu(a_s)) carries no gradient.
+
+The KL stop and the clip diagnostics SHALL be measured against pi_start.
+
+#### Scenario: Fresh sample
+- **WHEN** a sample is from the newest rollout without exploration noise
+- **THEN** pi_start = mu, rho = 1, and the term equals today's clipped surrogate
+
+#### Scenario: Stale sample
+- **WHEN** pi_start(a)/mu(a) = 0.5, r = 1 and A = 2
+- **THEN** the sample's loss is −0.5·2 = −1.0
+
+### Requirement: Replay diagnostics
+With replay on, each update SHALL log:
+- `replay_rho_mean`: the mean of rho over the learner plies;
+- `replay_rho_clipped`: the share of plies with pi_start/mu > rho_bar;
+- `replay_stale_share`: the share of plies not from the newest rollout.
+
+#### Scenario: Logged fields
+- **WHEN** an update with K = 4 runs
+- **THEN** the log contains `replay_rho_mean`, `replay_rho_clipped` and `replay_stale_share`
